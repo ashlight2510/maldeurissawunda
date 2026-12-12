@@ -1,0 +1,48 @@
+# Battleboard
+
+1988 매킨토시 **Battle Chess** 감성의 아레나 체스 앱입니다. 말이 잡힐 때 전투 연출이 나오고, 인게임 채팅으로 도발할 수 있습니다. 배너 광고는 샘플이며, 프리미엄을 켜면 광고가 사라집니다.
+
+## 기능
+
+- AI 대결 (캐주얼 / 결투사 / 군주) 또는 같은 기기 2인 플레이
+- 캡처 시 배틀 애니메이션 + 말 도발 대사
+- 아레나 채팅 (빠른 도발 버튼 포함)
+- 샘플 광고 배너 + 프리미엄(광고 제거, 로컬 저장)
+- Capacitor 기반 안드로이드 패키징 설정
+
+## 로컬 실행 (웹)
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 `http://127.0.0.1:4731` 을 엽니다.
+
+## 프로덕션 빌드
+
+```bash
+npm run build
+npm run preview
+```
+
+## 안드로이드 APK (Capacitor)
+
+Android Studio와 SDK가 설치된 환경에서:
+
+```bash
+npm run build
+npx cap add android   # 최초 1회
+npx cap sync android
+npx cap open android
+```
+
+Android Studio에서 Run / Build APK 하면 됩니다.  
+실제 출시 시에는 Google AdMob 배너와 Play Billing 결제로 샘플 광고·프리미엄 자리를 교체하세요.
+
+- 앱 ID: `com.battleboard.arena`
+- 웹 산출물: `dist/`
+
+## 스택
+
+Vite · React · TypeScript · Tailwind CSS · chess.js · Framer Motion · Capacitor

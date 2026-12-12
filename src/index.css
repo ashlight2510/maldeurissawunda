@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+:root {
+  --ink: #140e0a;
+  --ink-soft: #2a1c14;
+  --ember: #c45a2c;
+  --brass: #d4a35c;
+  --brass-dim: #9a7340;
+  --parchment: #e8d5b5;
+  --parchment-dim: #cbb892;
+  --stone-light: #6b5a48;
+  --stone-dark: #3a2d22;
+  --board-light: #b8956a;
+  --board-dark: #5c3d28;
+  --blood: #8b1e1e;
+  --mist: rgba(232, 213, 181, 0.08);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  font-family: 'Spectral', Georgia, serif;
+  color: var(--parchment);
+  background: var(--ink);
+  line-height: 1.45;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(196, 90, 44, 0.22), transparent 55%),
+    radial-gradient(ellipse 80% 50% at 100% 100%, rgba(90, 40, 20, 0.35), transparent 50%),
+    linear-gradient(165deg, #1f1410 0%, #0f0a08 48%, #1a100c 100%);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.font-display {
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  letter-spacing: 0.06em;
+}
+
+.board-wood {
+  background:
+    linear-gradient(135deg, rgba(255, 220, 160, 0.08), transparent 40%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.05) 0px,
+      rgba(0, 0, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    linear-gradient(180deg, #4a3222, #2e1d14);
+  box-shadow:
+    0 0 0 3px #1a100c,
+    0 0 0 6px var(--brass-dim),
+    0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.square-light {
+  background:
+    linear-gradient(145deg, rgba(255, 236, 200, 0.18), transparent 55%),
+    var(--board-light);
+}
+
+.square-dark {
+  background:
+    linear-gradient(145deg, rgba(255, 200, 120, 0.08), transparent 50%),
+    var(--board-dark);
+}
+
+.torch-flicker {
+  animation: torch 2.8s ease-in-out infinite;
+}
+
+@keyframes torch {
+  0%,
+  100% {
+    opacity: 0.55;
+    filter: blur(18px);
+  }
+  50% {
+    opacity: 0.9;
+    filter: blur(12px);
+  }
+}
+
+.grain::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--brass-dim);
+  border-radius: 999px;
+}

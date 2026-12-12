@@ -1,0 +1,288 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Chess, type Square } from 'chess.js'
+import { ChessBoard } from './ChessBoard'
+import { CombatOverlay } from './CombatOverlay'
+import { ChatPanel } from './ChatPanel'
+import { AdBanner } from './AdBanner'
+import {
+  combatLine,
+  openingLine,
+  rivalLine,
+  rivalReplyTo,
+} from '../lib/banter'
+import { chooseAiMove } from '../lib/ai'
+import { playCapture, playCheck, playMove, playWin, unlockAudio } from '../lib/sound'
+import type {
+  ChatMessage,
+  CombatEvent,
+  Difficulty,
+  GameMode,
+  LastMove,
+  PieceType,
+} from '../lib/types'
+import { MessageCircle, RotateCcw, Home } from 'lucide-react'
+
+type Props = {
+  mode: GameMode
+  difficulty: Difficulty
+  premium: boolean
+  playerName: string
+  onExit: () => void
+  onOpenPremium: () => void
+}
+
+function uid() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+export function GameScreen({
+  mode,
+  difficulty,
+  premium,
+  playerName,
+  onExit,
+  onOpenPremium,
+}: Props) {
+  const [chess] = useState(() => new Chess())
+  const [, setTick] = useState(0)
+  const refresh = () => setTick((t) => t + 1)
+
+  const [selected, setSelected] = useState<Square | null>(null)
+  const [lastMove, setLastMove] = useState<LastMove | null>(null)
+  const [combat, setCombat] = useState<CombatEvent | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [chatOpen, setChatOpen] = useState(true)
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: uid(),
+      from: 'herald',
+      text: openingLine(),
+      at: Date.now(),
+    },
+  ])
+
+  const pendingAi = useRef(false)
+  const orientation = 'w' as const
+
+  const legalTargets = useMemo(() => {
+    if (!selected) return [] as Square[]
+    return chess
+      .moves({ square: selected, verbose: true })
+      .map((m) => m.to as Square)
+  }, [chess, selected, chess.fen()])
+
+  const statusText = useMemo(() => {
+    if (chess.isCheckmate()) {
+      return chess.turn() === 'w' ? '흑 승리 — 체크메이트' : '백 승리 — 체크메이트'
+    }
+    if (chess.isDraw()) return '무승부'
+    if (chess.isCheck()) return chess.turn() === 'w' ? '백 체크!' : '흑 체크!'
+    if (mode === 'ai') {
+      return chess.turn() === 'w' ? `${playerName} 차례` : 'AI 사고 중…'
+    }
+    return chess.turn() === 'w' ? '백 차례' : '흑 차례'
+  }, [chess, mode, playerName, chess.fen()])
+
+  const pushChat = useCallback((from: ChatMessage['from'], text: string) => {
+    setMessages((prev) => [...prev.slice(-40), { id: uid(), from, text, at: Date.now() }])
+  }, [])
+
+  const finishMoveSideEffects = useCallback(
+    (wasCapture: boolean, attackerType?: PieceType) => {
+      if (wasCapture) playCapture()
+      else playMove()
+      if (chess.isCheckmate()) {
+        playWin()
+        pushChat('herald', statusAfterMate(chess))
+      } else if (chess.isCheck()) {
+        playCheck()
+        pushChat('herald', '체크!')
+      }
+      if (wasCapture && attackerType) {
+        pushChat('piece', combatLine(attackerType))
+      }
+      if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
+        pendingAi.current = true
+      }
+    },
+    [chess, mode, pushChat],
+  )
+
+  const applyMove = useCallback(
+    (from: Square, to: Square) => {
+      const moving = chess.get(from)
+      const captured = chess.get(to)
+      if (!moving) return false
+
+      try {
+        const result = chess.move({ from, to, promotion: 'q' })
+        if (!result) return false
+      } catch {
+        return false
+      }
+
+      setSelected(null)
+      setLastMove({ from, to })
+      refresh()
+
+      if (captured) {
+        setBusy(true)
+        setCombat({
+          id: uid(),
+          from,
+          to,
+          attacker: { type: moving.type, color: moving.color },
+          defender: { type: captured.type, color: captured.color },
+        })
+        finishMoveSideEffects(true, moving.type)
+      } else {
+        finishMoveSideEffects(false)
+      }
+      return true
+    },
+    [chess, finishMoveSideEffects],
+  )
+
+  const onSquareClick = (square: Square) => {
+    unlockAudio()
+    if (busy || chess.isGameOver()) return
+    if (mode === 'ai' && chess.turn() === 'b') return
+
+    const piece = chess.get(square)
+    if (selected) {
+      if (selected === square) {
+        setSelected(null)
+        return
+      }
+      const moved = applyMove(selected, square)
+      if (!moved && piece && piece.color === chess.turn()) {
+        setSelected(square)
+      }
+      return
+    }
+    if (piece && piece.color === chess.turn()) {
+      setSelected(square)
+    }
+  }
+
+  const onCombatDone = useCallback(() => {
+    setCombat(null)
+    setBusy(false)
+  }, [])
+
+  useEffect(() => {
+    if (!pendingAi.current || busy || combat || chess.isGameOver()) return
+    if (mode !== 'ai' || chess.turn() !== 'b') return
+
+    pendingAi.current = false
+    const fen = chess.fen()
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      const move = chooseAiMove(fen, difficulty)
+      if (!move) return
+      applyMove(move.from as Square, move.to as Square)
+      if (Math.random() < 0.45) {
+        pushChat('rival', rivalLine())
+      }
+    }, 650)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      // If StrictMode aborts before the move, re-arm AI.
+      if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
+        pendingAi.current = true
+      }
+    }
+  }, [busy, combat, chess.fen(), mode, difficulty, applyMove, pushChat])
+
+  const resetBoard = () => {
+    chess.reset()
+    setSelected(null)
+    setLastMove(null)
+    setCombat(null)
+    setBusy(false)
+    pendingAi.current = false
+    refresh()
+    pushChat('herald', '새 결투가 시작되었다.')
+  }
+
+  const onSendChat = (text: string) => {
+    pushChat('you', text)
+    window.setTimeout(() => {
+      pushChat('rival', rivalReplyTo(text))
+    }, 500 + Math.random() * 700)
+  }
+
+  return (
+    <div className="grain relative flex min-h-dvh flex-col">
+      <header
+        className="relative z-10 flex items-center justify-between gap-2 px-3 py-3"
+        style={{ paddingTop: 'calc(0.75rem + var(--safe-top))' }}
+      >
+        <button
+          type="button"
+          onClick={onExit}
+          className="inline-flex items-center gap-1 border border-[var(--brass-dim)]/40 px-2.5 py-1.5 text-xs text-[var(--parchment-dim)]"
+        >
+          <Home size={14} />
+          로비
+        </button>
+        <div className="min-w-0 text-center">
+          <p className="font-display text-[11px] tracking-[0.22em] text-[var(--brass)] uppercase">
+            {mode === 'ai' ? `vs AI · ${difficulty}` : 'Local Duel'}
+          </p>
+          <p className="truncate text-sm text-[var(--parchment)]">{statusText}</p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setChatOpen((v) => !v)}
+            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
+            aria-label="채팅"
+          >
+            <MessageCircle size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={resetBoard}
+            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
+            aria-label="다시"
+          >
+            <RotateCcw size={16} />
+          </button>
+        </div>
+      </header>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 pb-3 lg:flex-row lg:items-start">
+        <div className="relative mx-auto flex w-full flex-col items-center lg:flex-1">
+          <ChessBoard
+            chess={chess}
+            orientation={orientation}
+            selected={selected}
+            legalTargets={legalTargets}
+            lastMove={lastMove}
+            disabled={busy || (mode === 'ai' && chess.turn() === 'b')}
+            onSquareClick={onSquareClick}
+          />
+          <CombatOverlay event={combat} onDone={onCombatDone} />
+        </div>
+
+        {chatOpen && (
+          <div className="w-full lg:sticky lg:top-3 lg:w-[340px] lg:shrink-0">
+            <ChatPanel messages={messages} onSend={onSendChat} compact />
+          </div>
+        )}
+      </div>
+
+      {!premium && <AdBanner onUpgrade={onOpenPremium} />}
+    </div>
+  )
+}
+
+function statusAfterMate(chess: Chess) {
+  return chess.turn() === 'w'
+    ? '흑이 왕을 쓰러뜨렸다. 아레나가 침묵한다.'
+    : '백이 왕을 쓰러뜨렸다. 횃불이 환호한다.'
+}

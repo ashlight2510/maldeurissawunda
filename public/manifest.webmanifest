@@ -1,0 +1,17 @@
+{
+  "name": "Battleboard",
+  "short_name": "Battleboard",
+  "description": "1988 Battle Chess inspired arena chess",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a120c",
+  "theme_color": "#1a120c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
