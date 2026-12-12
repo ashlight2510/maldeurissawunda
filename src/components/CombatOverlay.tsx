@@ -7,10 +7,11 @@ import { getSkin, type SkinId } from '../lib/skins'
 import {
   WEAPON_FOR,
   WEAPON_LABEL,
-  attackFlavor,
+  resolveCombatMotion,
   type WeaponKind,
 } from '../lib/combatChoreography'
 import { playSwordClash } from '../lib/sound'
+import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   event: CombatEvent | null
@@ -19,19 +20,21 @@ type Props = {
 }
 
 export function CombatOverlay({ event, skinId, onDone }: Props) {
+  const { t } = useI18n()
   const skin = getSkin(skinId)
-  const combat = skin.combat
-  const isSword = combat.fx === 'clash'
+  const resolved = useMemo(() => {
+    if (!event) return null
+    return resolveCombatMotion(skin.combat, event.attacker.type, event.defender.type)
+  }, [event, skin.combat])
+  const isSword = skin.combat.fx === 'clash'
   const [phase, setPhase] = useState<'approach' | 'clash' | 'finish'>('approach')
 
-  const flavor = useMemo(
-    () => (event ? attackFlavor(event.attacker.type) : null),
-    [event],
-  )
+  const flavor = resolved?.flavor ?? null
+  const combat = resolved
   const weapon = event ? WEAPON_FOR[event.attacker.type] : 'sword'
 
   useEffect(() => {
-    if (!event) return
+    if (!event || !combat) return
     setPhase('approach')
     const d = combat.duration
     const t1 = window.setTimeout(() => {
@@ -45,27 +48,31 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
       window.clearTimeout(t2)
       window.clearTimeout(done)
     }
-  }, [event, onDone, combat.duration, isSword])
+  }, [event, onDone, combat, isSword])
 
   return (
     <AnimatePresence>
-      {event && flavor && (
+      {event && flavor && combat && (
         <motion.div
-          className="absolute inset-0 z-30 flex items-center justify-center bg-[color-mix(in_srgb,var(--ink)_84%,transparent)] backdrop-blur-[2px]"
+          className="absolute inset-0 z-30 flex items-center justify-center bg-[color-mix(in_srgb,var(--ink)_72%,transparent)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
           <motion.div
             className="relative flex w-[min(94vw,440px)] flex-col items-center gap-2 px-3"
-            initial={{ scale: 0.9, y: 20 }}
+            initial={{ scale: 0.92, y: 16 }}
             animate={
               isSword && phase === 'clash'
-                ? { scale: [1, 1.03, 0.99, 1], x: [0, -6, 5, -3, 0], y: 0 }
+                ? { scale: [1, 1.04, 0.99, 1], x: [0, -5, 4, -2, 0], y: 0 }
                 : { scale: 1, y: 0, x: 0 }
             }
-            exit={{ scale: 0.92, opacity: 0 }}
-            transition={{ duration: phase === 'clash' ? 0.35 : 0.45 }}
+            exit={{ scale: 0.94, opacity: 0 }}
+            transition={{
+              duration: phase === 'clash' ? 0.42 : 0.4,
+              // slow-mo punch on clash frame
+              times: phase === 'clash' ? [0, 0.35, 0.55, 0.75, 1] : undefined,
+            }}
           >
             <p className="font-pixel text-center text-[10px] text-[var(--brass)] uppercase">
               {skin.combatTitle}
@@ -94,7 +101,11 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                 }}
                 transition={{
                   duration: combat.duration / 1000,
-                  times: isSword ? [0, 0.35, 0.5, 0.65, 0.8, 1] : undefined,
+                  times: isSword
+                    ? combat.attacker.x.length >= 6
+                      ? [0, 0.28, 0.45, 0.58, 0.78, 1]
+                      : [0, 0.3, 0.5, 0.72, 1]
+                    : undefined,
                   ease: 'easeInOut',
                 }}
               >
@@ -105,11 +116,15 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                   fighting
                   className="h-28 w-28"
                 />
-                {isSword && <WeaponProp kind={weapon} side="left" />}
+                {isSword && <WeaponProp kind={weapon} side="left" duration={combat.duration} />}
               </motion.div>
 
               {isSword ? (
-                <SwordClashBursts duration={combat.duration / 1000} active={phase !== 'approach'} />
+                <SwordClashBursts
+                  duration={combat.duration / 1000}
+                  active={phase !== 'approach'}
+                  clang={flavor.clang}
+                />
               ) : (
                 <motion.div
                   className="pointer-events-none absolute z-[3] text-4xl text-[var(--ember)]"
@@ -149,7 +164,11 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                 }}
                 transition={{
                   duration: combat.duration / 1000,
-                  times: isSword ? [0, 0.35, 0.55, 0.75, 1] : undefined,
+                  times: isSword
+                    ? combat.defender.x.length >= 6
+                      ? [0, 0.28, 0.48, 0.68, 0.85, 1]
+                      : [0, 0.32, 0.55, 0.78, 1]
+                    : undefined,
                   ease: 'easeInOut',
                 }}
               >
@@ -160,7 +179,13 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                   fighting
                   className="h-28 w-28"
                 />
-                {isSword && <WeaponProp kind={WEAPON_FOR[event.defender.type]} side="right" />}
+                {isSword && (
+                  <WeaponProp
+                    kind={WEAPON_FOR[event.defender.type]}
+                    side="right"
+                    duration={combat.duration}
+                  />
+                )}
               </motion.div>
 
               {isSword && phase === 'finish' && <DustCloud />}
@@ -178,13 +203,11 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
             </p>
             {isSword && (
               <p className="text-center text-[11px] text-[var(--parchment-dim)]">
-                말이 칸으로 걸어와 직접 싸운다 — Battle Chess
+                {t.combatBattleChess}
               </p>
             )}
             {skin.mature && (
-              <p className="text-center text-[11px] tracking-wide text-[var(--ember)]/80 uppercase">
-                Soft 19+ scene · fade to velvet
-              </p>
+              <p className="text-center text-[11px] text-[var(--ember)]/80">{t.softAdult}</p>
             )}
           </motion.div>
         </motion.div>
@@ -214,7 +237,15 @@ function MacStageFloor() {
   )
 }
 
-function WeaponProp({ kind, side }: { kind: WeaponKind; side: 'left' | 'right' }) {
+function WeaponProp({
+  kind,
+  side,
+  duration,
+}: {
+  kind: WeaponKind
+  side: 'left' | 'right'
+  duration: number
+}) {
   const flip = side === 'right'
   return (
     <motion.svg
@@ -230,7 +261,7 @@ function WeaponProp({ kind, side }: { kind: WeaponKind; side: 'left' | 'right' }
           ? { rotate: [18, 40, -30, 48, 12], x: [0, -5, 8, -3, 0] }
           : { rotate: [-22, -48, 34, -40, -8], x: [0, 5, -8, 3, 0] }
       }
-      transition={{ duration: 2.2, ease: 'easeInOut' }}
+      transition={{ duration: duration / 1000, ease: 'easeInOut' }}
       aria-hidden
     >
       {kind === 'spear' && (
@@ -291,7 +322,15 @@ function WeaponProp({ kind, side }: { kind: WeaponKind; side: 'left' | 'right' }
   )
 }
 
-function SwordClashBursts({ duration, active }: { duration: number; active: boolean }) {
+function SwordClashBursts({
+  duration,
+  active,
+  clang,
+}: {
+  duration: number
+  active: boolean
+  clang: string
+}) {
   if (!active) return null
   return (
     <>
@@ -330,7 +369,7 @@ function SwordClashBursts({ duration, active }: { duration: number; active: bool
         animate={{ opacity: [0, 1, 0], scale: [0.5, 1.35, 1.7] }}
         transition={{ duration: 0.55 }}
       >
-        CLANG!
+        {clang}
       </motion.p>
     </>
   )

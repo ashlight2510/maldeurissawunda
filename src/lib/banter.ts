@@ -1,6 +1,7 @@
 import type { PieceType } from './types'
 import { PIECE_KO } from './pieces'
 import { getSkin, type SkinId } from './skins'
+import { resolvePairDuel } from './combatChoreography'
 
 export function openingLine(skinId: SkinId) {
   const lines = getSkin(skinId).openers
@@ -12,7 +13,11 @@ export function rivalLine(skinId: SkinId) {
   return lines[Math.floor(Math.random() * lines.length)]!
 }
 
-export function combatLine(skinId: SkinId, type: PieceType) {
+export function combatLine(skinId: SkinId, type: PieceType, defender?: PieceType) {
+  if (defender) {
+    const pair = resolvePairDuel(type, defender)
+    return `${PIECE_KO[type]} → ${PIECE_KO[defender]}: ${pair.hitLabel}`
+  }
   const skin = getSkin(skinId)
   const lines = skin.combatLines[type] ?? ['!']
   return `${PIECE_KO[type]}: ${lines[Math.floor(Math.random() * lines.length)]!}`

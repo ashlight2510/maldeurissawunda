@@ -166,7 +166,7 @@ export function GameScreen({
   )
 
   const finishMoveSideEffects = useCallback(
-    (wasCapture: boolean, attackerType?: PieceType) => {
+    (wasCapture: boolean, attackerType?: PieceType, defenderType?: PieceType) => {
       if (wasCapture) playCapture()
       else playMove()
       if (chess.isCheckmate()) {
@@ -188,7 +188,7 @@ export function GameScreen({
         )
       }
       if (wasCapture && attackerType) {
-        pushChat('piece', combatLine(skinId, attackerType))
+        pushChat('piece', combatLine(skinId, attackerType, defenderType))
       }
       if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
         pendingAi.current = true
@@ -227,7 +227,7 @@ export function GameScreen({
           attacker: { type: moving.type, color: moving.color },
           defender: { type: captured.type, color: captured.color },
         })
-        finishMoveSideEffects(true, moving.type)
+        finishMoveSideEffects(true, moving.type, captured.type)
       } else {
         finishMoveSideEffects(false)
       }
@@ -492,6 +492,7 @@ export function GameScreen({
             legalTargets={legalTargets}
             lastMove={lastMove}
             skinId={skinId}
+            killCamSquare={combat ? (combat.to as Square) : null}
             disabled={boardDisabled}
             onSquareClick={onSquareClick}
           />
