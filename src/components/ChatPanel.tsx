@@ -35,8 +35,11 @@ export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
   return (
     <div
       className={[
-        'flex flex-col overflow-hidden border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_88%,transparent)]',
-        compact ? 'h-52' : 'h-full min-h-64',
+        'flex w-full flex-col overflow-hidden border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_88%,transparent)]',
+        // Side panel on large screens should track board height; mobile stays shorter but not tiny.
+        compact
+          ? 'h-[min(42dvh,320px)] min-h-56 sm:h-[min(48dvh,380px)] lg:h-[min(72dvh,560px)] lg:min-h-[420px]'
+          : 'h-full min-h-64 lg:min-h-[min(72dvh,560px)]',
       ].join(' ')}
     >
       <div className="flex items-center justify-between border-b border-[var(--brass-dim)]/30 px-3 py-2">

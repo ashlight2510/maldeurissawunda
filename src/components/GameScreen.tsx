@@ -534,7 +534,7 @@ export function GameScreen({
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 pb-3 lg:flex-row lg:items-start">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 pb-3 lg:flex-row lg:items-stretch">
         <div className="relative mx-auto flex w-full flex-col items-center lg:flex-1">
           <ChessBoard
             chess={chess}
@@ -551,7 +551,7 @@ export function GameScreen({
         </div>
 
         {chatOpen && (
-          <div className="w-full lg:sticky lg:top-3 lg:w-[340px] lg:shrink-0">
+          <div className="flex w-full flex-col lg:sticky lg:top-3 lg:w-[min(100%,420px)] lg:shrink-0">
             <ChatPanel messages={messages} onSend={onSendChat} skinId={skinId} compact />
           </div>
         )}
