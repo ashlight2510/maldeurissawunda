@@ -1,4 +1,4 @@
-/** Arena Score — Elo-like rating for Battleboard ranked */
+/** Arena Score — Elo-like rating for 말들이싸운다 ranked */
 
 export const ARENA_START = 1000
 export const ARENA_FLOOR = 100
