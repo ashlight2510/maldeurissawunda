@@ -72,6 +72,10 @@ button {
   image-rendering: crisp-edges;
 }
 
+.drop-target {
+  filter: brightness(1.06);
+}
+
 [data-skin='pixel'] .font-display {
   font-family: 'Press Start 2P', ui-monospace, monospace;
   letter-spacing: 0.02em;

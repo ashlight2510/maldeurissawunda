@@ -1,8 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import type { Chess, Square } from 'chess.js'
+import type { Chess, Color, PieceSymbol, Square } from 'chess.js'
 import { PieceGlyph } from './PieceGlyph'
-import type { LastMove } from '../lib/types'
+import type { LastMove, PieceColor, PieceType } from '../lib/types'
 import { getSkin, type SkinId } from '../lib/skins'
+
+type BoardPiece = { type: PieceSymbol; color: Color }
 
 type Props = {
   chess: Chess
@@ -15,9 +18,13 @@ type Props = {
   killCamSquare?: Square | null
   disabled?: boolean
   onSquareClick: (square: Square) => void
+  /** Drag-drop / programmatic attempt; return true if the move applied. */
+  onAttemptMove?: (from: Square, to: Square) => boolean
 }
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const
+const DRAG_THRESHOLD_PX = 7
+const SLIDE_MS = 220
 
 function killCamOrigin(
   square: Square,
@@ -33,6 +40,57 @@ function killCamOrigin(
   }
 }
 
+function squareCenterPct(
+  square: Square,
+  orientation: 'w' | 'b',
+): { x: number; y: number } {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square[1]) - 1
+  const fi = orientation === 'w' ? file : 7 - file
+  const ri = orientation === 'w' ? 7 - rank : rank
+  return {
+    x: ((fi + 0.5) / 8) * 100,
+    y: ((ri + 0.5) / 8) * 100,
+  }
+}
+
+function squareFromPoint(
+  clientX: number,
+  clientY: number,
+  gridEl: HTMLElement,
+  orientation: 'w' | 'b',
+): Square | null {
+  const rect = gridEl.getBoundingClientRect()
+  if (rect.width <= 0 || rect.height <= 0) return null
+  const x = (clientX - rect.left) / rect.width
+  const y = (clientY - rect.top) / rect.height
+  if (x < 0 || x > 1 || y < 0 || y > 1) return null
+  const col = Math.min(7, Math.max(0, Math.floor(x * 8)))
+  const row = Math.min(7, Math.max(0, Math.floor(y * 8)))
+  const fileIndex = orientation === 'w' ? col : 7 - col
+  const rank = orientation === 'w' ? 8 - row : row + 1
+  const file = FILES[fileIndex]
+  return `${file}${rank}` as Square
+}
+
+type DragState = {
+  from: Square
+  piece: BoardPiece
+  startX: number
+  startY: number
+  x: number
+  y: number
+  moved: boolean
+  pointerId: number
+}
+
+type SlideState = {
+  key: number
+  from: Square
+  to: Square
+  piece: BoardPiece
+}
+
 export function ChessBoard({
   chess,
   orientation,
@@ -43,6 +101,7 @@ export function ChessBoard({
   killCamSquare = null,
   disabled,
   onSquareClick,
+  onAttemptMove,
 }: Props) {
   const skin = getSkin(skinId)
   const ranks = orientation === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8]
@@ -55,6 +114,130 @@ export function ChessBoard({
     skinId === 'classic' ? 'text-black/40' : skinId === 'slime' ? 'text-black/30' : 'text-black/35'
   const origin = killCamSquare ? killCamOrigin(killCamSquare, orientation) : { x: '50%', y: '50%' }
   const zooming = Boolean(killCamSquare)
+
+  const gridRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<DragState | null>(null)
+  const suppressClickRef = useRef(false)
+  const [drag, setDrag] = useState<DragState | null>(null)
+  const [slide, setSlide] = useState<SlideState | null>(null)
+  const slideKey = useRef(0)
+  const lastAnimated = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!lastMove) return
+    const key = `${lastMove.from}-${lastMove.to}-${chess.fen()}`
+    if (lastAnimated.current === key) return
+    lastAnimated.current = key
+    const to = lastMove.to as Square
+    const from = lastMove.from as Square
+    const piece = chess.get(to)
+    if (!piece) return
+    // Skip slide during kill-cam captures (combat overlay owns the beat).
+    if (killCamSquare) {
+      setSlide(null)
+      return
+    }
+    if (skinId === 'pixel') {
+      setSlide(null)
+      return
+    }
+    slideKey.current += 1
+    setSlide({
+      key: slideKey.current,
+      from,
+      to,
+      piece,
+    })
+    const t = window.setTimeout(() => setSlide(null), SLIDE_MS + 40)
+    return () => window.clearTimeout(t)
+  }, [lastMove, chess, killCamSquare, skinId])
+
+  const endDrag = (clientX: number, clientY: number) => {
+    const current = dragRef.current
+    dragRef.current = null
+    setDrag(null)
+    suppressClickRef.current = true
+    if (!current || disabled) return
+
+    // Pure tap: selection already happened on pointerdown.
+    if (!current.moved) return
+
+    const grid = gridRef.current
+    const target = grid ? squareFromPoint(clientX, clientY, grid, orientation) : null
+    if (!target || target === current.from) return
+
+    if (onAttemptMove) {
+      const ok = onAttemptMove(current.from, target)
+      if (!ok) onSquareClick(target)
+      return
+    }
+
+    onSquareClick(target)
+  }
+
+  const onPiecePointerDown = (
+    event: React.PointerEvent,
+    square: Square,
+    piece: BoardPiece,
+  ) => {
+    if (disabled) return
+    if (piece.color !== turn) {
+      // Still allow clicking enemy square when a move is selected (capture).
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    const state: DragState = {
+      from: square,
+      piece,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+      pointerId: event.pointerId,
+    }
+    dragRef.current = state
+    setDrag(state)
+    // Highlight legal targets while dragging / preparing a click.
+    onSquareClick(square)
+    ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
+  }
+
+  const onBoardPointerMove = (event: React.PointerEvent) => {
+    const current = dragRef.current
+    if (!current || current.pointerId !== event.pointerId) return
+    const dx = event.clientX - current.startX
+    const dy = event.clientY - current.startY
+    const moved = current.moved || Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX
+    const next = {
+      ...current,
+      x: event.clientX,
+      y: event.clientY,
+      moved,
+    }
+    dragRef.current = next
+    setDrag(next)
+  }
+
+  const onBoardPointerUp = (event: React.PointerEvent) => {
+    const current = dragRef.current
+    if (!current || current.pointerId !== event.pointerId) return
+    endDrag(event.clientX, event.clientY)
+  }
+
+  const onBoardPointerCancel = (event: React.PointerEvent) => {
+    const current = dragRef.current
+    if (!current || current.pointerId !== event.pointerId) return
+    dragRef.current = null
+    setDrag(null)
+  }
+
+  const slideFrom = slide ? squareCenterPct(slide.from, orientation) : null
+  const slideTo = slide ? squareCenterPct(slide.to, orientation) : null
+  const hideOnSquare = new Set<Square>()
+  if (drag?.moved) hideOnSquare.add(drag.from)
+  if (slide) hideOnSquare.add(slide.to)
 
   return (
     <div
@@ -72,10 +255,15 @@ export function ChessBoard({
         }}
       >
         <div
+          ref={gridRef}
           className={[
-            'grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden border border-black/30',
+            'relative grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden border border-black/30',
             zooming ? 'kill-cam-active' : '',
+            drag?.moved ? 'cursor-grabbing' : '',
           ].join(' ')}
+          onPointerMove={onBoardPointerMove}
+          onPointerUp={onBoardPointerUp}
+          onPointerCancel={onBoardPointerCancel}
         >
           {ranks.map((rank, ri) =>
             files.map((file, fi) => {
@@ -84,29 +272,46 @@ export function ChessBoard({
               const rankIndex = rank - 1
               const piece = board[7 - rankIndex]?.[fileIndex] ?? null
               const isLight = (fileIndex + rankIndex) % 2 === 1
-              const isSelected = selected === square
+              const isSelected = selected === square || drag?.from === square
               const isTarget = targetSet.has(square)
               const isLast =
                 lastMove && (lastMove.from === square || lastMove.to === square)
               const isKillFocus = killCamSquare === square
               const isKingCheck =
                 inCheck && piece?.type === 'k' && piece.color === turn
+              const showPiece = Boolean(piece) && !hideOnSquare.has(square)
 
               return (
-                <button
+                <div
                   key={square}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => onSquareClick(square)}
+                  role="button"
+                  tabIndex={disabled ? -1 : 0}
+                  aria-disabled={disabled || undefined}
+                  aria-label={square}
+                  onClick={() => {
+                    if (disabled || dragRef.current) return
+                    if (suppressClickRef.current) {
+                      suppressClickRef.current = false
+                      return
+                    }
+                    onSquareClick(square)
+                  }}
+                  onKeyDown={(e) => {
+                    if (disabled) return
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onSquareClick(square)
+                    }
+                  }}
                   className={[
-                    'relative flex items-center justify-center outline-none transition-[filter]',
+                    'relative flex items-center justify-center outline-none transition-[filter] select-none',
                     isLight ? 'square-light' : 'square-dark',
                     isSelected ? 'ring-2 ring-inset ring-[var(--brass)]' : '',
                     isKingCheck ? 'ring-2 ring-inset ring-[var(--blood)]' : '',
                     isKillFocus ? 'kill-cam-square' : '',
                     disabled ? 'cursor-default' : 'cursor-pointer active:brightness-110',
+                    isTarget ? 'drop-target' : '',
                   ].join(' ')}
-                  aria-label={square}
                 >
                   {isLast && (
                     <span
@@ -115,35 +320,38 @@ export function ChessBoard({
                     />
                   )}
                   {isTarget && !piece && (
-                    <span className="absolute h-3 w-3 rounded-full bg-[var(--brass)]/55" />
+                    <span className="pointer-events-none absolute h-3 w-3 rounded-full bg-[var(--brass)]/55" />
                   )}
                   {isTarget && piece && (
-                    <span className="absolute inset-1 rounded-full border-2 border-[var(--ember)]/80" />
+                    <span className="pointer-events-none absolute inset-1 rounded-full border-2 border-[var(--ember)]/80" />
                   )}
-                  {piece && (
-                    <motion.div
-                      layoutId={`${skinId}-${piece.color}${piece.type}-${square}`}
+                  {showPiece && piece && (
+                    <div
                       className={[
-                        'relative z-[1] h-[78%] w-[78%]',
+                        'relative z-[1] h-[78%] w-[78%] touch-none',
                         skinId === 'pixel' ? 'piece-pixel' : '',
+                        !disabled && piece.color === turn ? 'cursor-grab' : '',
+                        drag?.from === square && drag.moved ? 'opacity-0' : '',
                       ].join(' ')}
-                      initial={false}
-                      animate={{
-                        scale: isSelected ? (skinId === 'pixel' ? 1 : 1.08) : 1,
+                      onPointerDown={(e) => onPiecePointerDown(e, square, piece)}
+                      style={{
+                        transform:
+                          isSelected && skinId !== 'pixel' && !(drag?.from === square)
+                            ? 'scale(1.08)'
+                            : undefined,
+                        transition:
+                          skinId === 'pixel'
+                            ? undefined
+                            : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)',
                       }}
-                      transition={
-                        skinId === 'pixel'
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 380, damping: 24 }
-                      }
                     >
                       <PieceGlyph
-                        type={piece.type}
-                        color={piece.color}
+                        type={piece.type as PieceType}
+                        color={piece.color as PieceColor}
                         skinId={skinId}
-                        className="h-full w-full"
+                        className="pointer-events-none h-full w-full"
                       />
-                    </motion.div>
+                    </div>
                   )}
                   {fi === 0 && (
                     <span
@@ -163,12 +371,50 @@ export function ChessBoard({
                       {file}
                     </span>
                   )}
-                </button>
+                </div>
               )
             }),
           )}
+
+          {slide && slideFrom && slideTo && (
+            <motion.div
+              key={slide.key}
+              className={[
+                'pointer-events-none absolute z-20 h-[12.25%] w-[12.25%] -translate-x-1/2 -translate-y-1/2',
+                skinId === 'pixel' ? 'piece-pixel' : '',
+              ].join(' ')}
+              initial={{ left: `${slideFrom.x}%`, top: `${slideFrom.y}%` }}
+              animate={{ left: `${slideTo.x}%`, top: `${slideTo.y}%` }}
+              transition={{ duration: SLIDE_MS / 1000, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <PieceGlyph
+                type={slide.piece.type as PieceType}
+                color={slide.piece.color as PieceColor}
+                skinId={skinId}
+                className="h-full w-full"
+              />
+            </motion.div>
+          )}
         </div>
       </motion.div>
+
+      {drag?.moved && (
+        <div
+          className={[
+            'pointer-events-none fixed z-50 h-14 w-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-xl',
+            skinId === 'pixel' ? 'piece-pixel' : '',
+          ].join(' ')}
+          style={{ left: drag.x, top: drag.y }}
+        >
+          <PieceGlyph
+            type={drag.piece.type as PieceType}
+            color={drag.piece.color as PieceColor}
+            skinId={skinId}
+            className="h-full w-full opacity-95"
+          />
+        </div>
+      )}
+
       {zooming && <div className="kill-cam-vignette pointer-events-none absolute inset-0" />}
     </div>
   )

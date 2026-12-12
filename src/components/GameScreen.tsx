@@ -261,11 +261,16 @@ export function GameScreen({
     [chess, finishMoveSideEffects, isRanked, ranked, isGhost],
   )
 
+  const canControlTurn = () => {
+    if (busy || chess.isGameOver()) return false
+    if (mode === 'ai' && chess.turn() === 'b') return false
+    if (isRanked && chess.turn() !== myColor) return false
+    return true
+  }
+
   const onSquareClick = (square: Square) => {
     unlockAudio()
-    if (busy || chess.isGameOver()) return
-    if (mode === 'ai' && chess.turn() === 'b') return
-    if (isRanked && chess.turn() !== myColor) return
+    if (!canControlTurn()) return
 
     const piece = chess.get(square)
     if (selected) {
@@ -275,6 +280,7 @@ export function GameScreen({
       }
       const moved = applyMove(selected, square)
       if (!moved && piece && piece.color === chess.turn()) {
+        if (isRanked && piece.color !== myColor) return
         setSelected(square)
       }
       return
@@ -284,6 +290,20 @@ export function GameScreen({
       setSelected(square)
     }
   }
+
+  const onAttemptMove = useCallback(
+    (from: Square, to: Square) => {
+      unlockAudio()
+      if (!canControlTurn()) return false
+      const piece = chess.get(from)
+      if (!piece || piece.color !== chess.turn()) return false
+      if (isRanked && piece.color !== myColor) return false
+      setSelected(from)
+      return applyMove(from, to)
+    },
+    // canControlTurn closes over busy/mode/turn — refresh via deps below
+    [applyMove, busy, chess, isRanked, mode, myColor],
+  )
 
   const onCombatDone = useCallback(() => {
     setCombat(null)
@@ -546,6 +566,7 @@ export function GameScreen({
             killCamSquare={combat ? (combat.to as Square) : null}
             disabled={boardDisabled}
             onSquareClick={onSquareClick}
+            onAttemptMove={onAttemptMove}
           />
           <CombatOverlay event={combat} skinId={skinId} onDone={onCombatDone} />
         </div>
