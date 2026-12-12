@@ -18,6 +18,8 @@ export type RankedMatchInfo = {
   color: MatchColor
   opponent: { name: string; rating: number }
   ghost: boolean
+  /** Friend-room games sync moves but skip Arena Score changes */
+  friendly?: boolean
 }
 
 type Props = {

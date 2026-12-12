@@ -17,6 +17,7 @@ type Props = {
   onSkinChange: (id: SkinId) => void
   onStart: (mode: GameMode, difficulty: Difficulty) => void
   onRanked: () => void
+  onFriendRoom: () => void
   onOpenPremium: () => void
 }
 
@@ -27,6 +28,7 @@ export function HomeScreen({
   onSkinChange,
   onStart,
   onRanked,
+  onFriendRoom,
   onOpenPremium,
 }: Props) {
   const { t, tf, locale } = useI18n()
@@ -173,6 +175,14 @@ export function HomeScreen({
           >
             <Users size={18} />
             {t.localTwo}
+          </button>
+          <button
+            type="button"
+            onClick={onFriendRoom}
+            className="flex items-center justify-center gap-2 border border-[var(--brass)]/40 py-3 font-display tracking-wide text-[var(--parchment)]"
+          >
+            <Users size={18} />
+            {t.friendRoom}
           </button>
         </div>
       </main>

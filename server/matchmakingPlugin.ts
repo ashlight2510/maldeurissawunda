@@ -5,6 +5,7 @@ import {
   getMatchForPlayer,
   getStatus,
   joinQueue,
+  joinRoom,
   leaveQueue,
 } from './matchStore.ts'
 
@@ -107,6 +108,34 @@ export function matchmakingPlugin(): Plugin {
               return send(res, 401, { error: 'unauthorized' })
             }
             return send(res, 200, { ok: true })
+          }
+
+          if (req.method === 'POST' && url === '/api/match/room') {
+            if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
+            const body = (await readJson(req)) as AuthBody & {
+              name?: string
+              rating?: number
+              roomCode?: string
+            }
+            const secret = readSecret(req, body)
+            if (!body.playerId || !body.name || !body.roomCode || !secret) {
+              return send(res, 400, {
+                error: 'playerId, name, roomCode, and secret required',
+              })
+            }
+            const result = joinRoom(
+              body.roomCode,
+              {
+                playerId: body.playerId,
+                name: String(body.name).slice(0, 24),
+                rating: Number(body.rating) || 1000,
+              },
+              secret,
+            )
+            if ('error' in result) {
+              return send(res, result.error === 'unauthorized' ? 401 : 400, result)
+            }
+            return send(res, 200, result)
           }
 
           if (req.method === 'POST' && url === '/api/match/move') {

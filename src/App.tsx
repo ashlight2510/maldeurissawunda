@@ -6,6 +6,7 @@ import {
   MatchmakingScreen,
   type RankedMatchInfo,
 } from './components/MatchmakingScreen'
+import { FriendRoomScreen } from './components/FriendRoomScreen'
 import {
   getArenaRating,
   getPlayerId,
@@ -33,6 +34,7 @@ export default function App() {
   const [ranked, setRanked] = useState<(RankedMatchInfo & { playerId: string }) | null>(
     null,
   )
+  const [friendRoomCode, setFriendRoomCode] = useState<string | undefined>()
 
   useEffect(() => {
     setPremiumState(isPremium())
@@ -42,6 +44,12 @@ export default function App() {
     const saved = getSkinId()
     setSkinIdState(saved)
     applySkinVars(saved)
+
+    const room = new URLSearchParams(window.location.search).get('room')
+    if (room && room.trim().length >= 4) {
+      setFriendRoomCode(room.trim().toUpperCase())
+      setScreen('friend')
+    }
   }, [])
 
   const onSkinChange = useCallback((id: SkinId) => {
@@ -64,7 +72,16 @@ export default function App() {
     unlockAudio()
     setPlayerNameState(getPlayerName())
     setArenaRatingState(getArenaRating())
+    setFriendRoomCode(undefined)
     setScreen('matchmaking')
+  }
+
+  const startFriendRoom = (code?: string) => {
+    unlockAudio()
+    setPlayerNameState(getPlayerName())
+    setArenaRatingState(getArenaRating())
+    setFriendRoomCode(code)
+    setScreen('friend')
   }
 
   const onMatched = useCallback((info: RankedMatchInfo) => {
@@ -90,6 +107,7 @@ export default function App() {
           onSkinChange={onSkinChange}
           onStart={startGame}
           onRanked={startRankedSearch}
+          onFriendRoom={() => startFriendRoom()}
           onOpenPremium={() => setPremiumOpen(true)}
         />
       )}
@@ -100,6 +118,22 @@ export default function App() {
           rating={arenaRating}
           onMatched={onMatched}
           onCancel={() => setScreen('home')}
+        />
+      )}
+      {screen === 'friend' && playerId && (
+        <FriendRoomScreen
+          playerId={playerId}
+          playerName={playerName}
+          rating={arenaRating}
+          initialRoom={friendRoomCode}
+          onMatched={onMatched}
+          onCancel={() => {
+            setFriendRoomCode(undefined)
+            const url = new URL(window.location.href)
+            url.searchParams.delete('room')
+            window.history.replaceState({}, '', url.pathname + url.search)
+            setScreen('home')
+          }}
         />
       )}
       {screen === 'game' && (

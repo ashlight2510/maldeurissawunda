@@ -85,6 +85,43 @@ export async function sbLeaveQueue(playerId: string) {
   await sb.rpc('battle_leave_queue', authArgs(playerId))
 }
 
+export async function sbJoinRoom(input: {
+  playerId: string
+  name: string
+  rating: number
+  roomCode: string
+}) {
+  const sb = tryCreateClient()
+  if (!sb) return null
+  const { data, error } = await sb.rpc('battle_join_room', {
+    ...authArgs(input.playerId),
+    p_name: input.name,
+    p_rating: input.rating,
+    p_room_code: input.roomCode,
+  })
+  if (error || !data) return null
+  const payload = data as {
+    state?: string
+    match?: DbMatch
+    roomCode?: string
+    error?: string
+  }
+  if (payload.error) return { state: 'error' as const, error: payload.error }
+  if (payload.state === 'matched' && payload.match) {
+    const match = toRemote(payload.match)
+    return {
+      state: 'matched' as const,
+      match,
+      color: colorFor(match, input.playerId),
+      opponent: opponentFor(match, input.playerId),
+    }
+  }
+  if (payload.state === 'queued') {
+    return { state: 'queued' as const, roomCode: payload.roomCode ?? input.roomCode }
+  }
+  return null
+}
+
 export async function sbAbortMatch(playerId: string) {
   const sb = tryCreateClient()
   if (!sb) return

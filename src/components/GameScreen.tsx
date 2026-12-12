@@ -144,7 +144,7 @@ export function GameScreen({
 
   const settleRating = useCallback(
     (result: ArenaResult) => {
-      if (!isRanked || !ranked || ratedRef.current) return
+      if (!isRanked || !ranked || ranked.friendly || ratedRef.current) return
       ratedRef.current = true
       const before = getArenaRating()
       const games = getArenaGames()

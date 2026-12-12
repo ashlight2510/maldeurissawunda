@@ -23,6 +23,8 @@ export type MatchRecord = {
 }
 
 const queue: QueuePlayer[] = []
+/** Private friend rooms: roomCode -> waiting host */
+const rooms = new Map<string, QueuePlayer>()
 const matches = new Map<string, MatchRecord>()
 const playerMatch = new Map<string, string>()
 /** playerId -> device secret */
@@ -93,7 +95,65 @@ export function leaveQueue(playerId: string, secret: string) {
   if (!registerOrAuth(playerId, secret)) return false
   const i = queue.findIndex((p) => p.playerId === playerId)
   if (i >= 0) queue.splice(i, 1)
+  for (const [code, host] of rooms) {
+    if (host.playerId === playerId) rooms.delete(code)
+  }
   return true
+}
+
+function normalizeRoomCode(raw: string) {
+  return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
+}
+
+export function joinRoom(
+  roomCodeRaw: string,
+  player: Omit<QueuePlayer, 'joinedAt'>,
+  secret: string,
+) {
+  if (!registerOrAuth(player.playerId, secret)) {
+    return { state: 'error' as const, error: 'unauthorized' }
+  }
+  const roomCode = normalizeRoomCode(roomCodeRaw)
+  if (roomCode.length < 4) {
+    return { state: 'error' as const, error: 'bad_room' }
+  }
+
+  const existingId = playerMatch.get(player.playerId)
+  if (existingId) {
+    const match = matches.get(existingId)
+    if (match && match.status === 'active') {
+      return { state: 'matched' as const, match }
+    }
+  }
+
+  // Leave open ranked queue seat if any
+  const qi = queue.findIndex((p) => p.playerId === player.playerId)
+  if (qi >= 0) queue.splice(qi, 1)
+
+  const waiting = rooms.get(roomCode)
+  if (waiting && waiting.playerId !== player.playerId) {
+    rooms.delete(roomCode)
+    const match: MatchRecord = {
+      id: nanoid(10),
+      whiteId: waiting.playerId,
+      blackId: player.playerId,
+      whiteName: waiting.name,
+      blackName: player.name,
+      whiteRating: waiting.rating,
+      blackRating: player.rating,
+      fen: START_FEN,
+      status: 'active',
+      lastMove: null,
+      updatedAt: Date.now(),
+    }
+    matches.set(match.id, match)
+    playerMatch.set(waiting.playerId, match.id)
+    playerMatch.set(player.playerId, match.id)
+    return { state: 'matched' as const, match }
+  }
+
+  rooms.set(roomCode, { ...player, joinedAt: Date.now() })
+  return { state: 'queued' as const, roomCode }
 }
 
 export function getStatus(playerId: string, secret: string) {

@@ -5,6 +5,7 @@ import {
   sbFetchMatch,
   sbFindMatch,
   sbGetActiveMatch,
+  sbJoinRoom,
   sbLeaveQueue,
   sbPushMove,
 } from './supabaseMatch'
@@ -86,6 +87,41 @@ export async function pollMatchStatus(playerId: string) {
     method: 'POST',
     body: JSON.stringify({ playerId, secret: getPlayerSecret() }),
   })
+}
+
+export async function joinFriendRoom(input: {
+  playerId: string
+  name: string
+  rating: number
+  roomCode: string
+}) {
+  if (isSupabaseConfigured()) {
+    const sb = await sbJoinRoom(input)
+    if (sb) return sb
+  }
+  return api<
+    | { state: 'matched'; match: RemoteMatch }
+    | { state: 'queued'; roomCode?: string }
+    | { state: 'error'; error: string }
+  >('/api/match/room', {
+    method: 'POST',
+    body: JSON.stringify({ ...input, secret: getPlayerSecret() }),
+  })
+}
+
+export function makeRoomCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  let code = ''
+  const bytes = new Uint8Array(4)
+  crypto.getRandomValues(bytes)
+  for (const b of bytes) code += alphabet[b % alphabet.length]
+  return code
+}
+
+export function friendShareUrl(roomCode: string) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('room', roomCode)
+  return url.toString()
 }
 
 export async function leaveMatchmaking(playerId: string) {

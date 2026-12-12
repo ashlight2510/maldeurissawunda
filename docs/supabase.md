@@ -27,6 +27,10 @@ supabase functions deploy battle-push-move
 
 `supabase/config.toml` sets `verify_jwt = false` for that function; auth is the device secret hash in `battle_player_secrets`.
 
-## 4. Behavior
+## 4. Friend rooms
 
-With secrets + SQL + the Edge Function, ranked matchmaking and move sync use Supabase. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+Also run `supabase/migrations/002_friend_rooms.sql` for private room codes (`battle_join_room`). Share links use `?room=ABCD`.
+
+## 5. Behavior
+
+With secrets + SQL + the Edge Function, ranked matchmaking and move sync use Supabase. Friend rooms need migration `002`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.

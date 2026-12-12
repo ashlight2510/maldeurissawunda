@@ -17,6 +17,21 @@ export type Dict = {
   rankedMatch: string
   vsAi: string
   localTwo: string
+  friendRoom: string
+  roomTitle: string
+  roomBody: string
+  roomHost: string
+  roomJoinLabel: string
+  roomJoin: string
+  roomWaiting: string
+  roomCode: string
+  roomShare: string
+  roomShareText: string
+  roomCopy: string
+  roomCopied: string
+  roomCopyFail: string
+  roomHint: string
+  roomBadCode: string
   matchBackendSupabase: string
   matchBackendLocal: string
   matching: string
@@ -99,6 +114,22 @@ export const DICT: Record<UiLocale, Dict> = {
     rankedMatch: '랜덤 매칭 (랭크)',
     vsAi: 'AI와 결투',
     localTwo: '같은 기기 2인',
+    friendRoom: '다른 기기와',
+    roomTitle: '친구 방',
+    roomBody:
+      '방 코드를 공유하면 다른 폰·탭에서 같이 둘 수 있어요. 상대는 앱이 없어도 링크만 열면 됩니다. (블루투스 근거리 연결은 나중에)',
+    roomHost: '방 만들고 공유',
+    roomJoinLabel: '방 코드 입력',
+    roomJoin: '코드로 입장',
+    roomWaiting: '친구 기다리는 중',
+    roomCode: '방 코드',
+    roomShare: '링크 공유',
+    roomShareText: '말들이싸운다 같이 두자! 방 코드 {code}',
+    roomCopy: '코드 복사',
+    roomCopied: '복사됨',
+    roomCopyFail: '복사에 실패했어요',
+    roomHint: '같은 Wi‑Fi/서버 또는 Supabase가 켜져 있으면 바로 붙습니다.',
+    roomBadCode: '방 코드는 4~6자 영문·숫자이에요',
     matchBackendSupabase: 'Supabase ON',
     matchBackendLocal: '로컬/고스트',
     matching: '매칭',
@@ -182,6 +213,22 @@ export const DICT: Record<UiLocale, Dict> = {
     rankedMatch: 'Quick match (ranked)',
     vsAi: 'Duel vs AI',
     localTwo: 'Pass & play',
+    friendRoom: 'Other device',
+    roomTitle: 'Friend room',
+    roomBody:
+      'Share a room code so another phone or tab can join. Guests can open the link in a browser—no install required. (Bluetooth nearby play comes later.)',
+    roomHost: 'Create & share room',
+    roomJoinLabel: 'Enter room code',
+    roomJoin: 'Join with code',
+    roomWaiting: 'Waiting for friend',
+    roomCode: 'Room code',
+    roomShare: 'Share link',
+    roomShareText: 'Play Pieces Fight with me! Room {code}',
+    roomCopy: 'Copy code',
+    roomCopied: 'Copied',
+    roomCopyFail: 'Could not copy',
+    roomHint: 'Pairs instantly on the same match server or when Supabase is configured.',
+    roomBadCode: 'Use a 4–6 character letter/number code',
     matchBackendSupabase: 'Supabase ON',
     matchBackendLocal: 'Local / ghost',
     matching: 'Matchmaking',
