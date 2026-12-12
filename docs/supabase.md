@@ -56,6 +56,11 @@ Google OAuth redirect is registered on client `AhaPop Web` (`suneung-breaker`):
 
 `GOOGLE_REDIRECT_URI_PENDING` in `src/lib/supabase/publicDefaults.ts` is `false`.
 
+If login returns **Unable to exchange external code**, the Google **Client Secret** on this
+Supabase project is wrong/stale (Management API only returns a fingerprint, so it cannot be
+copied from AhaPop automatically). Re-paste the Client secret from GCP → AhaPop Web into
+Supabase project `maldeurissawunda` → Authentication → Providers → Google → Save.
+
 ## 5. Behavior
 
 With this project + migrations + Edge Function, ranked matchmaking, move sync, friend rooms, chat, and Google login stay on chess Auth. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.

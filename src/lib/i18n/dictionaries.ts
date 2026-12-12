@@ -113,6 +113,8 @@ export type Dict = {
   googleNeedRedirectDetail: string
   googleCopyCallback: string
   googleCopied: string
+  googleExchangeFailed: string
+  googleExchangeFailedDetail: string
   googleBusy: string
 }
 
@@ -230,6 +232,10 @@ export const DICT: Record<UiLocale, Dict> = {
       'GCP → AhaPop Web OAuth Authorized redirect URIs에 아래 콜백을 추가하세요 (기존 URI는 지우지 마세요).',
     googleCopyCallback: '콜백 URI 복사',
     googleCopied: '복사됨',
+    googleExchangeFailed:
+      'Google 로그인은 됐는데 Client Secret이 체스 Auth와 안 맞음',
+    googleExchangeFailedDetail:
+      'GCP → AhaPop Web → Client secret 복사 → Supabase(maldeurissawunda) → Authentication → Sign in / Providers → Google → Client Secret에 붙여넣고 Save.',
     googleBusy: '로그인 중…',
   },
   en: {
@@ -345,6 +351,10 @@ export const DICT: Record<UiLocale, Dict> = {
       'In GCP → AhaPop Web OAuth, add this Authorized redirect URI (keep existing ones):',
     googleCopyCallback: 'Copy callback URI',
     googleCopied: 'Copied',
+    googleExchangeFailed:
+      'Google sign-in reached Google, but the Client Secret on chess Auth is wrong',
+    googleExchangeFailedDetail:
+      'GCP → AhaPop Web → copy Client secret → Supabase (maldeurissawunda) → Authentication → Sign in / Providers → Google → paste Client Secret → Save.',
     googleBusy: 'Signing in…',
   },
 }

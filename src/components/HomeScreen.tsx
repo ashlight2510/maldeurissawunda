@@ -57,8 +57,8 @@ export function HomeScreen({
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
   const showGoogleRedirectHint =
-    !googleUserEmail &&
-    (GOOGLE_REDIRECT_URI_PENDING || googleHint === 'redirect' || Boolean(googleHint))
+    !googleUserEmail && (GOOGLE_REDIRECT_URI_PENDING || googleHint === 'redirect')
+  const showGoogleErrorHint = !googleUserEmail && Boolean(googleHint) && googleHint !== 'redirect'
 
   const tap = (fn: () => void) => {
     unlockAudio()
@@ -171,9 +171,7 @@ export function HomeScreen({
                 {showGoogleRedirectHint && (
                   <div className="rounded-md border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-3 py-2 text-left">
                     <p className="text-[11px] leading-snug text-[var(--ember)]">
-                      {googleHint && googleHint !== 'redirect'
-                        ? googleHint
-                        : t.googleNeedRedirect}
+                      {t.googleNeedRedirect}
                     </p>
                     <p className="mt-1 text-[10px] leading-snug text-[var(--parchment-dim)]">
                       {t.googleNeedRedirectDetail}
@@ -195,6 +193,20 @@ export function HomeScreen({
                     >
                       {copiedCallback ? t.googleCopied : t.googleCopyCallback}
                     </button>
+                  </div>
+                )}
+                {showGoogleErrorHint && (
+                  <div className="rounded-md border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-3 py-2 text-left">
+                    <p className="text-[11px] leading-snug text-[var(--ember)]">
+                      {/exchange external code/i.test(googleHint || '')
+                        ? t.googleExchangeFailed
+                        : googleHint}
+                    </p>
+                    {/exchange external code/i.test(googleHint || '') && (
+                      <p className="mt-1 text-[10px] leading-snug text-[var(--parchment-dim)]">
+                        {t.googleExchangeFailedDetail}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

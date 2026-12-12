@@ -114,9 +114,11 @@ export default function App() {
 
     const oauthErr = new URLSearchParams(window.location.search)
     const errCode = oauthErr.get('error')
-    const errDesc = oauthErr.get('error_description') ?? ''
-    if (errCode || /redirect_uri|mismatch/i.test(errDesc)) {
-      setGoogleHint(/redirect|mismatch/i.test(`${errCode} ${errDesc}`) ? 'redirect' : errDesc || errCode)
+    const errDesc = (oauthErr.get('error_description') ?? '').replace(/\+/g, ' ')
+    if (errCode || errDesc) {
+      const blob = `${errCode} ${errDesc}`
+      if (/redirect_uri|mismatch/i.test(blob)) setGoogleHint('redirect')
+      else setGoogleHint(errDesc || errCode)
       const clean = new URL(window.location.href)
       clean.searchParams.delete('error')
       clean.searchParams.delete('error_description')
@@ -192,7 +194,7 @@ export default function App() {
       await signInWithGoogle()
     } catch (err) {
       const raw = err instanceof Error ? err.message : 'Google sign-in failed'
-      if (/provider is not enabled|unsupported provider|redirect/i.test(raw)) {
+      if (/provider is not enabled|unsupported provider|redirect_uri|mismatch/i.test(raw)) {
         setGoogleHint('redirect')
       } else {
         setGoogleHint(raw)
