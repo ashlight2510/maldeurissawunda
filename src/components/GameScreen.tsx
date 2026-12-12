@@ -11,7 +11,7 @@ import {
   rivalReplyTo,
 } from '../lib/banter'
 import { chooseAiMove } from '../lib/ai'
-import { aiThinkMs, combatSettleMs, rivalReplyMs } from '../lib/pace'
+import { aiThinkMs, combatSettleMs, playerBreathMs, rivalReplyMs } from '../lib/pace'
 import { playCapture, playCheck, playMove, playWin, unlockAudio } from '../lib/sound'
 import type {
   ChatMessage,
@@ -114,6 +114,7 @@ export function GameScreen({
   const [lastMove, setLastMove] = useState<LastMove | null>(() => resume?.lastMove ?? null)
   const [combat, setCombat] = useState<CombatEvent | null>(null)
   const [busy, setBusy] = useState(false)
+  const [inputLocked, setInputLocked] = useState(false)
   const [chatOpen, setChatOpen] = useState(() => resume?.chatOpen ?? true)
   const [boardSizeId, setBoardSizeIdState] = useState<BoardSizeId>(() => getBoardSizeId())
   const [ratingBanner, setRatingBanner] = useState<string | null>(null)
@@ -140,6 +141,7 @@ export function GameScreen({
   const persistRef = useRef(onPersistGame)
   persistRef.current = onPersistGame
   const settleTimer = useRef<number | null>(null)
+  const breathTimer = useRef<number | null>(null)
 
   const orientation = isRanked ? myColor : 'w'
 
@@ -291,6 +293,13 @@ export function GameScreen({
         })
         finishMoveSideEffects(true, moving.type, captured.type)
       } else {
+        // Quiet move: short breath so the slide lands before the next input/AI beat
+        if (breathTimer.current) window.clearTimeout(breathTimer.current)
+        setInputLocked(true)
+        breathTimer.current = window.setTimeout(() => {
+          breathTimer.current = null
+          setInputLocked(false)
+        }, playerBreathMs())
         finishMoveSideEffects(false)
       }
 
@@ -310,7 +319,7 @@ export function GameScreen({
   )
 
   const canControlTurn = () => {
-    if (busy || chess.isGameOver()) return false
+    if (busy || inputLocked || chess.isGameOver()) return false
     if (mode === 'ai' && chess.turn() === 'b') return false
     if (isRanked && chess.turn() !== myColor) return false
     return true
@@ -350,7 +359,7 @@ export function GameScreen({
       return applyMove(from, to)
     },
     // canControlTurn closes over busy/mode/turn — refresh via deps below
-    [applyMove, busy, chess, isRanked, mode, myColor],
+    [applyMove, busy, inputLocked, chess, isRanked, mode, myColor],
   )
 
   const onCombatDone = useCallback(() => {
@@ -365,12 +374,13 @@ export function GameScreen({
   useEffect(() => {
     return () => {
       if (settleTimer.current) window.clearTimeout(settleTimer.current)
+      if (breathTimer.current) window.clearTimeout(breathTimer.current)
     }
   }, [])
 
   // AI / ghost opponent — natural think time, slower after captures
   useEffect(() => {
-    if (!pendingAi.current || busy || combat || chess.isGameOver()) return
+    if (!pendingAi.current || busy || inputLocked || combat || chess.isGameOver()) return
     const aiTurn =
       (mode === 'ai' && chess.turn() === 'b') ||
       (isGhost && chess.turn() !== myColor)
@@ -416,6 +426,7 @@ export function GameScreen({
     }
   }, [
     busy,
+    inputLocked,
     combat,
     chess.fen(),
     mode,
@@ -560,6 +571,7 @@ export function GameScreen({
 
   const boardDisabled =
     busy ||
+    inputLocked ||
     (mode === 'ai' && chess.turn() === 'b') ||
     (isRanked && chess.turn() !== myColor)
 

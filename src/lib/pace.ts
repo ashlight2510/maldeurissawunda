@@ -4,24 +4,32 @@ function jitter(min: number, max: number) {
   return min + Math.random() * (max - min)
 }
 
-/** Quiet move → AI / ghost reply. Slightly longer after a capture settle. */
+/**
+ * Quiet move → AI / ghost reply.
+ * Aimed at a human “thinking” beat, not a snap response.
+ */
 export function aiThinkMs(difficulty: Difficulty, afterCapture: boolean) {
   const band =
     difficulty === 'casual'
-      ? [1000, 1750]
+      ? [1400, 2300]
       : difficulty === 'warlord'
-        ? [1200, 2100]
-        : [1100, 1850]
-  const captureExtra = afterCapture ? jitter(350, 650) : jitter(80, 220)
+        ? [1600, 2700]
+        : [1500, 2400]
+  const captureExtra = afterCapture ? jitter(500, 900) : jitter(150, 400)
   return Math.round(jitter(band[0], band[1]) + captureExtra)
 }
 
 /** Breath after combat overlay ends before the board unlocks. */
 export function combatSettleMs() {
-  return Math.round(jitter(320, 580))
+  return Math.round(jitter(450, 750))
+}
+
+/** Brief lock after your own quiet move so the beat can land. */
+export function playerBreathMs() {
+  return Math.round(jitter(180, 320))
 }
 
 /** Rival chat reply delay (non-online). */
 export function rivalReplyMs() {
-  return Math.round(jitter(900, 1600))
+  return Math.round(jitter(1100, 1900))
 }

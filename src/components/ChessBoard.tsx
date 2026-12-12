@@ -26,7 +26,7 @@ type Props = {
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const
 const DRAG_THRESHOLD_PX = 7
-const SLIDE_MS = 300
+const SLIDE_MS = 360
 
 function killCamOrigin(
   square: Square,
@@ -113,8 +113,6 @@ export function ChessBoard({
   const targetSet = new Set(legalTargets)
   const inCheck = chess.isCheck()
   const turn = chess.turn()
-  const coordMuted =
-    skinId === 'classic' ? 'text-black/40' : skinId === 'slime' ? 'text-black/30' : 'text-black/35'
   const origin = killCamSquare ? killCamOrigin(killCamSquare, orientation) : { x: '50%', y: '50%' }
   const zooming = Boolean(killCamSquare)
 
@@ -317,7 +315,7 @@ export function ChessBoard({
                   className={[
                     'relative flex items-center justify-center outline-none transition-[filter] select-none',
                     isLight ? 'square-light' : 'square-dark',
-                    isSelected ? 'ring-2 ring-inset ring-[var(--brass)]' : '',
+                    isSelected ? 'ring-2 ring-inset ring-[var(--mark-select,#c8f06a)]' : '',
                     isKingCheck ? 'ring-2 ring-inset ring-[var(--blood)]' : '',
                     isKillFocus ? 'kill-cam-square' : '',
                     disabled ? 'cursor-default' : 'cursor-pointer active:brightness-110',
@@ -331,10 +329,16 @@ export function ChessBoard({
                     />
                   )}
                   {isTarget && !piece && (
-                    <span className="pointer-events-none absolute h-3 w-3 rounded-full bg-[var(--brass)]/55" />
+                    <span
+                      className="pointer-events-none absolute h-3.5 w-3.5 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.25)]"
+                      style={{ background: 'var(--mark-legal, var(--brass))', opacity: 0.85 }}
+                    />
                   )}
                   {isTarget && piece && (
-                    <span className="pointer-events-none absolute inset-1 rounded-full border-2 border-[var(--ember)]/80" />
+                    <span
+                      className="pointer-events-none absolute inset-1 rounded-full border-[2.5px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.2)]"
+                      style={{ borderColor: 'var(--mark-capture, var(--ember))' }}
+                    />
                   )}
                   {showPiece && piece && (
                     <div
@@ -366,18 +370,20 @@ export function ChessBoard({
                   )}
                   {fi === 0 && (
                     <span
-                      className={`pointer-events-none absolute top-0.5 left-1 text-[10px] ${
-                        skinId === 'pixel' ? 'font-pixel text-[8px] text-black/50' : coordMuted
+                      className={`pointer-events-none absolute top-0.5 left-1 text-[10px] font-medium ${
+                        skinId === 'pixel' ? 'font-pixel text-[8px]' : ''
                       }`}
+                      style={{ color: 'var(--mark-coord, rgba(0,0,0,0.45))' }}
                     >
                       {rank}
                     </span>
                   )}
                   {ri === 7 && (
                     <span
-                      className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] ${
-                        skinId === 'pixel' ? 'font-pixel text-[8px] text-black/50' : coordMuted
+                      className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] font-medium ${
+                        skinId === 'pixel' ? 'font-pixel text-[8px]' : ''
                       }`}
+                      style={{ color: 'var(--mark-coord, rgba(0,0,0,0.45))' }}
                     >
                       {file}
                     </span>
