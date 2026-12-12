@@ -30,6 +30,7 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
     return resolveCombatMotion(skin.combat, event.attacker.type, event.defender.type)
   }, [event, skin.combat])
   const isSword = skin.combat.fx === 'clash'
+  const isHeat = skin.mature || skin.combat.fx === 'heat'
   const [phase, setPhase] = useState<'approach' | 'clash' | 'finish'>('approach')
 
   const flavor = resolved?.flavor ?? null
@@ -44,15 +45,15 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
     const t1 = window.setTimeout(() => {
       setPhase('clash')
       if (isSword) playCombatHit(weapon)
-    }, d * 0.38)
-    const t2 = window.setTimeout(() => setPhase('finish'), d * 0.62)
+    }, d * (isHeat ? 0.32 : 0.38))
+    const t2 = window.setTimeout(() => setPhase('finish'), d * (isHeat ? 0.68 : 0.62))
     const done = window.setTimeout(onDone, d)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       window.clearTimeout(done)
     }
-  }, [event, onDone, combat, isSword, weapon])
+  }, [event, onDone, combat, isSword, isHeat, weapon])
 
   return (
     <AnimatePresence>
@@ -77,23 +78,34 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
               times: phase === 'clash' ? [0, 0.35, 0.55, 0.75, 1] : undefined,
             }}
           >
-            <p className="font-pixel text-center text-[10px] text-[var(--brass)] uppercase">
+            <p
+              className={[
+                'text-center text-[10px] tracking-[0.28em] uppercase',
+                isHeat ? 'font-display text-[var(--ember)]' : 'font-pixel text-[var(--brass)]',
+              ].join(' ')}
+            >
               {skin.combatTitle}
             </p>
             <p className="text-center text-[11px] text-[var(--parchment-dim)]">
-              {phase === 'approach' && flavor.approachLabel}
-              {phase === 'clash' &&
+              {isHeat && phase === 'approach' && '가까이… 숨이 닿는다'}
+              {isHeat && phase === 'clash' && '밀착 · 포옹 · 숨결'}
+              {isHeat && phase === 'finish' && '남는 건 체온뿐'}
+              {!isHeat && phase === 'approach' && flavor.approachLabel}
+              {!isHeat &&
+                phase === 'clash' &&
                 `${WEAPON_LABEL[weapon]} · ${STYLE_LABEL[style]} · ${flavor.hitLabel}`}
-              {phase === 'finish' && flavor.finishLabel}
+              {!isHeat && phase === 'finish' && flavor.finishLabel}
             </p>
 
             <div
               className={[
                 'relative flex h-52 w-full items-center justify-center overflow-hidden',
                 isSword ? 'combat-stage-mac' : '',
+                isHeat ? 'combat-stage-velvet' : '',
               ].join(' ')}
             >
               {isSword && <MacStageFloor />}
+              {isHeat && <VelvetHeatStage active={phase !== 'approach'} />}
 
               <motion.div
                 className="absolute left-[6%] z-[2] w-28"
@@ -132,6 +144,8 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                   active={phase !== 'approach'}
                   clang={flavor.clang}
                 />
+              ) : isHeat ? (
+                <HeatBurst duration={combat.duration / 1000} active={phase !== 'approach'} />
               ) : (
                 <motion.div
                   className="pointer-events-none absolute z-[3] text-4xl text-[var(--ember)]"
@@ -140,19 +154,14 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                     opacity:
                       combat.fx === 'fade'
                         ? [0, 1, 0]
-                        : combat.fx === 'heat'
-                          ? [0, 1, 1, 0.6, 0]
-                          : [0, 1, 1, 0],
+                        : [0, 1, 1, 0],
                     scale:
                       combat.fx === 'sparkle'
                         ? [0.4, 1.4, 1.1, 1.8]
                         : combat.fx === 'bounce'
                           ? [0.5, 1.5, 1.1, 1.3]
-                          : combat.fx === 'heat'
-                            ? [0.5, 1.2, 1.6, 1.3, 1.8]
-                            : [0.4, 1.3, 1.1, 1.6],
-                    rotate:
-                      combat.fx === 'sparkle' || combat.fx === 'heat' ? [0, 20, -10, 8, 0] : 0,
+                          : [0.4, 1.3, 1.1, 1.6],
+                    rotate: combat.fx === 'sparkle' ? [0, 20, -10, 8, 0] : 0,
                   }}
                   transition={{ duration: combat.duration / 1000 }}
                 >
@@ -216,12 +225,93 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
               </p>
             )}
             {skin.mature && (
-              <p className="text-center text-[11px] text-[var(--ember)]/80">{t.softAdult}</p>
+              <p className="text-center text-[11px] tracking-wide text-[var(--ember)]">
+                {t.softAdult} · {PIECE_KO[event.attacker.type]} → {PIECE_KO[event.defender.type]}
+              </p>
             )}
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
+  )
+}
+
+function VelvetHeatStage({ active }: { active: boolean }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-sm">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 60% at 50% 70%, rgba(255,61,127,0.35), transparent 65%), linear-gradient(180deg, rgba(40,10,24,0.2), rgba(10,4,8,0.85))',
+        }}
+      />
+      <div className="absolute inset-x-4 bottom-2 h-10 rounded-full bg-[var(--ember)]/20 blur-md" />
+      {active &&
+        [0, 1, 2, 3, 4, 5].map((i) => (
+          <motion.span
+            key={i}
+            className="absolute text-lg text-[var(--ember)]"
+            style={{ left: `${12 + i * 14}%`, bottom: '18%' }}
+            initial={{ opacity: 0, y: 8, scale: 0.6 }}
+            animate={{
+              opacity: [0, 1, 0.8, 0],
+              y: [8, -28 - i * 6, -48 - i * 8],
+              scale: [0.6, 1.1, 0.9],
+              rotate: [-10 + i * 8, 12, -6],
+            }}
+            transition={{ duration: 1.4, delay: i * 0.08, repeat: 1 }}
+          >
+            ♥
+          </motion.span>
+        ))}
+    </div>
+  )
+}
+
+function HeatBurst({ duration, active }: { duration: number; active: boolean }) {
+  if (!active) return null
+  return (
+    <>
+      <motion.div
+        className="pointer-events-none absolute z-[4] h-24 w-24 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,61,127,0.55) 0%, rgba(255,176,200,0.2) 45%, transparent 70%)',
+        }}
+        initial={{ opacity: 0, scale: 0.3 }}
+        animate={{ opacity: [0, 1, 0.7, 0], scale: [0.3, 1.4, 1.9, 2.2] }}
+        transition={{ duration: duration * 0.55 }}
+      />
+      <motion.div
+        className="pointer-events-none absolute z-[5] text-5xl text-[var(--ember)]"
+        initial={{ opacity: 0, scale: 0.4 }}
+        animate={{
+          opacity: [0, 1, 1, 0.5, 0],
+          scale: [0.4, 1.3, 1.6, 1.4, 1.9],
+          rotate: [0, -12, 10, -6, 0],
+        }}
+        transition={{ duration }}
+      >
+        ♥
+      </motion.div>
+      {[0, 1, 2].map((i) => (
+        <motion.div
+          key={i}
+          className="pointer-events-none absolute z-[4] text-2xl text-[var(--brass)]"
+          initial={{ opacity: 0, x: 0, y: 0 }}
+          animate={{
+            opacity: [0, 1, 0],
+            x: [(i - 1) * 12, (i - 1) * 36],
+            y: [0, -24 - i * 10],
+            scale: [0.5, 1.2, 0.8],
+          }}
+          transition={{ duration: duration * 0.5, delay: 0.12 + i * 0.05 }}
+        >
+          ♥
+        </motion.div>
+      ))}
+    </>
   )
 }
 

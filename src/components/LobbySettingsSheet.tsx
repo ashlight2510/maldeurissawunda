@@ -122,8 +122,11 @@ export function LobbySettingsSheet({
                   {t.skinTheme}
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--parchment-dim)]">{t.skinPickHint}</p>
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {SKIN_LIST.map((skin) => {
+                <p className="mt-3 text-[10px] tracking-wide text-[var(--brass-dim)] uppercase">
+                  {locale === 'ko' ? '일반 룩' : 'Standard looks'}
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {SKIN_LIST.filter((s) => !s.mature).map((skin) => {
                     const selected = skin.id === skinId
                     const name = locale === 'en' ? skin.name : skin.nameKo
                     return (
@@ -143,19 +146,69 @@ export function LobbySettingsSheet({
                             <Check size={14} />
                           </span>
                         )}
-                        <div className="flex -space-x-1.5">
-                          <PieceGlyph type="q" color="w" skinId={skin.id} className="h-9 w-9" />
-                          <PieceGlyph type="n" color="b" skinId={skin.id} className="h-9 w-9" />
+                        <div className="flex items-end gap-0.5">
+                          <PieceGlyph type="p" color="w" skinId={skin.id} className="h-7 w-7" />
+                          <PieceGlyph type="n" color="b" skinId={skin.id} className="h-8 w-8" />
+                          <PieceGlyph type="r" color="w" skinId={skin.id} className="h-8 w-8" />
+                          <PieceGlyph type="q" color="b" skinId={skin.id} className="h-9 w-9" />
                         </div>
+                        <p className="text-[9px] tracking-wide text-[var(--parchment-dim)]">
+                          {locale === 'ko' ? '폰·나이트·룩·퀸' : 'P · N · R · Q'}
+                        </p>
                         <div>
                           <p className="font-display text-[13px] leading-tight text-[var(--parchment)]">
                             {name}
                           </p>
-                          {skin.mature && (
-                            <span className="mt-1 inline-block text-[9px] tracking-wide text-[var(--ember)] uppercase">
-                              19+
-                            </span>
-                          )}
+                          <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--parchment-dim)]">
+                            {skin.tagline}
+                          </p>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-4 text-[10px] tracking-wide text-[var(--ember)] uppercase">
+                  {locale === 'ko' ? '19+ 벨벳 (성인 연출)' : '19+ Velvet (mature)'}
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {SKIN_LIST.filter((s) => s.mature).map((skin) => {
+                    const selected = skin.id === skinId
+                    const name = locale === 'en' ? skin.name : skin.nameKo
+                    return (
+                      <button
+                        key={skin.id}
+                        type="button"
+                        onClick={() => selectSkin(skin.id)}
+                        className={[
+                          'btn-arena relative flex flex-col items-start gap-2 border p-3 text-left transition',
+                          selected
+                            ? 'border-[var(--ember)] bg-[var(--ember)]/15 shadow-[0_0_18px_rgba(255,61,127,0.25)]'
+                            : 'border-[var(--ember)]/45 bg-[#2a0f1a]/40 hover:border-[var(--ember)]/70',
+                        ].join(' ')}
+                      >
+                        {selected && (
+                          <span className="absolute top-2 right-2 text-[var(--ember)]">
+                            <Check size={14} />
+                          </span>
+                        )}
+                        <span className="rounded-sm bg-[var(--ember)] px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-[#1a0810]">
+                          19+
+                        </span>
+                        <div className="flex items-end gap-1">
+                          <PieceGlyph type="p" color="w" skinId={skin.id} className="h-8 w-8" />
+                          <PieceGlyph type="r" color="b" skinId={skin.id} className="h-9 w-9" />
+                          <PieceGlyph type="q" color="w" skinId={skin.id} className="h-10 w-10" />
+                          <PieceGlyph type="k" color="b" skinId={skin.id} className="h-9 w-9" />
+                        </div>
+                        <p className="text-[9px] tracking-wide text-[var(--brass)]">
+                          {locale === 'ko'
+                            ? '폰≠룩 실루엣 분리 · 밀착 전투'
+                            : 'Distinct pawn/rook · close-up fights'}
+                        </p>
+                        <div>
+                          <p className="font-display text-[13px] leading-tight text-[var(--parchment)]">
+                            {name}
+                          </p>
                           <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--parchment-dim)]">
                             {skin.tagline}
                           </p>
