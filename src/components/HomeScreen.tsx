@@ -4,9 +4,11 @@ import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
 import { Crown, Swords, Users, Sparkles, Zap } from 'lucide-react'
 import { SkinPicker } from './SkinPicker'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
 import { matchBackend } from '../lib/matchClient'
+import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   premium: boolean
@@ -27,10 +29,12 @@ export function HomeScreen({
   onRanked,
   onOpenPremium,
 }: Props) {
+  const { t, tf, locale } = useI18n()
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
   const skin = getSkin(skinId)
   const backend = matchBackend()
+  const skinLabel = locale === 'en' ? skin.name : skin.nameKo
 
   return (
     <div className="grain relative flex min-h-dvh flex-col overflow-hidden">
@@ -41,11 +45,12 @@ export function HomeScreen({
         className="relative z-10 px-5 pt-6"
         style={{ paddingTop: 'calc(1.5rem + var(--safe-top))' }}
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display text-[11px] tracking-[0.35em] text-[var(--brass)] uppercase">
             {skin.accentLabel}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageSwitcher />
             <div className="border border-[var(--brass)]/40 px-2.5 py-1 text-[11px] text-[var(--brass)]">
               {arenaRating} · {rankTitle(arenaRating)}
             </div>
@@ -55,7 +60,7 @@ export function HomeScreen({
               className="inline-flex items-center gap-1.5 border border-[var(--brass)]/50 px-2.5 py-1 text-[11px] text-[var(--brass)]"
             >
               <Sparkles size={14} />
-              {premium ? 'Premium' : '광고 제거'}
+              {premium ? t.premium : t.removeAds}
             </button>
           </div>
         </div>
@@ -76,16 +81,26 @@ export function HomeScreen({
               <Crown className="h-14 w-14 text-[var(--brass)]" strokeWidth={1.25} />
             </motion.div>
           </div>
-          <h1 className="font-display text-center text-5xl leading-none text-[var(--parchment)] sm:text-6xl">
-            말들이싸운다
+          <h1 className="font-display text-center text-4xl leading-none text-[var(--parchment)] sm:text-5xl">
+            {t.brand}
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
-            랜덤 매칭으로 바로 붙고, 아레나 점수로 랭크가 오릅니다. 테마는{' '}
-            <span className="text-[var(--brass)]">{skin.nameKo}</span>.
-            {' '}매칭:{' '}
-            <span className="text-[var(--brass)]">
-              {backend === 'supabase' ? 'Supabase ON' : '로컬/고스트'}
-            </span>
+            {tf(t.tagline, {
+              skin: skinLabel,
+              backend:
+                backend === 'supabase' ? t.matchBackendSupabase : t.matchBackendLocal,
+            })
+              .split(skinLabel)
+              .map((part, i, arr) =>
+                i < arr.length - 1 ? (
+                  <span key={i}>
+                    {part}
+                    <span className="text-[var(--brass)]">{skinLabel}</span>
+                  </span>
+                ) : (
+                  <span key={i}>{part}</span>
+                ),
+              )}
           </p>
         </motion.div>
 
@@ -94,7 +109,7 @@ export function HomeScreen({
         </div>
 
         <label className="mt-6 block text-xs tracking-wide text-[var(--brass-dim)] uppercase">
-          플레이어 이름
+          {t.playerName}
           <input
             value={name}
             onChange={(e) => {
@@ -106,13 +121,15 @@ export function HomeScreen({
         </label>
 
         <div className="mt-5">
-          <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">AI 난이도</p>
+          <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
+            {t.aiDifficulty}
+          </p>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {(
               [
-                ['casual', '캐주얼'],
-                ['duelist', '결투사'],
-                ['warlord', '군주'],
+                ['casual', t.casual],
+                ['duelist', t.duelist],
+                ['warlord', t.warlord],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -139,7 +156,7 @@ export function HomeScreen({
             className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3.5 font-display tracking-wide text-[var(--ink)]"
           >
             <Zap size={18} />
-            랜덤 매칭 (랭크)
+            {t.rankedMatch}
           </button>
           <button
             type="button"
@@ -147,7 +164,7 @@ export function HomeScreen({
             className="flex items-center justify-center gap-2 border border-[var(--brass)]/60 py-3.5 font-display tracking-wide text-[var(--brass)]"
           >
             <Swords size={18} />
-            AI와 결투
+            {t.vsAi}
           </button>
           <button
             type="button"
@@ -155,7 +172,7 @@ export function HomeScreen({
             className="flex items-center justify-center gap-2 border border-[var(--brass-dim)]/50 py-3 font-display tracking-wide text-[var(--parchment-dim)]"
           >
             <Users size={18} />
-            같은 기기 2인
+            {t.localTwo}
           </button>
         </div>
       </main>

@@ -10,6 +10,7 @@ import {
   type RemoteMatch,
 } from '../lib/matchClient'
 import { rankTitle } from '../lib/rating'
+import { useI18n } from '../lib/i18n/I18nProvider'
 import { Swords, X } from 'lucide-react'
 
 export type RankedMatchInfo = {
@@ -34,10 +35,11 @@ export function MatchmakingScreen({
   onMatched,
   onCancel,
 }: Props) {
-  const [dots, setDots] = useState(0)
+  const { t, tf } = useI18n()
   const backend = matchBackend()
+  const [dots, setDots] = useState(0)
   const [status, setStatus] = useState(
-    backend === 'supabase' ? 'Supabase 대기열 접속 중' : '상대를 찾는 중',
+    backend === 'supabase' ? t.searchingSupabase : t.searching,
   )
   const [elapsed, setElapsed] = useState(0)
   const matchedRef = useRef(false)
@@ -78,7 +80,7 @@ export function MatchmakingScreen({
         }
       }
 
-      setStatus('대기열에서 기다리는 중')
+      setStatus(t.waitingQueue)
     }
 
     void tick()
@@ -95,11 +97,10 @@ export function MatchmakingScreen({
       }
     }, 700)
 
-    // Alone too long → ghost (longer wait when Supabase is live)
     const ghostAfter = backend === 'supabase' ? 14000 : 4200
     ghostTimer = window.setTimeout(() => {
       if (cancelled || matchedRef.current) return
-      setStatus('근처 아레나 상대 연결')
+      setStatus(t.linkingNearby)
       void leaveMatchmaking(playerId)
       const ghost = createGhostMatch({ playerId, name: playerName, rating })
       finish({ ...ghost, ghost: true })
@@ -111,7 +112,7 @@ export function MatchmakingScreen({
       if (ghostTimer) window.clearTimeout(ghostTimer)
       void leaveMatchmaking(playerId)
     }
-  }, [playerId, playerName, rating, onMatched])
+  }, [playerId, playerName, rating, onMatched, backend, t])
 
   return (
     <div className="grain relative flex min-h-dvh flex-col items-center justify-center px-5">
@@ -128,21 +129,23 @@ export function MatchmakingScreen({
           <Swords size={28} />
         </motion.div>
         <p className="font-display text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
-          Random Match
+          {t.randomMatch}
         </p>
         <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">
           {status}
           {'.'.repeat(dots)}
         </h2>
         <p className="mt-3 text-sm text-[var(--parchment-dim)]">
-          내 아레나 점수{' '}
+          {t.arenaScore}{' '}
           <span className="text-[var(--brass)]">
             {rating} · {rankTitle(rating)}
           </span>
         </p>
         <p className="mt-1 text-xs text-[var(--parchment-dim)]">
-          {elapsed}s · {backend === 'supabase' ? 'Supabase 매칭' : '로컬 대기열'} · 두 명이면 즉시
-          시작
+          {tf(
+            backend === 'supabase' ? t.matchHintSupabase : t.matchHintLocal,
+            { elapsed },
+          )}
         </p>
         <button
           type="button"
@@ -153,7 +156,7 @@ export function MatchmakingScreen({
           className="mt-6 inline-flex items-center gap-2 border border-[var(--brass-dim)]/50 px-4 py-2 text-sm text-[var(--parchment-dim)]"
         >
           <X size={14} />
-          취소
+          {t.cancel}
         </button>
       </motion.div>
     </div>

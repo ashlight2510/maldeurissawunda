@@ -3,6 +3,7 @@ import { PieceGlyph } from './PieceGlyph'
 import { AgeGateModal } from './AgeGateModal'
 import { COMING_SOON, SKIN_LIST, getSkin, type SkinId } from '../lib/skins'
 import { isAgeVerified, setAgeVerified } from '../lib/storage'
+import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   value: SkinId
@@ -10,6 +11,7 @@ type Props = {
 }
 
 export function SkinPicker({ value, onChange }: Props) {
+  const { t, locale } = useI18n()
   const [ageOpen, setAgeOpen] = useState(false)
   const [pendingAdult, setPendingAdult] = useState(false)
 
@@ -25,7 +27,7 @@ export function SkinPicker({ value, onChange }: Props) {
 
   return (
     <div>
-      <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">스킨 / 테마</p>
+      <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">{t.skinTheme}</p>
       <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SKIN_LIST.map((skin) => {
           const selected = skin.id === value
@@ -54,12 +56,14 @@ export function SkinPicker({ value, onChange }: Props) {
                   )}
                   {selected && (
                     <span className="text-[10px] tracking-wide text-[var(--brass)] uppercase">
-                      ON
+                      {t.skinOn}
                     </span>
                   )}
                 </div>
               </div>
-              <p className="font-display text-sm text-[var(--parchment)]">{skin.nameKo}</p>
+              <p className="font-display text-sm text-[var(--parchment)]">
+                {locale === 'en' ? skin.name : skin.nameKo}
+              </p>
               <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--parchment-dim)]">
                 {skin.tagline}
               </p>
@@ -72,7 +76,7 @@ export function SkinPicker({ value, onChange }: Props) {
             key={item.id}
             className="min-w-[148px] shrink-0 border border-dashed border-[var(--brass-dim)]/40 bg-[#000]/20 px-3 py-3 opacity-80"
           >
-            <p className="text-[10px] tracking-wide text-[var(--brass-dim)] uppercase">Soon</p>
+            <p className="text-[10px] tracking-wide text-[var(--brass-dim)] uppercase">{t.soon}</p>
             <p className="font-display mt-2 text-sm text-[var(--parchment)]">{item.nameKo}</p>
             <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--parchment-dim)]">
               {item.tagline}

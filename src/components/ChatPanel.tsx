@@ -3,6 +3,7 @@ import { quickReplies } from '../lib/banter'
 import type { ChatMessage } from '../lib/types'
 import type { SkinId } from '../lib/skins'
 import { getSkin } from '../lib/skins'
+import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   messages: ChatMessage[]
@@ -12,9 +13,13 @@ type Props = {
 }
 
 export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
+  const { t, locale } = useI18n()
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
   const skin = getSkin(skinId)
+  const chatTitle =
+    skinId === 'anime' ? t.stageChat : skinId === 'slime' ? t.slimeChat : t.arenaChat
+  const skinLabel = locale === 'en' ? skin.name : skin.nameKo
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -36,9 +41,9 @@ export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
     >
       <div className="flex items-center justify-between border-b border-[var(--brass-dim)]/30 px-3 py-2">
         <p className="font-display text-xs tracking-[0.2em] text-[var(--brass)] uppercase">
-          {skinId === 'anime' ? 'Stage Chat☆' : skinId === 'slime' ? 'Slime Chat' : 'Arena Chat'}
+          {chatTitle}
         </p>
-        <span className="text-[11px] text-[var(--parchment-dim)]">{skin.nameKo}</span>
+        <span className="text-[11px] text-[var(--parchment-dim)]">{skinLabel}</span>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-2">
         {messages.map((m) => (
@@ -55,7 +60,7 @@ export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
           >
             {m.from !== 'you' && m.from !== 'herald' && (
               <span className="mb-0.5 block text-[10px] tracking-wide text-[var(--brass-dim)] uppercase">
-                {m.from === 'piece' ? '말' : '상대'}
+                {m.from === 'piece' ? t.piece : t.rival}
               </span>
             )}
             {m.text}
@@ -85,14 +90,14 @@ export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="채팅 입력…"
+          placeholder={t.chatPlaceholder}
           className="min-w-0 flex-1 rounded-sm border border-[var(--brass-dim)]/40 bg-[var(--ink)] px-3 py-2 text-sm text-[var(--parchment)] outline-none placeholder:text-[var(--parchment-dim)]/50 focus:border-[var(--brass)]"
         />
         <button
           type="submit"
           className="rounded-sm bg-[var(--ember)] px-3 py-2 text-sm font-semibold text-[var(--ink)]"
         >
-          전송
+          {t.send}
         </button>
       </form>
     </div>

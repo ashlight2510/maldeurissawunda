@@ -40,6 +40,7 @@ import {
   setArenaRating,
 } from '../lib/storage'
 import type { RankedMatchInfo } from './MatchmakingScreen'
+import { useI18n } from '../lib/i18n/I18nProvider'
 import { MessageCircle, RotateCcw, Home } from 'lucide-react'
 
 type Props = {
@@ -75,6 +76,7 @@ export function GameScreen({
   onOpenPremium,
   onRatingChange,
 }: Props) {
+  const { t, tf } = useI18n()
   const skin = getSkin(skinId)
   const myColor: MatchColor = ranked?.color ?? 'w'
   const isRanked = mode === 'ranked' && !!ranked
@@ -121,20 +123,20 @@ export function GameScreen({
 
   const statusText = useMemo(() => {
     if (chess.isCheckmate()) {
-      return chess.turn() === 'w' ? '흑 승리 — 체크메이트' : '백 승리 — 체크메이트'
+      return chess.turn() === 'w' ? t.mateWhite : t.mateBlack
     }
-    if (chess.isDraw()) return '무승부'
-    if (chess.isCheck()) return chess.turn() === 'w' ? '백 체크!' : '흑 체크!'
+    if (chess.isDraw()) return t.draw
+    if (chess.isCheck()) return chess.turn() === 'w' ? t.checkWhite : t.checkBlack
     if (isRanked) {
       return chess.turn() === myColor
-        ? `${playerName} 차례`
-        : `${ranked!.opponent.name} 차례`
+        ? tf(t.yourTurn, { name: playerName })
+        : tf(t.oppTurn, { name: ranked!.opponent.name })
     }
     if (mode === 'ai') {
-      return chess.turn() === 'w' ? `${playerName} 차례` : 'AI 사고 중…'
+      return chess.turn() === 'w' ? tf(t.yourTurn, { name: playerName }) : t.aiThinking
     }
-    return chess.turn() === 'w' ? '백 차례' : '흑 차례'
-  }, [chess, mode, playerName, chess.fen(), isRanked, myColor, ranked])
+    return chess.turn() === 'w' ? t.whiteTurn : t.blackTurn
+  }, [chess, mode, playerName, chess.fen(), isRanked, myColor, ranked, t, tf])
 
   const pushChat = useCallback((from: ChatMessage['from'], text: string) => {
     setMessages((prev) => [...prev.slice(-40), { id: uid(), from, text, at: Date.now() }])
@@ -431,17 +433,17 @@ export function GameScreen({
           className="inline-flex items-center gap-1 border border-[var(--brass-dim)]/40 px-2.5 py-1.5 text-xs text-[var(--parchment-dim)]"
         >
           <Home size={14} />
-          로비
+          {t.lobby}
         </button>
         <div className="min-w-0 text-center">
           <p className="font-display text-[11px] tracking-[0.22em] text-[var(--brass)] uppercase">
             {skin.nameKo}
             {' · '}
             {mode === 'ranked'
-              ? `Ranked · ${ranked?.opponent.name ?? ''}`
+              ? `${t.ranked} · ${ranked?.opponent.name ?? ''}`
               : mode === 'ai'
                 ? `AI · ${difficulty}`
-                : 'Local'}
+                : t.local}
           </p>
           <p className="truncate text-sm text-[var(--parchment)]">{statusText}</p>
           {ratingBanner && (

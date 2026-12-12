@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   open: boolean
@@ -8,6 +9,7 @@ type Props = {
 }
 
 export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
+  const { t } = useI18n()
   if (!open) return null
 
   return (
@@ -18,21 +20,18 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
         className="w-full max-w-md border border-[var(--brass-dim)] bg-[#17100c] p-5 shadow-2xl"
       >
         <p className="font-display text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
-          말들이싸운다 Premium
+          {t.premiumTitle}
         </p>
-        <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">광고 없는 아레나</h2>
-        <p className="mt-2 text-sm text-[var(--parchment-dim)]">
-          프리미엄은 배너 광고를 끄고, 결투에만 집중하게 해줍니다. 실제 스토어 결제(Google Play
-          Billing) 자리에 샘플 구매를 넣어 두었습니다.
-        </p>
+        <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">{t.premiumHeadline}</h2>
+        <p className="mt-2 text-sm text-[var(--parchment-dim)]">{t.premiumBody}</p>
         <ul className="mt-4 space-y-2 text-sm text-[var(--parchment)]">
-          <li>· 모든 배너 광고 제거</li>
-          <li>· 전장 입장 시 프리미엄 문장</li>
-          <li>· 추후 스킨/음성팩 확장 자리</li>
+          <li>{t.premiumBullet1}</li>
+          <li>{t.premiumBullet2}</li>
+          <li>{t.premiumBullet3}</li>
         </ul>
         {isPremium ? (
           <p className="mt-5 rounded-sm border border-[var(--brass)]/40 bg-[var(--brass)]/10 px-3 py-2 text-sm text-[var(--brass)]">
-            이미 프리미엄입니다. 광고 없이 싸우고 있어요.
+            {t.premiumOwned}
           </p>
         ) : (
           <button
@@ -40,7 +39,7 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
             onClick={onPurchase}
             className="mt-5 w-full bg-[var(--ember)] py-3 font-display text-sm tracking-wide text-[#1a0e08]"
           >
-            ₩4,900 샘플 구매
+            {t.premiumBuy}
           </button>
         )}
         <button
@@ -48,7 +47,7 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
           onClick={onClose}
           className="mt-3 w-full border border-[var(--brass-dim)]/50 py-2.5 text-sm text-[var(--parchment-dim)]"
         >
-          닫기
+          {t.close}
         </button>
       </motion.div>
     </div>
