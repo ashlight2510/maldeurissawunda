@@ -1,10 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { PUBLIC_SUPABASE_ANON_KEY, PUBLIC_SUPABASE_URL } from './publicDefaults'
 
 function readUrl() {
   return (
     (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ||
     (import.meta.env.SUPABASE_URL as string | undefined)?.trim() ||
-    ''
+    PUBLIC_SUPABASE_URL
   )
 }
 
@@ -12,7 +13,7 @@ function readAnonKey() {
   return (
     (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
     (import.meta.env.SUPABASE_ANON_KEY as string | undefined)?.trim() ||
-    ''
+    PUBLIC_SUPABASE_ANON_KEY
   )
 }
 
