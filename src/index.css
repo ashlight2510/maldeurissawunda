@@ -171,6 +171,34 @@ button {
     0 0 28px rgba(255, 122, 24, 0.4);
 }
 
+.lobby-stage {
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--brass-dim) 40%, transparent);
+}
+
+.lobby-stage-glow {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 40%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+.lobby-scroll-chevron {
+  animation: lobby-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes lobby-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 .crt-bezel {
   position: relative;
   border-radius: 18px 18px 22px 22px;

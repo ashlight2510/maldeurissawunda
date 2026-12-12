@@ -185,20 +185,87 @@ export function playCapture() {
 
 /** Battle Chess–feel metallic duel (StarNinjas CC0) */
 export function playSwordClash() {
+  playCombatHit('sword')
+}
+
+/** Hit SFX shaped by attack weapon — not every clash is a sword ring. */
+export function playCombatHit(
+  kind: 'sword' | 'spear' | 'lance' | 'staff' | 'tower' | 'crown' = 'sword',
+) {
   unlockAudio()
-  const rate = 0.9 + Math.random() * 0.18
-  const ok = playBuffer(pick(['clash', 'clash2', 'clash3']), 0.9, rate)
-  playBuffer('draw', 0.45, 0.95 + Math.random() * 0.1)
-  if (ok) return
   const t = now()
-  noiseBurst(t, 0.04, 0.07, 2400, 'highpass')
-  osc('square', 220, t, 0.05, 0.05, 180)
-  noiseBurst(t + 0.03, 0.07, 0.09, 1800, 'bandpass')
-  osc('sawtooth', 680, t + 0.035, 0.09, 0.055, 320)
-  osc('triangle', 440, t + 0.08, 0.12, 0.04, 200)
-  noiseBurst(t + 0.12, 0.1, 0.05, 700, 'bandpass')
-  osc('square', 110, t + 0.14, 0.16, 0.04, 70)
-  osc('sine', 880, t + 0.18, 0.08, 0.025, 400)
+  switch (kind) {
+    case 'spear': {
+      // dry wood poke + short metal tip
+      if (playBuffer(pick(['capture', 'capture2']), 0.78, 1.05 + Math.random() * 0.1)) {
+        playBuffer('metal', 0.22, 1.35)
+        return
+      }
+      noiseBurst(t, 0.05, 0.07, 900, 'bandpass')
+      osc('triangle', 260, t, 0.08, 0.04, 140)
+      noiseBurst(t + 0.05, 0.06, 0.045, 1600, 'highpass')
+      return
+    }
+    case 'lance': {
+      // heavy stomp + scrape
+      if (playBuffer(pick(['clash', 'clash3']), 0.75, 0.78 + Math.random() * 0.08)) {
+        playBuffer('capture', 0.55, 0.85)
+        return
+      }
+      noiseBurst(t, 0.09, 0.09, 220, 'lowpass')
+      osc('sawtooth', 90, t, 0.14, 0.06, 45)
+      noiseBurst(t + 0.06, 0.07, 0.05, 1100, 'bandpass')
+      return
+    }
+    case 'staff': {
+      // bright ring + wood
+      if (playBuffer(pick(['clash2', 'metal']), 0.72, 1.15 + Math.random() * 0.12)) {
+        playBuffer('move2', 0.4, 0.9)
+        return
+      }
+      osc('triangle', 520, t, 0.1, 0.045, 280)
+      noiseBurst(t + 0.02, 0.06, 0.05, 2000, 'highpass')
+      osc('sine', 740, t + 0.08, 0.12, 0.03, 420)
+      return
+    }
+    case 'tower': {
+      // masonry boom
+      if (playBuffer(pick(['clash3', 'capture']), 0.88, 0.7 + Math.random() * 0.08)) {
+        playBuffer('clash', 0.35, 0.65)
+        return
+      }
+      noiseBurst(t, 0.12, 0.1, 140, 'lowpass')
+      osc('square', 55, t, 0.18, 0.07, 35)
+      noiseBurst(t + 0.08, 0.1, 0.06, 500, 'bandpass')
+      return
+    }
+    case 'crown': {
+      // heavy regal clang
+      if (playBuffer(pick(['clash', 'clash2']), 0.85, 0.82 + Math.random() * 0.08)) {
+        playBuffer('draw', 0.4, 0.85)
+        playBuffer('metal', 0.3, 0.9)
+        return
+      }
+      osc('sawtooth', 160, t, 0.12, 0.055, 90)
+      noiseBurst(t + 0.04, 0.08, 0.07, 1400, 'bandpass')
+      osc('triangle', 360, t + 0.1, 0.14, 0.04, 180)
+      return
+    }
+    default: {
+      const rate = 0.9 + Math.random() * 0.18
+      const ok = playBuffer(pick(['clash', 'clash2', 'clash3']), 0.9, rate)
+      playBuffer('draw', 0.45, 0.95 + Math.random() * 0.1)
+      if (ok) return
+      noiseBurst(t, 0.04, 0.07, 2400, 'highpass')
+      osc('square', 220, t, 0.05, 0.05, 180)
+      noiseBurst(t + 0.03, 0.07, 0.09, 1800, 'bandpass')
+      osc('sawtooth', 680, t + 0.035, 0.09, 0.055, 320)
+      osc('triangle', 440, t + 0.08, 0.12, 0.04, 200)
+      noiseBurst(t + 0.12, 0.1, 0.05, 700, 'bandpass')
+      osc('square', 110, t + 0.14, 0.16, 0.04, 70)
+      osc('sine', 880, t + 0.18, 0.08, 0.025, 400)
+    }
+  }
 }
 
 export function playCheck() {

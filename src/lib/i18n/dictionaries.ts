@@ -5,6 +5,10 @@ export const UI_LOCALES: UiLocale[] = ['ko', 'en']
 export type Dict = {
   brand: string
   tagline: string
+  taglineHero: string
+  setupLabel: string
+  setupScroll: string
+  moreModes: string
   accentFallback: string
   lang: string
   premium: string
@@ -101,6 +105,10 @@ export const DICT: Record<UiLocale, Dict> = {
   ko: {
     brand: '말들이싸운다',
     tagline: '말이 칸으로 걸어와 싸운다. 테마: {skin}',
+    taglineHero: '말이 칸으로 걸어와 싸운다.',
+    setupLabel: '준비',
+    setupScroll: '테마·이름 설정',
+    moreModes: '다른 방식',
     accentFallback: '아레나',
     lang: '언어',
     premium: '프리미엄',
@@ -188,13 +196,17 @@ export const DICT: Record<UiLocale, Dict> = {
     adSample: '광고 자리',
     removeAdsShort: '광고 끄기',
     combatApproach: '말이 칸으로 걸어온다',
-    combatBattleChess: '칸 위에서 칼이 부딪친다',
+    combatBattleChess: '칸 위에서 무기가 맞붙는다',
     softAdult: '19+ 연출',
     tauntWelcome: '도발 OK',
   },
   en: {
     brand: 'Pieces Fight',
     tagline: 'Pieces walk onto the square and fight. Theme: {skin}',
+    taglineHero: 'Pieces walk onto the square and fight.',
+    setupLabel: 'Setup',
+    setupScroll: 'Theme & name',
+    moreModes: 'More ways to play',
     accentFallback: 'Arena',
     lang: 'Language',
     premium: 'Premium',
@@ -282,7 +294,7 @@ export const DICT: Record<UiLocale, Dict> = {
     adSample: 'Ad slot',
     removeAdsShort: 'Hide ads',
     combatApproach: 'The piece walks onto the square',
-    combatBattleChess: 'Swords meet on the square',
+    combatBattleChess: 'Weapons clash on the square',
     softAdult: '19+ scene',
     tauntWelcome: 'Trash talk OK',
   },
