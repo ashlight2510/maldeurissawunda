@@ -57,3 +57,39 @@ export async function sbGetProfile(playerId: string): Promise<RemoteProfile | nu
   if (!payload.profile) return null
   return toRemote(payload.profile)
 }
+
+export type LeaderboardRow = {
+  playerId: string
+  displayName: string
+  rating: number
+  games: number
+  rank: number
+}
+
+type DbLeaderRow = {
+  player_id?: string
+  display_name?: string
+  rating?: number
+  games?: number
+}
+
+/** Top Arena Score board. Returns [] when offline / RPC missing. */
+export async function sbGetLeaderboard(limit = 20): Promise<LeaderboardRow[]> {
+  const sb = tryCreateClient()
+  if (!sb) return []
+  const { data, error } = await sb.rpc('battle_leaderboard', {
+    p_limit: limit,
+  })
+  if (error || !data) return []
+  const payload = data as { ok?: boolean; rows?: DbLeaderRow[] | null }
+  const rows = Array.isArray(payload?.rows) ? payload.rows : Array.isArray(data) ? (data as DbLeaderRow[]) : []
+  return rows
+    .filter((r) => typeof r.rating === 'number' && (r.display_name || r.player_id))
+    .map((r, i) => ({
+      playerId: String(r.player_id ?? `anon-${i}`),
+      displayName: String(r.display_name || '도전자').slice(0, 24),
+      rating: Math.round(Number(r.rating) || 0),
+      games: Math.max(0, Math.round(Number(r.games) || 0)),
+      rank: i + 1,
+    }))
+}

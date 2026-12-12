@@ -297,6 +297,7 @@ export default function App() {
           premium={premium}
           skinId={skinId}
           arenaRating={arenaRating}
+          playerId={playerId}
           googleUserEmail={googleEmail}
           googleBusy={googleBusy}
           googleHint={googleHint}

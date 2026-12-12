@@ -1,16 +1,18 @@
 import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
-import { getPlayerName, setPlayerName } from '../lib/storage'
+import { getArenaGames, getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { Settings2, Swords, Users, Zap } from 'lucide-react'
+import { Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
+import { RankingSheet } from './RankingSheet'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
 import { BrandLockup } from './BrandLockup'
 import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
-import { playUiTap, unlockAudio } from '../lib/sound'
+import { playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
+import { shareApp } from '../lib/shareApp'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import {
   GOOGLE_OAUTH_CALLBACK_URI,
@@ -21,6 +23,7 @@ type Props = {
   premium: boolean
   skinId: SkinId
   arenaRating: number
+  playerId: string
   googleUserEmail?: string | null
   googleBusy?: boolean
   googleHint?: string | null
@@ -37,6 +40,7 @@ export function HomeScreen({
   premium,
   skinId,
   arenaRating,
+  playerId,
   googleUserEmail,
   googleBusy,
   googleHint,
@@ -52,7 +56,9 @@ export function HomeScreen({
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [rankingOpen, setRankingOpen] = useState(false)
   const [copiedCallback, setCopiedCallback] = useState(false)
+  const [shareHint, setShareHint] = useState<string | null>(null)
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
   const showGoogleRedirectHint =
@@ -63,6 +69,20 @@ export function HomeScreen({
     unlockAudio()
     playUiTap()
     fn()
+  }
+
+  const onShare = () => {
+    unlockAudio()
+    playRoomShare()
+    void shareApp({ title: t.brand, text: t.shareAppText }).then((result) => {
+      if (result === 'copied') {
+        setShareHint(t.shareAppCopied)
+        window.setTimeout(() => setShareHint(null), 1800)
+      } else if (result === 'failed') {
+        setShareHint(t.shareAppFail)
+        window.setTimeout(() => setShareHint(null), 1800)
+      }
+    })
   }
 
   const noisyFx = skinId === 'mac1988' || skinId === 'pixel' || skinId === 'adult'
@@ -84,9 +104,27 @@ export function HomeScreen({
         <header className="flex flex-wrap items-center justify-between gap-2">
           <LanguageSwitcher />
           <div className="flex flex-wrap items-center gap-2">
-            <p className="ui-chip px-2.5 py-1 text-[11px] text-[var(--brass)]">
+            <button
+              type="button"
+              onClick={() => tap(() => setRankingOpen(true))}
+              className="ui-chip inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+              aria-haspopup="dialog"
+              aria-expanded={rankingOpen}
+            >
+              <Trophy size={12} aria-hidden />
               {arenaRating} · {rankTitle(arenaRating)}
-            </p>
+            </button>
+            <button
+              type="button"
+              onClick={onShare}
+              className="btn-arena btn-arena-ghost px-2.5 py-1 text-[11px]"
+              aria-label={t.shareApp}
+            >
+              <span className="inline-flex items-center gap-1">
+                <Share2 size={12} aria-hidden />
+                {t.shareApp}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => tap(() => setSettingsOpen(true))}
@@ -108,6 +146,11 @@ export function HomeScreen({
             </button>
           </div>
         </header>
+        {shareHint && (
+          <p className="mt-2 text-center text-[11px] text-[var(--brass)]" role="status">
+            {shareHint}
+          </p>
+        )}
 
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center gap-3 pb-3 pt-2">
           <BrandLockup />
@@ -139,6 +182,24 @@ export function HomeScreen({
               <Zap size={18} />
               {t.rankedMatch}
             </button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => tap(() => setRankingOpen(true))}
+                className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3 font-display tracking-wide"
+              >
+                <Trophy size={18} />
+                {t.rankingOpen}
+              </button>
+              <button
+                type="button"
+                onClick={onShare}
+                className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3 font-display tracking-wide"
+              >
+                <Share2 size={18} />
+                {t.shareApp}
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => tap(() => onStart('ai', difficulty))}
@@ -273,6 +334,14 @@ export function HomeScreen({
         }}
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
+      />
+      <RankingSheet
+        open={rankingOpen}
+        onClose={() => setRankingOpen(false)}
+        playerId={playerId}
+        playerName={name}
+        arenaRating={arenaRating}
+        arenaGames={getArenaGames()}
       />
     </div>
   )

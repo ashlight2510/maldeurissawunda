@@ -118,6 +118,21 @@ export type Dict = {
   googleBusy: string
   boardBigger: string
   boardSmaller: string
+  rankingTitle: string
+  rankingHint: string
+  rankingOpen: string
+  rankingYou: string
+  rankingYouBadge: string
+  rankingYourRank: string
+  rankingUnranked: string
+  rankingGames: string
+  rankingLoading: string
+  rankingLocalHint: string
+  rankingEmptyHint: string
+  shareApp: string
+  shareAppText: string
+  shareAppCopied: string
+  shareAppFail: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -241,6 +256,21 @@ export const DICT: Record<UiLocale, Dict> = {
     googleBusy: '로그인 중…',
     boardBigger: '판 키우기',
     boardSmaller: '판 줄이기',
+    rankingTitle: '아레나 랭킹',
+    rankingHint: 'Arena Score 상위 플레이어',
+    rankingOpen: '랭킹',
+    rankingYou: '내 점수',
+    rankingYouBadge: '나',
+    rankingYourRank: '{rank}위',
+    rankingUnranked: '순위 밖',
+    rankingGames: '{n}판',
+    rankingLoading: '불러오는 중…',
+    rankingLocalHint: '오프라인 · 내 점수만 표시 중. 온라인 연결 후 전체 랭킹이 열려요.',
+    rankingEmptyHint: '아직 랭킹 데이터가 없어요. 랜덤 대국을 치면 올라갑니다.',
+    shareApp: '공유하기',
+    shareAppText: '말들이싸운다 — 잡으면 한판 쇼가 나는 체스',
+    shareAppCopied: '링크 복사됨',
+    shareAppFail: '공유에 실패했어요',
   },
   en: {
     brand: 'Pieces Fight',
@@ -362,6 +392,21 @@ export const DICT: Record<UiLocale, Dict> = {
     googleBusy: 'Signing in…',
     boardBigger: 'Larger board',
     boardSmaller: 'Smaller board',
+    rankingTitle: 'Arena ranking',
+    rankingHint: 'Top Arena Score players',
+    rankingOpen: 'Ranking',
+    rankingYou: 'Your score',
+    rankingYouBadge: 'you',
+    rankingYourRank: '#{rank}',
+    rankingUnranked: 'Unranked',
+    rankingGames: '{n} games',
+    rankingLoading: 'Loading…',
+    rankingLocalHint: 'Offline — showing only you. Connect online for the full board.',
+    rankingEmptyHint: 'No ranked games yet. Play a random match to climb.',
+    shareApp: 'Share',
+    shareAppText: 'Pieces Fight — chess where every capture starts a show',
+    shareAppCopied: 'Link copied',
+    shareAppFail: 'Could not share',
   },
 }
 
