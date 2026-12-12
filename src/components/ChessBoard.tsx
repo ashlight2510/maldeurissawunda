@@ -26,7 +26,7 @@ type Props = {
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const
 const DRAG_THRESHOLD_PX = 7
-const SLIDE_MS = 220
+const SLIDE_MS = 300
 
 function killCamOrigin(
   square: Square,

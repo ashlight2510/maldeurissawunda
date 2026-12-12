@@ -11,6 +11,7 @@ import {
   rivalReplyTo,
 } from '../lib/banter'
 import { chooseAiMove } from '../lib/ai'
+import { aiThinkMs, combatSettleMs, rivalReplyMs } from '../lib/pace'
 import { playCapture, playCheck, playMove, playWin, unlockAudio } from '../lib/sound'
 import type {
   ChatMessage,
@@ -131,12 +132,14 @@ export function GameScreen({
   })
 
   const pendingAi = useRef(false)
+  const aiAfterCapture = useRef(false)
   const ratedRef = useRef(false)
   const lastRemoteFen = useRef(chess.fen())
   const seenChatIds = useRef(new Set<string>())
   const chatAfterIso = useRef<string | null>(null)
   const persistRef = useRef(onPersistGame)
   persistRef.current = onPersistGame
+  const settleTimer = useRef<number | null>(null)
 
   const orientation = isRanked ? myColor : 'w'
 
@@ -248,9 +251,11 @@ export function GameScreen({
         pushChat('piece', combatLine(skinId, attackerType, defenderType))
       }
       if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
+        aiAfterCapture.current = wasCapture
         pendingAi.current = true
       }
       if (isGhost && chess.turn() !== myColor && !chess.isGameOver()) {
+        aiAfterCapture.current = wasCapture
         pendingAi.current = true
       }
     },
@@ -349,11 +354,21 @@ export function GameScreen({
   )
 
   const onCombatDone = useCallback(() => {
-    setCombat(null)
-    setBusy(false)
+    if (settleTimer.current) window.clearTimeout(settleTimer.current)
+    settleTimer.current = window.setTimeout(() => {
+      settleTimer.current = null
+      setCombat(null)
+      setBusy(false)
+    }, combatSettleMs())
   }, [])
 
-  // AI / ghost opponent
+  useEffect(() => {
+    return () => {
+      if (settleTimer.current) window.clearTimeout(settleTimer.current)
+    }
+  }, [])
+
+  // AI / ghost opponent — natural think time, slower after captures
   useEffect(() => {
     if (!pendingAi.current || busy || combat || chess.isGameOver()) return
     const aiTurn =
@@ -362,23 +377,30 @@ export function GameScreen({
     if (!aiTurn) return
 
     pendingAi.current = false
+    const afterCapture = aiAfterCapture.current
+    aiAfterCapture.current = false
     const fen = chess.fen()
+    const diff: Difficulty =
+      isGhost && ranked
+        ? ranked.opponent.rating >= 1600
+          ? 'warlord'
+          : ranked.opponent.rating >= 1300
+            ? 'duelist'
+            : 'casual'
+        : difficulty
+    const delay = aiThinkMs(diff, afterCapture)
     let cancelled = false
     const timer = window.setTimeout(() => {
       if (cancelled) return
-      const diff: Difficulty =
-        isGhost && ranked
-          ? ranked.opponent.rating >= 1600
-            ? 'warlord'
-            : ranked.opponent.rating >= 1300
-              ? 'duelist'
-              : 'casual'
-          : difficulty
       const move = chooseAiMove(fen, diff)
       if (!move) return
       applyMove(move.from as Square, move.to as Square)
-      if (Math.random() < 0.45) pushChat('rival', rivalLine(skinId))
-    }, 650)
+      if (Math.random() < 0.4) {
+        window.setTimeout(() => {
+          if (!cancelled) pushChat('rival', rivalLine(skinId))
+        }, rivalReplyMs() * 0.35)
+      }
+    }, delay)
 
     return () => {
       cancelled = true
@@ -389,6 +411,7 @@ export function GameScreen({
         !chess.isGameOver()
       ) {
         pendingAi.current = true
+        aiAfterCapture.current = afterCapture
       }
     }
   }, [
@@ -527,7 +550,7 @@ export function GameScreen({
     }
     window.setTimeout(() => {
       pushChat('rival', rivalReplyTo(skinId, text))
-    }, 500 + Math.random() * 700)
+    }, rivalReplyMs())
   }
 
   const leave = () => {
