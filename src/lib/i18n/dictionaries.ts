@@ -218,7 +218,7 @@ export const DICT: Record<UiLocale, Dict> = {
     googleSignOut: '로그아웃',
     googleSignedIn: 'Google 로그인됨',
     googleNeedRedirect:
-      'Google 로그인이 막히면 Supabase Auth → URL에 chess.funnyfunny.cloud 을 추가하세요.',
+      'Google Cloud → AhaPop Web OAuth에 콜백 추가: https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback',
     googleBusy: '로그인 중…',
   },
   en: {
@@ -327,7 +327,7 @@ export const DICT: Record<UiLocale, Dict> = {
     googleSignOut: 'Sign out',
     googleSignedIn: 'Signed in with Google',
     googleNeedRedirect:
-      'If Google login is blocked, add chess.funnyfunny.cloud under Supabase Auth → URL configuration.',
+      'Add this Google Cloud OAuth callback: https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback',
     googleBusy: 'Signing in…',
   },
 }
