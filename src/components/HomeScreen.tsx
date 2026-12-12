@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getArenaGames, getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { Flame, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { loadStreak, streakLabel } from '../lib/streak'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { RankingSheet } from './RankingSheet'
 import { ArenaIdleStage } from './ArenaIdleStage'
@@ -51,13 +52,14 @@ export function HomeScreen({
   onGoogleSignIn,
   onGoogleSignOut,
 }: Props) {
-  const { t, locale } = useI18n()
+  const { t, locale, tf } = useI18n()
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [rankingOpen, setRankingOpen] = useState(false)
   const [copiedCallback, setCopiedCallback] = useState(false)
   const [shareHint, setShareHint] = useState<string | null>(null)
+  const streak = streakLabel(loadStreak())
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
   const showGoogleRedirectHint =
@@ -112,6 +114,12 @@ export function HomeScreen({
               <Trophy size={12} aria-hidden />
               {arenaRating} · {rankTitle(arenaRating)}
             </button>
+            {streak > 0 && (
+              <span className="ui-chip inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[var(--ember)]">
+                <Flame size={12} aria-hidden />
+                {tf(t.streakLabel, { n: String(streak) })}
+              </span>
+            )}
             <button
               type="button"
               onClick={onShare}
@@ -317,6 +325,12 @@ export function HomeScreen({
             <Users size={18} />
             {t.friendRoom}
           </button>
+          <a
+            href="/privacy.html"
+            className="mt-2 text-center text-[11px] text-[var(--brass-dim)] underline-offset-2 hover:underline"
+          >
+            {t.privacy}
+          </a>
         </div>
       </section>
 

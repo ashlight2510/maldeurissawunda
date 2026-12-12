@@ -45,6 +45,35 @@ export async function sbSyncProfile(input: {
   return toRemote(payload.profile)
 }
 
+/** Authoritative Elo settle when an online ranked match is finished. */
+export async function sbSettleRanked(input: {
+  matchId: string
+  playerId: string
+}): Promise<{ rating: number; games: number; delta: number; result: string } | null> {
+  const sb = tryCreateClient()
+  if (!sb) return null
+  const { data, error } = await sb.rpc('battle_settle_ranked', {
+    p_match_id: input.matchId,
+    p_player_id: input.playerId,
+    p_secret: getPlayerSecret(),
+  })
+  if (error || !data) return null
+  const payload = data as {
+    ok?: boolean
+    rating?: number
+    games?: number
+    delta?: number
+    result?: string
+  }
+  if (!payload.ok || typeof payload.rating !== 'number') return null
+  return {
+    rating: Math.round(payload.rating),
+    games: Math.max(0, Math.round(payload.games ?? 0)),
+    delta: Math.round(payload.delta ?? 0),
+    result: String(payload.result ?? ''),
+  }
+}
+
 export async function sbGetProfile(playerId: string): Promise<RemoteProfile | null> {
   const sb = tryCreateClient()
   if (!sb) return null

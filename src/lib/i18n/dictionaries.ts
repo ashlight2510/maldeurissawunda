@@ -156,6 +156,17 @@ export type Dict = {
   historyLoss: string
   historyDraw: string
   resumeMatch: string
+  gameOverTitle: string
+  gameOverWin: string
+  gameOverLoss: string
+  gameOverDraw: string
+  shareResult: string
+  shareResultWin: string
+  shareResultLoss: string
+  shareResultDraw: string
+  streakLabel: string
+  offlineBanner: string
+  privacy: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -211,7 +222,7 @@ export const DICT: Record<UiLocale, Dict> = {
     skinPickHint: '탭하면 바로 바뀝니다',
     lobby: '나가기',
     chat: '채팅',
-    rematch: '다시',
+    rematch: '한 판 더',
     yourTurn: '{name} 차례',
     oppTurn: '{name} 차례',
     whiteTurn: '백 차례',
@@ -318,6 +329,17 @@ export const DICT: Record<UiLocale, Dict> = {
     historyLoss: '패',
     historyDraw: '무',
     resumeMatch: '진행 중이던 대국으로 복귀',
+    gameOverTitle: '대국 끝',
+    gameOverWin: '승리!',
+    gameOverLoss: '패배',
+    gameOverDraw: '무승부',
+    shareResult: '결과 공유',
+    shareResultWin: '말들이싸운다에서 이겼어요! chess.funnyfunny.cloud',
+    shareResultLoss: '말들이싸운다에서 한 판 했어요. chess.funnyfunny.cloud',
+    shareResultDraw: '말들이싸운다에서 무승부! chess.funnyfunny.cloud',
+    streakLabel: '{n}일 연속',
+    offlineBanner: '오프라인이에요. AI·로컬은 되고, 온라인 매칭은 잠시 쉬어요.',
+    privacy: '개인정보',
   },
   en: {
     brand: 'Pieces Fight',
@@ -371,7 +393,7 @@ export const DICT: Record<UiLocale, Dict> = {
     skinPickHint: 'Tap a theme to apply it',
     lobby: 'Leave',
     chat: 'Chat',
-    rematch: 'Again',
+    rematch: 'Play again',
     yourTurn: "{name}'s turn",
     oppTurn: "{name}'s turn",
     whiteTurn: 'White to move',
@@ -478,6 +500,17 @@ export const DICT: Record<UiLocale, Dict> = {
     historyLoss: 'L',
     historyDraw: 'D',
     resumeMatch: 'Resume your active match',
+    gameOverTitle: 'Game over',
+    gameOverWin: 'You win!',
+    gameOverLoss: 'Defeat',
+    gameOverDraw: 'Draw',
+    shareResult: 'Share result',
+    shareResultWin: 'I won on Pieces Fight! chess.funnyfunny.cloud',
+    shareResultLoss: 'Just played Pieces Fight. chess.funnyfunny.cloud',
+    shareResultDraw: 'Draw on Pieces Fight! chess.funnyfunny.cloud',
+    streakLabel: '{n}-day streak',
+    offlineBanner: 'You are offline. AI/local still work; online matching pauses.',
+    privacy: 'Privacy',
   },
 }
 

@@ -19,6 +19,7 @@ import {
   setSkinId as persistSkin,
 } from './lib/storage'
 import { premiumReturnUnlocked, purchasePremium } from './lib/billing'
+import { OfflineBanner } from './components/OfflineBanner'
 import { unlockAudio } from './lib/sound'
 import { applySkinVars, type SkinId } from './lib/skins'
 import { isSupabaseConfigured } from './lib/supabase/client'
@@ -248,6 +249,19 @@ export default function App() {
     setScreen('game')
   }, [])
 
+  const onRematch = useCallback(() => {
+    unlockAudio()
+    if (mode === 'ranked') {
+      setRanked(null)
+      setGameResume(null)
+      setScreen('matchmaking')
+      return
+    }
+    setGameResume(null)
+    setGameId((id) => id + 1)
+    setScreen('game')
+  }, [mode])
+
   const startRankedSearch = () => {
     unlockAudio()
     setPlayerNameState(getPlayerName())
@@ -322,6 +336,7 @@ export default function App() {
 
   return (
     <>
+      <OfflineBanner />
       {screen === 'home' && (
         <HomeScreen
           premium={premium}
@@ -381,6 +396,7 @@ export default function App() {
           resume={gameResume}
           onPersistGame={onPersistGame}
           onExit={goHome}
+          onRematch={onRematch}
           onOpenPremium={() => setPremiumOpen(true)}
           onRatingChange={setArenaRatingState}
         />

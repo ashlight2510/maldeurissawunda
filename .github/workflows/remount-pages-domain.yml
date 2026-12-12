@@ -1,0 +1,51 @@
+name: Remount Pages Domain
+
+# Re-sets custom domain to restart certificate provisioning.
+# Needs repo secret PAGES_ADMIN_TOKEN (classic PAT with repo admin) —
+# default GITHUB_TOKEN cannot PUT /pages (403).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  remount:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clear then restore chess.funnyfunny.cloud
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN != '' && secrets.PAGES_ADMIN_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/ashlight2510/maldeurissawunda/pages"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+
+          echo "Current pages config:"
+          curl -fsSL "${AUTH[@]}" "$API" | tee /tmp/pages-before.json || true
+
+          echo "Clearing custom domain..."
+          code=$(curl -sS -o /tmp/pages-clear.json -w "%{http_code}" -X PUT "${AUTH[@]}" \
+            -H "Content-Type: application/json" \
+            "$API" \
+            -d '{"build_type":"workflow","cname":null,"https_enforced":false}')
+          echo "clear status: $code"
+          cat /tmp/pages-clear.json || true
+          if [ "$code" = "403" ]; then
+            echo "::warning::Need PAGES_ADMIN_TOKEN (admin PAT). Or in Settings → Pages: remove custom domain, Save, re-add chess.funnyfunny.cloud, then Enforce HTTPS when cert is Approved."
+            exit 0
+          fi
+
+          sleep 8
+
+          echo "Restoring custom domain..."
+          code2=$(curl -sS -o /tmp/pages-restore.json -w "%{http_code}" -X PUT "${AUTH[@]}" \
+            -H "Content-Type: application/json" \
+            "$API" \
+            -d '{"build_type":"workflow","cname":"chess.funnyfunny.cloud","https_enforced":false}')
+          echo "restore status: $code2"
+          cat /tmp/pages-restore.json || true
+
+          curl -fsSL "${AUTH[@]}" "$API" | tee /tmp/pages-after.json || true
+          echo "Done. Wait for https_certificate.state=approved, then run Enable Pages HTTPS or toggle Enforce HTTPS in Settings."

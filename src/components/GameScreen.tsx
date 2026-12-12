@@ -32,10 +32,12 @@ import {
 } from '../lib/matchClient'
 import { subscribeMatch } from '../lib/supabaseMatch'
 import { sbListChat, sbSendChat } from '../lib/supabaseChat'
-import { sbSyncProfile } from '../lib/supabaseProfile'
+import { sbSettleRanked, sbSyncProfile } from '../lib/supabaseProfile'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import { pushMatchHistory } from '../lib/matchHistory'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
+import { notePlayDay } from '../lib/streak'
+import { GameOverSheet } from './GameOverSheet'
 import {
   BOARD_SIZE_MAX_PX,
   BOARD_SIZE_ORDER,
@@ -62,6 +64,7 @@ type Props = {
   resume?: GameResume | null
   onPersistGame?: (snap: GameResume) => void
   onExit: () => void
+  onRematch?: () => void
   onOpenPremium: () => void
   onRatingChange?: (rating: number) => void
 }
@@ -86,6 +89,7 @@ export function GameScreen({
   resume = null,
   onPersistGame,
   onExit,
+  onRematch,
   onOpenPremium: _onOpenPremium,
   onRatingChange,
 }: Props) {
@@ -119,6 +123,7 @@ export function GameScreen({
   const [chatOpen, setChatOpen] = useState(() => resume?.chatOpen ?? true)
   const [boardSizeId, setBoardSizeIdState] = useState<BoardSizeId>(() => getBoardSizeId())
   const [ratingBanner, setRatingBanner] = useState<string | null>(null)
+  const [gameOverResult, setGameOverResult] = useState<ArenaResult | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (resume?.messages?.length) return resume.messages
     return [
@@ -218,40 +223,67 @@ export function GameScreen({
     [isRanked, ranked, mode, difficulty, t.local],
   )
 
+  const finalizeResult = useCallback((result: ArenaResult) => {
+    setGameOverResult(result)
+    notePlayDay()
+  }, [])
+
   const settleRating = useCallback(
     (result: ArenaResult) => {
       if (!isRanked || !ranked || ratedRef.current) return
       ratedRef.current = true
+      finalizeResult(result)
       if (ranked.friendly) {
         recordHistory(result)
         return
       }
       const before = getArenaRating()
       const games = getArenaGames()
-      const next = applyArenaResult(before, ranked.opponent.rating, result, games)
-      const delta = ratingDelta(before, ranked.opponent.rating, result, games)
-      setArenaRating(next)
-      setArenaGames(games + 1)
-      onRatingChange?.(next)
-      recordHistory(result, { ratingBefore: before, ratingAfter: next })
-      const sign = delta >= 0 ? `+${delta}` : `${delta}`
-      setRatingBanner(
-        tf(t.arenaScoreLine, { before, after: next, delta: sign }),
-      )
-      pushChat(
-        'herald',
-        tf(t.arenaScoreLine, { before, after: next, delta: sign }),
-      )
+      const localNext = applyArenaResult(before, ranked.opponent.rating, result, games)
+      const localDelta = ratingDelta(before, ranked.opponent.rating, result, games)
+
+      const applyLocal = (next: number, delta: number, gamesAfter: number) => {
+        setArenaRating(next)
+        setArenaGames(gamesAfter)
+        onRatingChange?.(next)
+        recordHistory(result, { ratingBefore: before, ratingAfter: next })
+        const sign = delta >= 0 ? `+${delta}` : `${delta}`
+        setRatingBanner(tf(t.arenaScoreLine, { before, after: next, delta: sign }))
+        pushChat('herald', tf(t.arenaScoreLine, { before, after: next, delta: sign }))
+      }
+
       if (onlineMatch && ranked) {
-        void sbSyncProfile({
-          playerId: ranked.playerId,
-          name: playerName,
-          rating: next,
-          games: games + 1,
-        })
+        void sbSettleRanked({ matchId: ranked.match.id, playerId: ranked.playerId }).then(
+          (settled) => {
+            if (settled) {
+              applyLocal(settled.rating, settled.delta, settled.games)
+              return
+            }
+            applyLocal(localNext, localDelta, games + 1)
+            void sbSyncProfile({
+              playerId: ranked.playerId,
+              name: playerName,
+              rating: localNext,
+              games: games + 1,
+            })
+          },
+        )
+      } else {
+        applyLocal(localNext, localDelta, games + 1)
       }
     },
-    [isRanked, ranked, onRatingChange, pushChat, t, tf, onlineMatch, playerName, recordHistory],
+    [
+      isRanked,
+      ranked,
+      onRatingChange,
+      pushChat,
+      t,
+      tf,
+      onlineMatch,
+      playerName,
+      recordHistory,
+      finalizeResult,
+    ],
   )
 
   const finishMoveSideEffects = useCallback(
@@ -270,13 +302,17 @@ export function GameScreen({
           ratedRef.current = true
           // After mate, chess.turn() is the side that was mated.
           const whiteWon = chess.turn() === 'b'
-          recordHistory(whiteWon ? 'win' : 'loss')
+          // AI: player is White. Local: show from White's perspective.
+          const localResult: ArenaResult = whiteWon ? 'win' : 'loss'
+          recordHistory(localResult)
+          finalizeResult(localResult)
         }
       } else if (chess.isDraw()) {
         if (isRanked) settleRating('draw')
         else if (!ratedRef.current) {
           ratedRef.current = true
           recordHistory('draw')
+          finalizeResult('draw')
         }
       } else if (chess.isCheck()) {
         playCheck()
@@ -297,7 +333,18 @@ export function GameScreen({
         pendingAi.current = true
       }
     },
-    [chess, mode, pushChat, skinId, isRanked, isGhost, myColor, settleRating, recordHistory],
+    [
+      chess,
+      mode,
+      pushChat,
+      skinId,
+      isRanked,
+      isGhost,
+      myColor,
+      settleRating,
+      recordHistory,
+      finalizeResult,
+    ],
   )
 
   const applyMove = useCallback(
@@ -577,6 +624,8 @@ export function GameScreen({
     setSelected(null)
     setLastMove(null)
     setCombat(null)
+    setGameOverResult(null)
+    ratedRef.current = false
     setBusy(false)
     pendingAi.current = false
     refresh()
@@ -727,11 +776,24 @@ export function GameScreen({
             skinId={skinId}
             maxSizePx={BOARD_SIZE_MAX_PX[boardSizeId]}
             killCamSquare={combat ? (combat.to as Square) : null}
-            disabled={boardDisabled}
+            disabled={boardDisabled || Boolean(gameOverResult)}
             onSquareClick={onSquareClick}
             onAttemptMove={onAttemptMove}
           />
           <CombatOverlay event={combat} skinId={skinId} onDone={onCombatDone} />
+          {gameOverResult && !combat && (
+            <GameOverSheet
+              open
+              result={gameOverResult}
+              ratingBanner={ratingBanner}
+              canRematch={Boolean(onRematch) || !isRanked}
+              onRematch={() => {
+                if (onRematch) onRematch()
+                else resetBoard()
+              }}
+              onHome={leave}
+            />
+          )}
         </div>
 
         {chatOpen && (
