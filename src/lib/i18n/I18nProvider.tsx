@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -46,10 +47,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [locale, setLocale],
   )
 
-  // Keep tab title in sync on first paint
-  if (typeof document !== 'undefined' && document.title !== value.t.brand) {
+  useEffect(() => {
     document.title = value.t.brand
-  }
+  }, [value.t.brand])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
