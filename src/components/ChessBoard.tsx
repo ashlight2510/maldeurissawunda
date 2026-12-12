@@ -315,7 +315,7 @@ export function ChessBoard({
                   className={[
                     'relative flex items-center justify-center outline-none transition-[filter] select-none',
                     isLight ? 'square-light' : 'square-dark',
-                    isSelected ? 'ring-2 ring-inset ring-[var(--mark-select,#c8f06a)]' : '',
+                    isSelected ? 'board-mark-selected' : '',
                     isKingCheck ? 'ring-2 ring-inset ring-[var(--blood)]' : '',
                     isKillFocus ? 'kill-cam-square' : '',
                     disabled ? 'cursor-default' : 'cursor-pointer active:brightness-110',
@@ -324,20 +324,27 @@ export function ChessBoard({
                 >
                   {isLast && (
                     <span
-                      className="pointer-events-none absolute inset-0"
+                      className="board-mark-last pointer-events-none absolute inset-0"
                       style={{ background: 'var(--last-move)' }}
                     />
                   )}
                   {isTarget && !piece && (
                     <span
-                      className="pointer-events-none absolute h-3.5 w-3.5 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.25)]"
-                      style={{ background: 'var(--mark-legal, var(--brass))', opacity: 0.85 }}
+                      className="board-mark-legal pointer-events-none absolute h-[28%] w-[28%] min-h-2.5 min-w-2.5 rounded-full"
+                      style={{
+                        background: 'var(--mark-legal, var(--brass))',
+                        boxShadow:
+                          '0 0 0 2px var(--mark-legal-ring, rgba(0,0,0,0.45)), 0 1px 2px rgba(0,0,0,0.25)',
+                      }}
                     />
                   )}
                   {isTarget && piece && (
                     <span
-                      className="pointer-events-none absolute inset-1 rounded-full border-[2.5px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.2)]"
-                      style={{ borderColor: 'var(--mark-capture, var(--ember))' }}
+                      className="board-mark-capture pointer-events-none absolute inset-[7%] rounded-full"
+                      style={{
+                        boxShadow:
+                          'inset 0 0 0 2.5px var(--mark-capture, var(--ember)), inset 0 0 0 4px var(--mark-legal-ring, rgba(0,0,0,0.35))',
+                      }}
                     />
                   )}
                   {showPiece && piece && (
@@ -370,20 +377,28 @@ export function ChessBoard({
                   )}
                   {fi === 0 && (
                     <span
-                      className={`pointer-events-none absolute top-0.5 left-1 text-[10px] font-medium ${
+                      className={`pointer-events-none absolute top-0.5 left-1 z-[2] text-[10px] font-semibold ${
                         skinId === 'pixel' ? 'font-pixel text-[8px]' : ''
                       }`}
-                      style={{ color: 'var(--mark-coord, rgba(0,0,0,0.45))' }}
+                      style={{
+                        color: isLight
+                          ? 'var(--mark-coord-on-light, rgba(0,0,0,0.65))'
+                          : 'var(--mark-coord-on-dark, rgba(255,255,255,0.75))',
+                      }}
                     >
                       {rank}
                     </span>
                   )}
                   {ri === 7 && (
                     <span
-                      className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] font-medium ${
+                      className={`pointer-events-none absolute right-1 bottom-0.5 z-[2] text-[10px] font-semibold ${
                         skinId === 'pixel' ? 'font-pixel text-[8px]' : ''
                       }`}
-                      style={{ color: 'var(--mark-coord, rgba(0,0,0,0.45))' }}
+                      style={{
+                        color: isLight
+                          ? 'var(--mark-coord-on-light, rgba(0,0,0,0.65))'
+                          : 'var(--mark-coord-on-dark, rgba(255,255,255,0.75))',
+                      }}
                     >
                       {file}
                     </span>

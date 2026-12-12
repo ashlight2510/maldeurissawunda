@@ -15,11 +15,13 @@
   --blood: #e02020;
   --mist: rgba(200, 240, 106, 0.06);
   --crt-glow: rgba(200, 240, 106, 0.45);
-  --last-move: rgba(255, 214, 90, 0.42);
-  --mark-select: #ffe08a;
-  --mark-legal: #fff4b0;
-  --mark-capture: #ff7a18;
-  --mark-coord: rgba(20, 12, 4, 0.55);
+  --last-move: rgba(255, 196, 48, 0.55);
+  --mark-select: #ffe566;
+  --mark-legal: #fff1a0;
+  --mark-legal-ring: #2a180e;
+  --mark-capture: #ff5a00;
+  --mark-coord-on-light: rgba(42, 24, 10, 0.72);
+  --mark-coord-on-dark: rgba(255, 236, 200, 0.78);
   --radius: 12px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -92,7 +94,18 @@ button {
 }
 
 .drop-target {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
+}
+
+/* Selection ring that stays readable on light and dark squares */
+.board-mark-selected {
+  box-shadow:
+    inset 0 0 0 2.5px var(--mark-select, #ffe566),
+    inset 0 0 0 4px var(--mark-legal-ring, rgba(0, 0, 0, 0.4));
+}
+
+.board-mark-last {
+  mix-blend-mode: normal;
 }
 
 /* Board edge budget: leave room for header; on narrow + chat, also reserve chat strip */
