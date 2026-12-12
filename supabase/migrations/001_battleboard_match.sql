@@ -1,6 +1,6 @@
 -- 말들이싸운다 match schema (RPC-only; no direct table access for API roles)
 
-create extension if not exists "pgcrypto";
+create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.battle_player_secrets (
   player_id text primary key,
@@ -53,7 +53,7 @@ immutable
 set search_path = public
 as $$
   select encode(
-    digest(convert_to(p_secret || ':' || p_player_id, 'utf8'), 'sha256'),
+    extensions.digest(convert_to(p_secret || ':' || p_player_id, 'utf8'), 'sha256'::text),
     'hex'
   );
 $$;

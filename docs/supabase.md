@@ -1,6 +1,11 @@
 # 말들이싸운다 × Supabase
 
-Same secret pattern as FunKorean/AhaPop. Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret.
+Currently linked to the shared **ahapop** project (`wvxkamahwyfsyigrpkiv`, Tokyo).  
+`battle_*` tables/RPCs are isolated from AhaPop/FunKorean schema.
+
+Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret.
+
+**Applied on remote (2026-12-12):** migrations `001`–`003` + Edge Function `battle-push-move`.
 
 ## 1. Secrets
 
