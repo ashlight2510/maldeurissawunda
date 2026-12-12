@@ -47,17 +47,14 @@ Auth Site URL + redirect allow-list are already set on this project to chess:
 - Site URL: `https://chess.funnyfunny.cloud`
 - Redirects: `https://chess.funnyfunny.cloud/`, `http://chess.funnyfunny.cloud/`, local Vite `3847`
 
-Google provider is enabled with the same OAuth **Client ID** as AhaPop. Finish these two steps once:
+Google provider is enabled with the same OAuth **Client ID** + **Client Secret** as AhaPop (copied onto this project).
 
-1. **Supabase → Authentication → Providers → Google**  
-   Paste the same **Client Secret** used on ahapop (CLI cannot copy secrets). Save.
+One Google Cloud step may still be needed if login shows `redirect_uri_mismatch`:
 
-2. **Google Cloud Console → Credentials → that OAuth client**  
-   Add authorized redirect URI:  
-   `https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback`  
-   (keep the existing ahapop callback URI so FunKorean still works)
-
-Until those two are done, Google login will fail after the consent screen; guest / device-secret play still works.
+- **Google Cloud Console → Credentials → OAuth client `AhaPop Web`** (`suneung-breaker`)  
+  Add authorized redirect URI:  
+  `https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback`  
+  (keep the existing ahapop callback URI so FunKorean still works)
 
 ## 5. Behavior
 
