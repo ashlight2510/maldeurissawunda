@@ -61,9 +61,9 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     nameKo: '1988 매킨토시',
     tagline: '원조 배틀 체스 감성 · 횃불과 검격',
     accentLabel: 'Est. 1988',
-    combatTitle: 'Arena Duel',
-    combatJoiner: ' → ',
-    combatVerb: '쓰러뜨림',
+    combatTitle: 'Sword Fight',
+    combatJoiner: ' ⚔ ',
+    combatVerb: '베어넘김',
     boardClass: 'board-frame-wood',
     pieceStyle: 'sculpted',
     vars: {
@@ -82,16 +82,23 @@ export const SKINS: Record<SkinId, SkinTheme> = {
       '--page-grad':
         'radial-gradient(ellipse 120% 80% at 50% -10%, rgba(196,90,44,0.22), transparent 55%), linear-gradient(165deg, #1f1410 0%, #0f0a08 48%, #1a100c 100%)',
     },
+    // Walk onto the square → clang → finish (Battle Chess capture vibe)
     combat: {
-      duration: 1450,
+      duration: 2200,
       fx: 'clash',
-      fxGlyph: '✦',
-      attacker: { x: [0, 36, 28, 52, 40], y: [0, -8, 6, -4, 0], rotate: [0, -12, 8, -6, 0] },
+      fxGlyph: '⚔',
+      attacker: {
+        x: [-40, 8, 34, 48, 42, 40],
+        y: [0, -4, -10, 6, -2, 0],
+        rotate: [0, -4, -18, 22, -8, 0],
+        scale: [1, 1, 1.05, 1.12, 1.05, 1],
+      },
       defender: {
-        x: [0, -30, -18, -48, 20],
-        y: [0, 10, -6, 14, 40],
-        rotate: [0, 10, -14, 20, 40],
-        opacity: [1, 1, 1, 0.7, 0],
+        x: [20, 0, -8, -18, 8],
+        y: [0, 0, 4, 18, 46],
+        rotate: [0, -6, 12, 28, 70],
+        scale: [1, 1, 1.05, 0.95, 0.75],
+        opacity: [1, 1, 1, 0.85, 0],
       },
     },
     openers: [
