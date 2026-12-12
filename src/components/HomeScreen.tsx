@@ -17,22 +17,32 @@ type Props = {
   premium: boolean
   skinId: SkinId
   arenaRating: number
+  googleUserEmail?: string | null
+  googleBusy?: boolean
+  googleHint?: string | null
   onSkinChange: (id: SkinId) => void
   onStart: (mode: GameMode, difficulty: Difficulty) => void
   onRanked: () => void
   onFriendRoom: () => void
   onOpenPremium: () => void
+  onGoogleSignIn: () => void
+  onGoogleSignOut: () => void
 }
 
 export function HomeScreen({
   premium,
   skinId,
   arenaRating,
+  googleUserEmail,
+  googleBusy,
+  googleHint,
   onSkinChange,
   onStart,
   onRanked,
   onFriendRoom,
   onOpenPremium,
+  onGoogleSignIn,
+  onGoogleSignOut,
 }: Props) {
   const { t, locale } = useI18n()
   const [name, setName] = useState(getPlayerName())
@@ -124,6 +134,40 @@ export function HomeScreen({
               <Swords size={18} />
               {t.vsAi}
             </button>
+            {isSupabaseConfigured() && (
+              <div className="grid gap-1.5">
+                {googleUserEmail ? (
+                  <button
+                    type="button"
+                    onClick={() => tap(onGoogleSignOut)}
+                    disabled={googleBusy}
+                    className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-2.5 text-sm text-[var(--parchment-dim)]"
+                  >
+                    {googleBusy ? t.googleBusy : `${t.googleSignOut} · ${googleUserEmail}`}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => tap(onGoogleSignIn)}
+                    disabled={googleBusy}
+                    className="btn-arena flex items-center justify-center gap-2 border border-[var(--brass)]/50 bg-white/95 py-2.5 font-display text-sm tracking-wide text-[#1a0e08]"
+                  >
+                    <span aria-hidden className="text-base font-bold text-[#4285F4]">
+                      G
+                    </span>
+                    {googleBusy ? t.googleBusy : t.googleSignIn}
+                  </button>
+                )}
+                {googleUserEmail && (
+                  <p className="text-center text-[10px] text-[var(--brass)]">{t.googleSignedIn}</p>
+                )}
+                {googleHint && (
+                  <p className="text-center text-[10px] leading-snug text-[var(--ember)]">
+                    {googleHint === 'redirect' ? t.googleNeedRedirect : googleHint}
+                  </p>
+                )}
+              </div>
+            )}
             <p className="text-center text-[10px] tracking-wide text-[var(--brass-dim)]">
               {isSupabaseConfigured() ? t.onlineReady : t.offlinePractice}
             </p>

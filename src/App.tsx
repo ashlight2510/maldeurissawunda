@@ -14,13 +14,22 @@ import {
   getPlayerName,
   getSkinId,
   isPremium,
+  setPlayerName,
   setPremium,
   setSkinId as persistSkin,
 } from './lib/storage'
 import { unlockAudio } from './lib/sound'
 import { applySkinVars, type SkinId } from './lib/skins'
 import { isSupabaseConfigured } from './lib/supabase/client'
-import { sbSyncProfile } from './lib/supabaseProfile'
+import {
+  consumeAuthCallback,
+  displayNameFromUser,
+  signInWithGoogle,
+  signOutAuth,
+  subscribeAuth,
+  type AuthSnapshot,
+} from './lib/supabaseAuth'
+import { sbGetProfile, sbSyncProfile } from './lib/supabaseProfile'
 import type { Difficulty, GameMode, Screen } from './lib/types'
 
 export default function App() {
@@ -38,6 +47,52 @@ export default function App() {
     null,
   )
   const [friendRoomCode, setFriendRoomCode] = useState<string | undefined>()
+  const [googleEmail, setGoogleEmail] = useState<string | null>(null)
+  const [googleBusy, setGoogleBusy] = useState(false)
+  const [googleHint, setGoogleHint] = useState<string | null>(null)
+
+  const applyAuth = useCallback(async (snap: AuthSnapshot) => {
+    const guestId = getPlayerId()
+    const rating = getArenaRating()
+    const games = getArenaGames()
+
+    if (snap.user) {
+      const uid = snap.user.id
+      const name = displayNameFromUser(snap.user, getPlayerName())
+      setGoogleEmail(snap.user.email ?? uid.slice(0, 8))
+      setPlayerIdState(uid)
+      setPlayerName(name)
+      setPlayerNameState(name)
+      setGoogleHint(null)
+
+      if (isSupabaseConfigured()) {
+        const remote = await sbGetProfile(uid)
+        if (remote && remote.rating > 0) {
+          setArenaRatingState(remote.rating)
+        }
+        await sbSyncProfile({
+          playerId: uid,
+          name,
+          rating: remote?.rating || rating,
+          games: remote?.games || games,
+        })
+      }
+      return
+    }
+
+    setGoogleEmail(null)
+    setPlayerIdState(guestId)
+    const localName = getPlayerName()
+    setPlayerNameState(localName)
+    if (isSupabaseConfigured()) {
+      await sbSyncProfile({
+        playerId: guestId,
+        name: localName,
+        rating,
+        games,
+      })
+    }
+  }, [])
 
   useEffect(() => {
     setPremiumState(isPremium())
@@ -57,15 +112,18 @@ export default function App() {
       setScreen('friend')
     }
 
-    if (isSupabaseConfigured()) {
-      void sbSyncProfile({
-        playerId: id,
-        name,
-        rating,
-        games: getArenaGames(),
+    let unsub = () => {}
+    void (async () => {
+      if (!isSupabaseConfigured()) return
+      const snap = await consumeAuthCallback()
+      await applyAuth(snap)
+      unsub = subscribeAuth((next) => {
+        void applyAuth(next)
       })
-    }
-  }, [])
+    })()
+
+    return () => unsub()
+  }, [applyAuth])
 
   const onSkinChange = useCallback((id: SkinId) => {
     setSkinIdState(id)
@@ -99,17 +157,46 @@ export default function App() {
     setScreen('friend')
   }
 
-  const onMatched = useCallback((info: RankedMatchInfo) => {
-    setRanked({ ...info, playerId: getPlayerId() })
-    setMode('ranked')
-    setGameId((id) => id + 1)
-    setScreen('game')
-  }, [])
+  const onMatched = useCallback(
+    (info: RankedMatchInfo) => {
+      setRanked({ ...info, playerId: playerId || getPlayerId() })
+      setMode('ranked')
+      setGameId((id) => id + 1)
+      setScreen('game')
+    },
+    [playerId],
+  )
 
   const purchasePremium = () => {
     setPremium(true)
     setPremiumState(true)
     setPremiumOpen(false)
+  }
+
+  const onGoogleSignIn = async () => {
+    setGoogleBusy(true)
+    setGoogleHint(null)
+    try {
+      await signInWithGoogle()
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : 'Google sign-in failed'
+      if (/provider is not enabled|unsupported provider|redirect/i.test(raw)) {
+        setGoogleHint('redirect')
+      } else {
+        setGoogleHint(raw)
+      }
+      setGoogleBusy(false)
+    }
+  }
+
+  const onGoogleSignOut = async () => {
+    setGoogleBusy(true)
+    try {
+      await signOutAuth()
+      await applyAuth({ user: null, session: null })
+    } finally {
+      setGoogleBusy(false)
+    }
   }
 
   return (
@@ -119,11 +206,16 @@ export default function App() {
           premium={premium}
           skinId={skinId}
           arenaRating={arenaRating}
+          googleUserEmail={googleEmail}
+          googleBusy={googleBusy}
+          googleHint={googleHint}
           onSkinChange={onSkinChange}
           onStart={startGame}
           onRanked={startRankedSearch}
           onFriendRoom={() => startFriendRoom()}
           onOpenPremium={() => setPremiumOpen(true)}
+          onGoogleSignIn={() => void onGoogleSignIn()}
+          onGoogleSignOut={() => void onGoogleSignOut()}
         />
       )}
       {screen === 'matchmaking' && playerId && (

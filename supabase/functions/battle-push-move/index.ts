@@ -56,10 +56,10 @@ Deno.serve(async (req) => {
   const from = body.from?.trim()
   const to = body.to?.trim()
 
-  if (!matchId || !playerId || !secret || !from || !to) {
+  if (!matchId || !playerId || !from || !to) {
     return json(400, { error: 'missing_fields' })
   }
-  if (playerId.length < 8 || secret.length < 16) {
+  if (playerId.length < 8) {
     return json(401, { error: 'unauthorized' })
   }
   if (!SQUARE.test(from) || !SQUARE.test(to) || from === to) {
@@ -70,15 +70,36 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
-  const expected = await sha256Hex(`${secret}:${playerId}`)
-  const { data: secretRow, error: secretErr } = await admin
-    .from('battle_player_secrets')
-    .select('secret_hash')
-    .eq('player_id', playerId)
-    .maybeSingle()
+  let authorized = false
 
-  if (secretErr || !secretRow || secretRow.secret_hash !== expected) {
-    return json(401, { error: 'unauthorized' })
+  // Google / Supabase Auth: bearer JWT subject must match playerId.
+  const authHeader = req.headers.get('Authorization')
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+  if (authHeader && anonKey) {
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data: userData } = await userClient.auth.getUser()
+    if (userData.user?.id === playerId) {
+      authorized = true
+    }
+  }
+
+  if (!authorized) {
+    if (!secret || secret.length < 16) {
+      return json(401, { error: 'unauthorized' })
+    }
+    const expected = await sha256Hex(`${secret}:${playerId}`)
+    const { data: secretRow, error: secretErr } = await admin
+      .from('battle_player_secrets')
+      .select('secret_hash')
+      .eq('player_id', playerId)
+      .maybeSingle()
+
+    if (secretErr || !secretRow || secretRow.secret_hash !== expected) {
+      return json(401, { error: 'unauthorized' })
+    }
   }
 
   const { data: match, error: matchErr } = await admin

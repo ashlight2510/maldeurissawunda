@@ -40,7 +40,12 @@ export function tryCreateClient() {
     return null
   }
   cached = createClient(readUrl(), readAnonKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: 'pkce',
+    },
   })
   return cached
 }

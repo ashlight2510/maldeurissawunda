@@ -101,6 +101,11 @@ export type Dict = {
   tauntWelcome: string
   onlineReady: string
   offlinePractice: string
+  googleSignIn: string
+  googleSignOut: string
+  googleSignedIn: string
+  googleNeedRedirect: string
+  googleBusy: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -203,6 +208,12 @@ export const DICT: Record<UiLocale, Dict> = {
     tauntWelcome: '도발 OK',
     onlineReady: '온라인 매칭 연결됨',
     offlinePractice: '연습 모드 · 온라인은 설정 후',
+    googleSignIn: 'Google로 로그인',
+    googleSignOut: '로그아웃',
+    googleSignedIn: 'Google 로그인됨',
+    googleNeedRedirect:
+      'Google 로그인이 막히면 Supabase Auth → URL에 chess.funnyfunny.cloud 을 추가하세요.',
+    googleBusy: '로그인 중…',
   },
   en: {
     brand: 'Pieces Fight',
@@ -303,6 +314,12 @@ export const DICT: Record<UiLocale, Dict> = {
     tauntWelcome: 'Trash talk OK',
     onlineReady: 'Online matchmaking ready',
     offlinePractice: 'Practice mode · add Supabase for online',
+    googleSignIn: 'Continue with Google',
+    googleSignOut: 'Sign out',
+    googleSignedIn: 'Signed in with Google',
+    googleNeedRedirect:
+      'If Google login is blocked, add chess.funnyfunny.cloud under Supabase Auth → URL configuration.',
+    googleBusy: 'Signing in…',
   },
 }
 

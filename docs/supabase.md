@@ -44,8 +44,20 @@ Run `supabase/migrations/003_chat_and_profiles.sql`.
 - Local AI / ghost matches still use on-device banter replies.
 - `battle_sync_profile` stores display name, rating, and games for matchmaking continuity.
 
-## 6. Behavior
+## 6. Google login
 
-With secrets + SQL + the Edge Function, ranked matchmaking, move sync, and in-match chat use Supabase. Friend rooms need migration `002`; chat/profiles need `003`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+Google provider is already enabled on the shared ahapop Auth project. Migration `004_auth_jwt_player.sql` lets signed-in users authorize RPCs / move pushes as `auth.uid()` (device secret still works for guests).
+
+In Supabase → Authentication → URL configuration, allow:
+
+- `https://chess.funnyfunny.cloud/`
+- `http://chess.funnyfunny.cloud/` (until HTTPS cert is ready)
+- local Vite origin if you test on localhost
+
+Site URL can stay the FunKorean / AhaPop apex; add chess as an additional Redirect URL.
+
+## 7. Behavior
+
+With secrets + SQL + the Edge Function, ranked matchmaking, move sync, and in-match chat use Supabase. Friend rooms need migration `002`; chat/profiles need `003`; Google login needs `004`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
 
 See also [release-checklist.md](./release-checklist.md).
