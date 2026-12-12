@@ -6,6 +6,7 @@ import { Crown, Swords, Users, Sparkles, Zap } from 'lucide-react'
 import { SkinPicker } from './SkinPicker'
 import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
+import { matchBackend } from '../lib/matchClient'
 
 type Props = {
   premium: boolean
@@ -29,6 +30,7 @@ export function HomeScreen({
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
   const skin = getSkin(skinId)
+  const backend = matchBackend()
 
   return (
     <div className="grain relative flex min-h-dvh flex-col overflow-hidden">
@@ -80,6 +82,10 @@ export function HomeScreen({
           <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
             랜덤 매칭으로 바로 붙고, 아레나 점수로 랭크가 오릅니다. 테마는{' '}
             <span className="text-[var(--brass)]">{skin.nameKo}</span>.
+            {' '}매칭:{' '}
+            <span className="text-[var(--brass)]">
+              {backend === 'supabase' ? 'Supabase ON' : '로컬/고스트'}
+            </span>
           </p>
         </motion.div>
 

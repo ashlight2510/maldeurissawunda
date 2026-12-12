@@ -4,6 +4,7 @@ import {
   createGhostMatch,
   joinMatchmaking,
   leaveMatchmaking,
+  matchBackend,
   pollMatchStatus,
   type MatchColor,
   type RemoteMatch,
@@ -34,7 +35,10 @@ export function MatchmakingScreen({
   onCancel,
 }: Props) {
   const [dots, setDots] = useState(0)
-  const [status, setStatus] = useState('상대를 찾는 중')
+  const backend = matchBackend()
+  const [status, setStatus] = useState(
+    backend === 'supabase' ? 'Supabase 대기열 접속 중' : '상대를 찾는 중',
+  )
   const [elapsed, setElapsed] = useState(0)
   const matchedRef = useRef(false)
 
@@ -91,13 +95,15 @@ export function MatchmakingScreen({
       }
     }, 700)
 
-    // If no human pair after ~4s (single player / published static), ghost match
+    // Alone too long → ghost (longer wait when Supabase is live)
+    const ghostAfter = backend === 'supabase' ? 14000 : 4200
     ghostTimer = window.setTimeout(() => {
       if (cancelled || matchedRef.current) return
       setStatus('근처 아레나 상대 연결')
+      void leaveMatchmaking(playerId)
       const ghost = createGhostMatch({ playerId, name: playerName, rating })
       finish({ ...ghost, ghost: true })
-    }, 4200)
+    }, ghostAfter)
 
     return () => {
       cancelled = true
@@ -134,7 +140,10 @@ export function MatchmakingScreen({
             {rating} · {rankTitle(rating)}
           </span>
         </p>
-        <p className="mt-1 text-xs text-[var(--parchment-dim)]">{elapsed}s · 두 명이 모이면 즉시 시작</p>
+        <p className="mt-1 text-xs text-[var(--parchment-dim)]">
+          {elapsed}s · {backend === 'supabase' ? 'Supabase 매칭' : '로컬 대기열'} · 두 명이면 즉시
+          시작
+        </p>
         <button
           type="button"
           onClick={() => {

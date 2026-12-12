@@ -30,6 +30,8 @@ import {
   type MatchColor,
   type RemoteMatch,
 } from '../lib/matchClient'
+import { subscribeMatch } from '../lib/supabaseMatch'
+import { isSupabaseConfigured } from '../lib/supabase/client'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
 import {
   getArenaGames,
@@ -319,37 +321,39 @@ export function GameScreen({
     ranked,
   ])
 
-  // Poll remote opponent moves
-  useEffect(() => {
-    if (!isRanked || !ranked || isGhost) return
-    const id = window.setInterval(async () => {
-      if (busy || combat) return
-      const data = await fetchMatchState(ranked.match.id)
-      const match = data?.match
-      if (!match) return
-      if (match.fen === lastRemoteFen.current) return
-      if (match.lastMove) {
+  const applyRemoteMatch = useCallback(
+    (match: RemoteMatch) => {
+      if (match.fen === lastRemoteFen.current) {
+        if (match.status === 'white_win' || match.status === 'black_win' || match.status === 'draw') {
+          const result: ArenaResult =
+            match.status === 'draw'
+              ? 'draw'
+              : (match.status === 'white_win' && myColor === 'w') ||
+                  (match.status === 'black_win' && myColor === 'b')
+                ? 'win'
+                : 'loss'
+          settleRating(result)
+        }
+        return
+      }
+      if (match.lastMove && chess.fen() !== match.fen) {
         const { from, to } = match.lastMove
-        // Only apply if this fen is ahead of us
-        if (chess.fen() !== match.fen) {
-          // Reload from fen if needed
-          const probe = new Chess(lastRemoteFen.current)
-          try {
-            probe.move({ from: from as Square, to: to as Square, promotion: 'q' })
-            if (probe.fen() === match.fen) {
-              applyMove(from as Square, to as Square, { silentRemote: true })
-            } else {
-              chess.load(match.fen)
-              lastRemoteFen.current = match.fen
-              setLastMove(match.lastMove)
-              refresh()
-            }
-          } catch {
+        const probe = new Chess(lastRemoteFen.current)
+        try {
+          probe.move({ from: from as Square, to: to as Square, promotion: 'q' })
+          if (probe.fen() === match.fen) {
+            applyMove(from as Square, to as Square, { silentRemote: true })
+          } else {
             chess.load(match.fen)
             lastRemoteFen.current = match.fen
             setLastMove(match.lastMove)
             refresh()
           }
+        } catch {
+          chess.load(match.fen)
+          lastRemoteFen.current = match.fen
+          setLastMove(match.lastMove)
+          refresh()
         }
       }
       if (match.status === 'white_win' || match.status === 'black_win' || match.status === 'draw') {
@@ -362,9 +366,29 @@ export function GameScreen({
               : 'loss'
         settleRating(result)
       }
-    }, 600)
-    return () => window.clearInterval(id)
-  }, [isRanked, ranked, isGhost, busy, combat, applyMove, chess, myColor, settleRating])
+    },
+    [applyMove, chess, myColor, settleRating],
+  )
+
+  // Supabase realtime + poll fallback for remote opponent moves
+  useEffect(() => {
+    if (!isRanked || !ranked || isGhost) return
+    const unsub =
+      isSupabaseConfigured()
+        ? subscribeMatch(ranked.match.id, (m) => {
+            if (!busy && !combat) applyRemoteMatch(m)
+          })
+        : () => {}
+    const id = window.setInterval(async () => {
+      if (busy || combat) return
+      const data = await fetchMatchState(ranked.match.id)
+      if (data?.match) applyRemoteMatch(data.match)
+    }, isSupabaseConfigured() ? 2000 : 600)
+    return () => {
+      unsub()
+      window.clearInterval(id)
+    }
+  }, [isRanked, ranked, isGhost, busy, combat, applyRemoteMatch])
 
   const resetBoard = () => {
     if (isRanked) return

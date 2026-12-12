@@ -1,0 +1,45 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+
+function readUrl() {
+  return (
+    (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ||
+    (import.meta.env.SUPABASE_URL as string | undefined)?.trim() ||
+    ''
+  )
+}
+
+function readAnonKey() {
+  return (
+    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+    (import.meta.env.SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+    ''
+  )
+}
+
+export function isSupabaseConfigured() {
+  const url = readUrl()
+  const key = readAnonKey()
+  if (!url || !key) return false
+  if (/YOUR_PROJECT/i.test(url)) return false
+  if (key.length < 20) return false
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.hostname === '127.0.0.1'
+  } catch {
+    return false
+  }
+}
+
+let cached: SupabaseClient | null | undefined
+
+export function tryCreateClient() {
+  if (cached !== undefined) return cached
+  if (!isSupabaseConfigured()) {
+    cached = null
+    return null
+  }
+  cached = createClient(readUrl(), readAnonKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  return cached
+}
