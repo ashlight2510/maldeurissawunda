@@ -17,9 +17,13 @@ npm install
 npm run dev
 ```
 
-## Deploy web
+## Deploy web (GitHub Pages)
 
-[docs/deploy-chess-cloud.md](docs/deploy-chess-cloud.md)
+`chess.funnyfunny.cloud` → [docs/deploy-chess-cloud.md](docs/deploy-chess-cloud.md)
+
+```bash
+git push github main   # Actions → Pages
+```
 
 ## Online DB (Supabase)
 

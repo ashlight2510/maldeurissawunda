@@ -22,11 +22,12 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 
 시크릿 없어도 웹은 배포 가능 (AI/고스트).
 
-### B. 웹 호스트
+### B. 웹 호스트 (GitHub Pages)
 
 - [deploy-chess-cloud.md](./deploy-chess-cloud.md)
-- DNS: `chess.funnyfunny.cloud`
-- `npm run build` → `dist/`
+- Repo: `ashlight2510/chess`
+- DNS: `chess.funnyfunny.cloud` → CNAME `ashlight2510.github.io`
+- `main` push → Actions 자동 배포
 
 ### C. 웹 스모크
 
