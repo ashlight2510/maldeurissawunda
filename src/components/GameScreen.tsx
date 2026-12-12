@@ -31,6 +31,8 @@ import {
   type RemoteMatch,
 } from '../lib/matchClient'
 import { subscribeMatch } from '../lib/supabaseMatch'
+import { sbListChat, sbSendChat } from '../lib/supabaseChat'
+import { sbSyncProfile } from '../lib/supabaseProfile'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
 import {
@@ -81,6 +83,8 @@ export function GameScreen({
   const myColor: MatchColor = ranked?.color ?? 'w'
   const isRanked = mode === 'ranked' && !!ranked
   const isGhost = isRanked && (ranked.ghost || isGhostMatch(ranked.match.id))
+  const onlineMatch =
+    isRanked && !!ranked && !isGhost && isSupabaseConfigured()
 
   const [chess] = useState(() => new Chess())
   const [, setTick] = useState(0)
@@ -106,6 +110,8 @@ export function GameScreen({
   const pendingAi = useRef(false)
   const ratedRef = useRef(false)
   const lastRemoteFen = useRef(chess.fen())
+  const seenChatIds = useRef(new Set<string>())
+  const chatAfterIso = useRef<string | null>(null)
 
   const orientation = isRanked ? myColor : 'w'
 
@@ -161,8 +167,16 @@ export function GameScreen({
         'herald',
         tf(t.arenaScoreLine, { before, after: next, delta: sign }),
       )
+      if (onlineMatch && ranked) {
+        void sbSyncProfile({
+          playerId: ranked.playerId,
+          name: playerName,
+          rating: next,
+          games: games + 1,
+        })
+      }
     },
-    [isRanked, ranked, onRatingChange, pushChat, t, tf],
+    [isRanked, ranked, onRatingChange, pushChat, t, tf, onlineMatch, playerName],
   )
 
   const finishMoveSideEffects = useCallback(
@@ -377,7 +391,7 @@ export function GameScreen({
     [applyMove, chess, myColor, settleRating],
   )
 
-  // Supabase realtime + poll fallback for remote opponent moves
+  // Poll remote opponent moves (RPC-only matches; no table realtime)
   useEffect(() => {
     if (!isRanked || !ranked || isGhost) return
     const unsub =
@@ -397,6 +411,33 @@ export function GameScreen({
     }
   }, [isRanked, ranked, isGhost, busy, combat, applyRemoteMatch])
 
+  // Online match chat: poll new messages from opponent
+  useEffect(() => {
+    if (!onlineMatch || !ranked) return
+    let cancelled = false
+    const pull = async () => {
+      const rows = await sbListChat({
+        matchId: ranked.match.id,
+        playerId: ranked.playerId,
+        afterIso: chatAfterIso.current,
+      })
+      if (cancelled || !rows.length) return
+      for (const row of rows) {
+        if (seenChatIds.current.has(row.id)) continue
+        seenChatIds.current.add(row.id)
+        chatAfterIso.current = new Date(row.createdAt).toISOString()
+        if (row.playerId === ranked.playerId) continue
+        pushChat('rival', row.body)
+      }
+    }
+    void pull()
+    const id = window.setInterval(() => void pull(), 1600)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [onlineMatch, ranked, pushChat])
+
   const resetBoard = () => {
     if (isRanked) return
     chess.reset()
@@ -411,6 +452,16 @@ export function GameScreen({
 
   const onSendChat = (text: string) => {
     pushChat('you', text)
+    if (onlineMatch && ranked) {
+      void sbSendChat({
+        matchId: ranked.match.id,
+        playerId: ranked.playerId,
+        body: text,
+      }).then((msg) => {
+        if (msg) seenChatIds.current.add(msg.id)
+      })
+      return
+    }
     window.setTimeout(() => {
       pushChat('rival', rivalReplyTo(skinId, text))
     }, 500 + Math.random() * 700)

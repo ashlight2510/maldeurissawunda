@@ -31,6 +31,16 @@ supabase functions deploy battle-push-move
 
 Also run `supabase/migrations/002_friend_rooms.sql` for private room codes (`battle_join_room`). Share links use `?room=ABCD`.
 
-## 5. Behavior
+## 5. Chat + profiles
 
-With secrets + SQL + the Edge Function, ranked matchmaking and move sync use Supabase. Friend rooms need migration `002`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+Run `supabase/migrations/003_chat_and_profiles.sql`.
+
+- Online matches poll `battle_list_chat` / send via `battle_send_chat` (real opponent trash talk).
+- Local AI / ghost matches still use on-device banter replies.
+- `battle_sync_profile` stores display name, rating, and games for matchmaking continuity.
+
+## 6. Behavior
+
+With secrets + SQL + the Edge Function, ranked matchmaking, move sync, and in-match chat use Supabase. Friend rooms need migration `002`; chat/profiles need `003`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+
+See also [release-checklist.md](./release-checklist.md).

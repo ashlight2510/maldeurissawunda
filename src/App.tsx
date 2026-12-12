@@ -8,6 +8,7 @@ import {
 } from './components/MatchmakingScreen'
 import { FriendRoomScreen } from './components/FriendRoomScreen'
 import {
+  getArenaGames,
   getArenaRating,
   getPlayerId,
   getPlayerName,
@@ -18,6 +19,8 @@ import {
 } from './lib/storage'
 import { unlockAudio } from './lib/sound'
 import { applySkinVars, type SkinId } from './lib/skins'
+import { isSupabaseConfigured } from './lib/supabase/client'
+import { sbSyncProfile } from './lib/supabaseProfile'
 import type { Difficulty, GameMode, Screen } from './lib/types'
 
 export default function App() {
@@ -38,9 +41,12 @@ export default function App() {
 
   useEffect(() => {
     setPremiumState(isPremium())
-    setPlayerNameState(getPlayerName())
-    setPlayerIdState(getPlayerId())
-    setArenaRatingState(getArenaRating())
+    const name = getPlayerName()
+    const id = getPlayerId()
+    const rating = getArenaRating()
+    setPlayerNameState(name)
+    setPlayerIdState(id)
+    setArenaRatingState(rating)
     const saved = getSkinId()
     setSkinIdState(saved)
     applySkinVars(saved)
@@ -49,6 +55,15 @@ export default function App() {
     if (room && room.trim().length >= 4) {
       setFriendRoomCode(room.trim().toUpperCase())
       setScreen('friend')
+    }
+
+    if (isSupabaseConfigured()) {
+      void sbSyncProfile({
+        playerId: id,
+        name,
+        rating,
+        games: getArenaGames(),
+      })
     }
   }, [])
 
