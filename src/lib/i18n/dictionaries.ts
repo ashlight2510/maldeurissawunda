@@ -167,6 +167,11 @@ export type Dict = {
   streakLabel: string
   offlineBanner: string
   privacy: string
+  installHint: string
+  installAction: string
+  recentRooms: string
+  recentRoomsEmpty: string
+  lastResult: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -340,6 +345,11 @@ export const DICT: Record<UiLocale, Dict> = {
     streakLabel: '{n}일 연속',
     offlineBanner: '오프라인이에요. AI·로컬은 되고, 온라인 매칭은 잠시 쉬어요.',
     privacy: '개인정보',
+    installHint: '홈 화면에 두면 앱처럼 바로 열 수 있어요.',
+    installAction: '설치',
+    recentRooms: '최근 방',
+    recentRoomsEmpty: '아직 들어간 방이 없어요.',
+    lastResult: '최근',
   },
   en: {
     brand: 'Pieces Fight',
@@ -511,6 +521,11 @@ export const DICT: Record<UiLocale, Dict> = {
     streakLabel: '{n}-day streak',
     offlineBanner: 'You are offline. AI/local still work; online matching pauses.',
     privacy: 'Privacy',
+    installHint: 'Add to your home screen for a quick launch.',
+    installAction: 'Install',
+    recentRooms: 'Recent rooms',
+    recentRoomsEmpty: 'No rooms yet.',
+    lastResult: 'Last',
   },
 }
 

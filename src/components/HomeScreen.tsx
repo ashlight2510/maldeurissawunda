@@ -3,6 +3,7 @@ import type { Difficulty, GameMode } from '../lib/types'
 import { getArenaGames, getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
 import { Flame, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { loadMatchHistory } from '../lib/matchHistory'
 import { loadStreak, streakLabel } from '../lib/streak'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { RankingSheet } from './RankingSheet'
@@ -60,8 +61,17 @@ export function HomeScreen({
   const [copiedCallback, setCopiedCallback] = useState(false)
   const [shareHint, setShareHint] = useState<string | null>(null)
   const streak = streakLabel(loadStreak())
+  const lastMatch = loadMatchHistory()[0]
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
+  const lastResultLabel =
+    lastMatch?.result === 'win'
+      ? t.historyWin
+      : lastMatch?.result === 'loss'
+        ? t.historyLoss
+        : lastMatch?.result === 'draw'
+          ? t.historyDraw
+          : null
   const showGoogleRedirectHint =
     !googleUserEmail && (GOOGLE_REDIRECT_URI_PENDING || googleHint === 'redirect')
   const showGoogleErrorHint = !googleUserEmail && Boolean(googleHint) && googleHint !== 'redirect'
@@ -172,6 +182,15 @@ export function HomeScreen({
               {skinLabel}
               {name.trim() ? ` · ${name.trim()}` : ''}
             </p>
+            {lastMatch && lastResultLabel && (
+              <button
+                type="button"
+                onClick={() => tap(() => setRankingOpen(true))}
+                className="mt-1 block w-full text-center text-[11px] text-[var(--parchment-dim)] underline-offset-2 hover:underline"
+              >
+                {t.lastResult}: {lastResultLabel} · {lastMatch.opponent}
+              </button>
+            )}
           </motion.div>
 
           <motion.div

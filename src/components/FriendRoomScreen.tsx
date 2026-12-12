@@ -14,6 +14,7 @@ import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playMatchFound, playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
+import { loadRecentRooms, rememberRoom } from '../lib/recentRooms'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 
 type Props = {
@@ -47,6 +48,7 @@ export function FriendRoomScreen({
   const [error, setError] = useState('')
   const [rooms, setRooms] = useState<LobbyRoom[]>([])
   const [lobbyLoading, setLobbyLoading] = useState(false)
+  const [recent, setRecent] = useState(() => loadRecentRooms())
   const matchedRef = useRef(false)
   const activeCode = useRef(roomCode)
 
@@ -127,6 +129,8 @@ export function FriendRoomScreen({
     playUiTap()
     const code = makeRoomCode()
     activeCode.current = code
+    rememberRoom(code)
+    setRecent(loadRecentRooms())
     setRoomCode(code)
     setJoinInput(code)
     setPhase('waiting')
@@ -144,6 +148,8 @@ export function FriendRoomScreen({
       return
     }
     activeCode.current = code
+    rememberRoom(code)
+    setRecent(loadRecentRooms())
     setRoomCode(code)
     setJoinInput(code)
     setPhase('waiting')
@@ -219,6 +225,26 @@ export function FriendRoomScreen({
                 <Link2 size={16} />
                 {t.roomHost}
               </button>
+
+              {recent.length > 0 && (
+                <section>
+                  <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
+                    {t.recentRooms}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {recent.map((r) => (
+                      <button
+                        key={r.code}
+                        type="button"
+                        onClick={() => startJoin(r.code)}
+                        className="btn-arena btn-arena-ghost px-3 py-2 font-mono text-xs tracking-wider"
+                      >
+                        {r.code}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <section>
                 <div className="flex items-center justify-between gap-2">

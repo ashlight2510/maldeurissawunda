@@ -17,12 +17,22 @@ import '@fontsource/press-start-2p/400.css'
 import '@fontsource/black-han-sans/400.css'
 import './index.css'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { I18nProvider } from './lib/i18n/I18nProvider'
+import { registerServiceWorker } from './lib/registerSw'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <App />
+      <ErrorBoundary
+        title="말들이싸운다"
+        body="화면이 깨졌어요. 새로고침 후 다시 시도해 주세요."
+        reloadLabel="새로고침"
+      >
+        <App />
+      </ErrorBoundary>
     </I18nProvider>
   </StrictMode>,
 )

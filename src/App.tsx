@@ -19,6 +19,7 @@ import {
   setSkinId as persistSkin,
 } from './lib/storage'
 import { premiumReturnUnlocked, purchasePremium } from './lib/billing'
+import { InstallHint } from './components/InstallHint'
 import { OfflineBanner } from './components/OfflineBanner'
 import { unlockAudio } from './lib/sound'
 import { applySkinVars, type SkinId } from './lib/skins'
@@ -337,6 +338,7 @@ export default function App() {
   return (
     <>
       <OfflineBanner />
+      <InstallHint />
       {screen === 'home' && (
         <HomeScreen
           premium={premium}

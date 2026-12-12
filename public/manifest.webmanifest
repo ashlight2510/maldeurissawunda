@@ -3,9 +3,13 @@
   "short_name": "말들이싸운다",
   "description": "잡으면 한판 쇼가 나는 체스 — Capture, and the show kicks off.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0a0e07",
   "theme_color": "#0a0e07",
+  "categories": ["games", "entertainment"],
+  "lang": "ko",
   "icons": [
     {
       "src": "/favicon.svg",
