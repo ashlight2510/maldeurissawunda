@@ -31,6 +31,9 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          # Optional Lemon/Stripe/Toss link; success URL should end with ?premium=1
+          VITE_PREMIUM_CHECKOUT_URL: ${{ secrets.PREMIUM_CHECKOUT_URL }}
         run: npm run build
 
       - name: SPA fallback for GitHub Pages

@@ -1,8 +1,14 @@
 name: Enable Pages HTTPS
 
-# One-shot / on-demand: forces HTTPS on the custom domain once GitHub has a cert.
+# Forces HTTPS on chess.funnyfunny.cloud once GitHub has issued a cert.
+# Default GITHUB_TOKEN often cannot PUT /pages (403). Prefer a classic PAT
+# with repo admin in secret PAGES_ADMIN_TOKEN, or toggle Enforce HTTPS in
+# Settings → Pages after the certificate shows as Approved.
 on:
   workflow_dispatch:
+  schedule:
+    # Retry while cert is still provisioning
+    - cron: '17 */6 * * *'
   push:
     paths:
       - '.github/workflows/enable-pages-https.yml'
@@ -18,16 +24,23 @@ jobs:
     steps:
       - name: Enforce HTTPS for chess.funnyfunny.cloud
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN != '' && secrets.PAGES_ADMIN_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          # Read current pages config
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/ashlight2510/maldeurissawunda/pages" > /tmp/pages.json
           cat /tmp/pages.json
 
-          # PUT update with https_enforced=true (idempotent once cert exists)
+          cert=$(python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/pages.json'))
+          c=d.get('https_certificate') or {}
+          print(c.get('state') or 'missing')
+          PY
+          )
+          echo "certificate state: $cert"
+
           code=$(curl -sS -o /tmp/pages-put.json -w "%{http_code}" -X PUT \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
@@ -36,12 +49,17 @@ jobs:
             -d '{"build_type":"workflow","cname":"chess.funnyfunny.cloud","https_enforced":true}')
           echo "PUT status: $code"
           cat /tmp/pages-put.json || true
-          # 409 = certificate not ready yet — leave a note, don't fail the repo
+
           if [ "$code" = "409" ]; then
-            echo "Certificate not ready yet. Re-run this workflow after GitHub finishes provisioning."
+            echo "Certificate not ready yet. Re-run after GitHub finishes provisioning."
+            exit 0
+          fi
+          if [ "$code" = "403" ]; then
+            echo "::warning::Token cannot update Pages (need admin PAT in PAGES_ADMIN_TOKEN, or toggle Enforce HTTPS in Settings → Pages)."
             exit 0
           fi
           if [ "$code" != "204" ] && [ "$code" != "200" ]; then
             echo "Unexpected status $code"
             exit 0
           fi
+          echo "HTTPS enforce requested successfully."
