@@ -6,7 +6,7 @@ Open piece sets vendored from [Lichess lila](https://github.com/lichess-org/lila
 
 | Folder | Set | Used for |
 |--------|-----|----------|
-| `public/pieces/fantasy/` | Fantasy | Default / 1988 sculpted arena look |
+| `public/pieces/fantasy/` | Fantasy | Default Arena Theater sculpted look |
 | `public/pieces/pixel/` | Pixel (16×16, crispEdges) | Dot / pixel-grid skin |
 | `public/pieces/cburnett/` | CBurnett | Classic skin |
 | `public/pieces/wikipedia/` | Wikipedia PNGs (via chessboard.js) | Fallback / reference |

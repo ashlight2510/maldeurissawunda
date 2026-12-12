@@ -57,7 +57,7 @@ export function PieceGlyph({ type, color, skinId, className = '', fighting }: Pr
   if (style === 'classic') return <ClassicPiece type={type} color={color} className={common} />
   if (style === 'chibi') return <ChibiPiece type={type} color={color} className={common} />
   if (style === 'velvet') return <VelvetPiece type={type} color={color} className={common} />
-  // Default / 1988: Lichess Fantasy (GPL) — dramatic carved look
+  // Default / Arena Theater: Lichess Fantasy (GPL) — dramatic carved look
   return <OpenPieceImg set="fantasy" type={type} color={color} className={common} />
 }
 
