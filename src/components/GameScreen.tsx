@@ -22,6 +22,22 @@ import type {
   PieceType,
 } from '../lib/types'
 import { getSkin, type SkinId } from '../lib/skins'
+import {
+  abortRemoteMatch,
+  fetchMatchState,
+  isGhostMatch,
+  pushMove,
+  type MatchColor,
+  type RemoteMatch,
+} from '../lib/matchClient'
+import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
+import {
+  getArenaGames,
+  getArenaRating,
+  setArenaGames,
+  setArenaRating,
+} from '../lib/storage'
+import type { RankedMatchInfo } from './MatchmakingScreen'
 import { MessageCircle, RotateCcw, Home } from 'lucide-react'
 
 type Props = {
@@ -30,12 +46,20 @@ type Props = {
   premium: boolean
   playerName: string
   skinId: SkinId
+  ranked?: RankedMatchInfo & { playerId: string }
   onExit: () => void
   onOpenPremium: () => void
+  onRatingChange?: (rating: number) => void
 }
 
 function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+function statusFromChess(chess: Chess): RemoteMatch['status'] | undefined {
+  if (chess.isCheckmate()) return chess.turn() === 'w' ? 'black_win' : 'white_win'
+  if (chess.isDraw()) return 'draw'
+  return undefined
 }
 
 export function GameScreen({
@@ -44,10 +68,16 @@ export function GameScreen({
   premium,
   playerName,
   skinId,
+  ranked,
   onExit,
   onOpenPremium,
+  onRatingChange,
 }: Props) {
   const skin = getSkin(skinId)
+  const myColor: MatchColor = ranked?.color ?? 'w'
+  const isRanked = mode === 'ranked' && !!ranked
+  const isGhost = isRanked && (ranked.ghost || isGhostMatch(ranked.match.id))
+
   const [chess] = useState(() => new Chess())
   const [, setTick] = useState(0)
   const refresh = () => setTick((t) => t + 1)
@@ -57,17 +87,28 @@ export function GameScreen({
   const [combat, setCombat] = useState<CombatEvent | null>(null)
   const [busy, setBusy] = useState(false)
   const [chatOpen, setChatOpen] = useState(true)
+  const [ratingBanner, setRatingBanner] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: uid(),
       from: 'herald',
-      text: openingLine(skinId),
+      text: isRanked
+        ? `랭크 매치 · vs ${ranked!.opponent.name} (${ranked!.opponent.rating}) · 당신은 ${myColor === 'w' ? '백' : '흑'}`
+        : openingLine(skinId),
       at: Date.now(),
     },
   ])
 
   const pendingAi = useRef(false)
-  const orientation = 'w' as const
+  const ratedRef = useRef(false)
+  const lastRemoteFen = useRef(chess.fen())
+
+  const orientation = isRanked ? myColor : 'w'
+
+  // Ghost ranked as Black: opponent (White) moves first
+  useEffect(() => {
+    if (isGhost && myColor === 'b') pendingAi.current = true
+  }, [isGhost, myColor])
 
   const legalTargets = useMemo(() => {
     if (!selected) return [] as Square[]
@@ -82,15 +123,38 @@ export function GameScreen({
     }
     if (chess.isDraw()) return '무승부'
     if (chess.isCheck()) return chess.turn() === 'w' ? '백 체크!' : '흑 체크!'
+    if (isRanked) {
+      return chess.turn() === myColor
+        ? `${playerName} 차례`
+        : `${ranked!.opponent.name} 차례`
+    }
     if (mode === 'ai') {
       return chess.turn() === 'w' ? `${playerName} 차례` : 'AI 사고 중…'
     }
     return chess.turn() === 'w' ? '백 차례' : '흑 차례'
-  }, [chess, mode, playerName, chess.fen()])
+  }, [chess, mode, playerName, chess.fen(), isRanked, myColor, ranked])
 
   const pushChat = useCallback((from: ChatMessage['from'], text: string) => {
     setMessages((prev) => [...prev.slice(-40), { id: uid(), from, text, at: Date.now() }])
   }, [])
+
+  const settleRating = useCallback(
+    (result: ArenaResult) => {
+      if (!isRanked || !ranked || ratedRef.current) return
+      ratedRef.current = true
+      const before = getArenaRating()
+      const games = getArenaGames()
+      const next = applyArenaResult(before, ranked.opponent.rating, result, games)
+      const delta = ratingDelta(before, ranked.opponent.rating, result, games)
+      setArenaRating(next)
+      setArenaGames(games + 1)
+      onRatingChange?.(next)
+      const sign = delta >= 0 ? `+${delta}` : `${delta}`
+      setRatingBanner(`아레나 점수 ${before} → ${next} (${sign})`)
+      pushChat('herald', `아레나 점수 ${sign} · 현재 ${next}`)
+    },
+    [isRanked, ranked, onRatingChange, pushChat],
+  )
 
   const finishMoveSideEffects = useCallback(
     (wasCapture: boolean, attackerType?: PieceType) => {
@@ -99,9 +163,20 @@ export function GameScreen({
       if (chess.isCheckmate()) {
         playWin()
         pushChat('herald', mateLine(skinId, chess.turn() === 'w'))
+        if (isRanked) {
+          const iWon =
+            (myColor === 'w' && chess.turn() === 'b') ||
+            (myColor === 'b' && chess.turn() === 'w')
+          settleRating(iWon ? 'win' : 'loss')
+        }
+      } else if (chess.isDraw()) {
+        if (isRanked) settleRating('draw')
       } else if (chess.isCheck()) {
         playCheck()
-        pushChat('herald', skinId === 'anime' ? '체크☆' : skinId === 'slime' ? '체크 보잉!' : '체크!')
+        pushChat(
+          'herald',
+          skinId === 'anime' ? '체크☆' : skinId === 'slime' ? '체크 보잉!' : '체크!',
+        )
       }
       if (wasCapture && attackerType) {
         pushChat('piece', combatLine(skinId, attackerType))
@@ -109,12 +184,15 @@ export function GameScreen({
       if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
         pendingAi.current = true
       }
+      if (isGhost && chess.turn() !== myColor && !chess.isGameOver()) {
+        pendingAi.current = true
+      }
     },
-    [chess, mode, pushChat, skinId],
+    [chess, mode, pushChat, skinId, isRanked, isGhost, myColor, settleRating],
   )
 
   const applyMove = useCallback(
-    (from: Square, to: Square) => {
+    (from: Square, to: Square, opts?: { silentRemote?: boolean }) => {
       const moving = chess.get(from)
       const captured = chess.get(to)
       if (!moving) return false
@@ -129,6 +207,7 @@ export function GameScreen({
       setSelected(null)
       setLastMove({ from, to })
       refresh()
+      lastRemoteFen.current = chess.fen()
 
       if (captured) {
         setBusy(true)
@@ -143,15 +222,27 @@ export function GameScreen({
       } else {
         finishMoveSideEffects(false)
       }
+
+      if (isRanked && ranked && !opts?.silentRemote && !isGhost) {
+        void pushMove({
+          matchId: ranked.match.id,
+          playerId: ranked.playerId,
+          from,
+          to,
+          fen: chess.fen(),
+          status: statusFromChess(chess),
+        })
+      }
       return true
     },
-    [chess, finishMoveSideEffects],
+    [chess, finishMoveSideEffects, isRanked, ranked, isGhost],
   )
 
   const onSquareClick = (square: Square) => {
     unlockAudio()
     if (busy || chess.isGameOver()) return
     if (mode === 'ai' && chess.turn() === 'b') return
+    if (isRanked && chess.turn() !== myColor) return
 
     const piece = chess.get(square)
     if (selected) {
@@ -166,6 +257,7 @@ export function GameScreen({
       return
     }
     if (piece && piece.color === chess.turn()) {
+      if (isRanked && piece.color !== myColor) return
       setSelected(square)
     }
   }
@@ -175,33 +267,107 @@ export function GameScreen({
     setBusy(false)
   }, [])
 
+  // AI / ghost opponent
   useEffect(() => {
     if (!pendingAi.current || busy || combat || chess.isGameOver()) return
-    if (mode !== 'ai' || chess.turn() !== 'b') return
+    const aiTurn =
+      (mode === 'ai' && chess.turn() === 'b') ||
+      (isGhost && chess.turn() !== myColor)
+    if (!aiTurn) return
 
     pendingAi.current = false
     const fen = chess.fen()
     let cancelled = false
     const timer = window.setTimeout(() => {
       if (cancelled) return
-      const move = chooseAiMove(fen, difficulty)
+      const diff: Difficulty =
+        isGhost && ranked
+          ? ranked.opponent.rating >= 1600
+            ? 'warlord'
+            : ranked.opponent.rating >= 1300
+              ? 'duelist'
+              : 'casual'
+          : difficulty
+      const move = chooseAiMove(fen, diff)
       if (!move) return
       applyMove(move.from as Square, move.to as Square)
-      if (Math.random() < 0.45) {
-        pushChat('rival', rivalLine(skinId))
-      }
+      if (Math.random() < 0.45) pushChat('rival', rivalLine(skinId))
     }, 650)
 
     return () => {
       cancelled = true
       window.clearTimeout(timer)
-      if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
+      if (
+        ((mode === 'ai' && chess.turn() === 'b') ||
+          (isGhost && chess.turn() !== myColor)) &&
+        !chess.isGameOver()
+      ) {
         pendingAi.current = true
       }
     }
-  }, [busy, combat, chess.fen(), mode, difficulty, applyMove, pushChat, skinId])
+  }, [
+    busy,
+    combat,
+    chess.fen(),
+    mode,
+    difficulty,
+    applyMove,
+    pushChat,
+    skinId,
+    isGhost,
+    myColor,
+    ranked,
+  ])
+
+  // Poll remote opponent moves
+  useEffect(() => {
+    if (!isRanked || !ranked || isGhost) return
+    const id = window.setInterval(async () => {
+      if (busy || combat) return
+      const data = await fetchMatchState(ranked.match.id)
+      const match = data?.match
+      if (!match) return
+      if (match.fen === lastRemoteFen.current) return
+      if (match.lastMove) {
+        const { from, to } = match.lastMove
+        // Only apply if this fen is ahead of us
+        if (chess.fen() !== match.fen) {
+          // Reload from fen if needed
+          const probe = new Chess(lastRemoteFen.current)
+          try {
+            probe.move({ from: from as Square, to: to as Square, promotion: 'q' })
+            if (probe.fen() === match.fen) {
+              applyMove(from as Square, to as Square, { silentRemote: true })
+            } else {
+              chess.load(match.fen)
+              lastRemoteFen.current = match.fen
+              setLastMove(match.lastMove)
+              refresh()
+            }
+          } catch {
+            chess.load(match.fen)
+            lastRemoteFen.current = match.fen
+            setLastMove(match.lastMove)
+            refresh()
+          }
+        }
+      }
+      if (match.status === 'white_win' || match.status === 'black_win' || match.status === 'draw') {
+        const result: ArenaResult =
+          match.status === 'draw'
+            ? 'draw'
+            : (match.status === 'white_win' && myColor === 'w') ||
+                (match.status === 'black_win' && myColor === 'b')
+              ? 'win'
+              : 'loss'
+        settleRating(result)
+      }
+    }, 600)
+    return () => window.clearInterval(id)
+  }, [isRanked, ranked, isGhost, busy, combat, applyMove, chess, myColor, settleRating])
 
   const resetBoard = () => {
+    if (isRanked) return
     chess.reset()
     setSelected(null)
     setLastMove(null)
@@ -219,6 +385,16 @@ export function GameScreen({
     }, 500 + Math.random() * 700)
   }
 
+  const leave = () => {
+    if (isRanked && ranked && !isGhost) void abortRemoteMatch(ranked.playerId)
+    onExit()
+  }
+
+  const boardDisabled =
+    busy ||
+    (mode === 'ai' && chess.turn() === 'b') ||
+    (isRanked && chess.turn() !== myColor)
+
   return (
     <div className="grain relative flex min-h-dvh flex-col">
       <header
@@ -227,7 +403,7 @@ export function GameScreen({
       >
         <button
           type="button"
-          onClick={onExit}
+          onClick={leave}
           className="inline-flex items-center gap-1 border border-[var(--brass-dim)]/40 px-2.5 py-1.5 text-xs text-[var(--parchment-dim)]"
         >
           <Home size={14} />
@@ -237,9 +413,16 @@ export function GameScreen({
           <p className="font-display text-[11px] tracking-[0.22em] text-[var(--brass)] uppercase">
             {skin.nameKo}
             {' · '}
-            {mode === 'ai' ? `AI · ${difficulty}` : 'Local'}
+            {mode === 'ranked'
+              ? `Ranked · ${ranked?.opponent.name ?? ''}`
+              : mode === 'ai'
+                ? `AI · ${difficulty}`
+                : 'Local'}
           </p>
           <p className="truncate text-sm text-[var(--parchment)]">{statusText}</p>
+          {ratingBanner && (
+            <p className="truncate text-[11px] text-[var(--ember)]">{ratingBanner}</p>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -250,14 +433,16 @@ export function GameScreen({
           >
             <MessageCircle size={16} />
           </button>
-          <button
-            type="button"
-            onClick={resetBoard}
-            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
-            aria-label="다시"
-          >
-            <RotateCcw size={16} />
-          </button>
+          {!isRanked && (
+            <button
+              type="button"
+              onClick={resetBoard}
+              className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
+              aria-label="다시"
+            >
+              <RotateCcw size={16} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -270,7 +455,7 @@ export function GameScreen({
             legalTargets={legalTargets}
             lastMove={lastMove}
             skinId={skinId}
-            disabled={busy || (mode === 'ai' && chess.turn() === 'b')}
+            disabled={boardDisabled}
             onSquareClick={onSquareClick}
           />
           <CombatOverlay event={combat} skinId={skinId} onDone={onCombatDone} />

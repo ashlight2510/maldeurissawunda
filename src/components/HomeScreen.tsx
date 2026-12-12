@@ -2,23 +2,28 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { Crown, Swords, Users, Sparkles } from 'lucide-react'
+import { Crown, Swords, Users, Sparkles, Zap } from 'lucide-react'
 import { SkinPicker } from './SkinPicker'
 import { getSkin, type SkinId } from '../lib/skins'
+import { rankTitle } from '../lib/rating'
 
 type Props = {
   premium: boolean
   skinId: SkinId
+  arenaRating: number
   onSkinChange: (id: SkinId) => void
   onStart: (mode: GameMode, difficulty: Difficulty) => void
+  onRanked: () => void
   onOpenPremium: () => void
 }
 
 export function HomeScreen({
   premium,
   skinId,
+  arenaRating,
   onSkinChange,
   onStart,
+  onRanked,
   onOpenPremium,
 }: Props) {
   const [name, setName] = useState(getPlayerName())
@@ -34,18 +39,23 @@ export function HomeScreen({
         className="relative z-10 px-5 pt-6"
         style={{ paddingTop: 'calc(1.5rem + var(--safe-top))' }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <p className="font-display text-[11px] tracking-[0.35em] text-[var(--brass)] uppercase">
             {skin.accentLabel}
           </p>
-          <button
-            type="button"
-            onClick={onOpenPremium}
-            className="inline-flex items-center gap-1.5 border border-[var(--brass)]/50 px-2.5 py-1 text-[11px] text-[var(--brass)]"
-          >
-            <Sparkles size={14} />
-            {premium ? 'Premium' : '광고 제거'}
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="border border-[var(--brass)]/40 px-2.5 py-1 text-[11px] text-[var(--brass)]">
+              {arenaRating} · {rankTitle(arenaRating)}
+            </div>
+            <button
+              type="button"
+              onClick={onOpenPremium}
+              className="inline-flex items-center gap-1.5 border border-[var(--brass)]/50 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+            >
+              <Sparkles size={14} />
+              {premium ? 'Premium' : '광고 제거'}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -68,7 +78,7 @@ export function HomeScreen({
             Battleboard
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
-            스킨마다 말·보드·전투 연출이 달라요. 지금 테마는{' '}
+            랜덤 매칭으로 바로 붙고, 아레나 점수로 랭크가 오릅니다. 테마는{' '}
             <span className="text-[var(--brass)]">{skin.nameKo}</span>.
           </p>
         </motion.div>
@@ -119,8 +129,16 @@ export function HomeScreen({
         <div className="mt-6 grid gap-3">
           <button
             type="button"
-            onClick={() => onStart('ai', difficulty)}
+            onClick={onRanked}
             className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3.5 font-display tracking-wide text-[var(--ink)]"
+          >
+            <Zap size={18} />
+            랜덤 매칭 (랭크)
+          </button>
+          <button
+            type="button"
+            onClick={() => onStart('ai', difficulty)}
+            className="flex items-center justify-center gap-2 border border-[var(--brass)]/60 py-3.5 font-display tracking-wide text-[var(--brass)]"
           >
             <Swords size={18} />
             AI와 결투
@@ -128,7 +146,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={() => onStart('local', difficulty)}
-            className="flex items-center justify-center gap-2 border border-[var(--brass)]/60 py-3.5 font-display tracking-wide text-[var(--brass)]"
+            className="flex items-center justify-center gap-2 border border-[var(--brass-dim)]/50 py-3 font-display tracking-wide text-[var(--parchment-dim)]"
           >
             <Users size={18} />
             같은 기기 2인

@@ -3,6 +3,12 @@ import { HomeScreen } from './components/HomeScreen'
 import { GameScreen } from './components/GameScreen'
 import { PremiumModal } from './components/PremiumModal'
 import {
+  MatchmakingScreen,
+  type RankedMatchInfo,
+} from './components/MatchmakingScreen'
+import {
+  getArenaRating,
+  getPlayerId,
   getPlayerName,
   getSkinId,
   isPremium,
@@ -21,11 +27,18 @@ export default function App() {
   const [premium, setPremiumState] = useState(false)
   const [premiumOpen, setPremiumOpen] = useState(false)
   const [playerName, setPlayerNameState] = useState('도전자')
+  const [playerId, setPlayerIdState] = useState('')
   const [skinId, setSkinIdState] = useState<SkinId>('mac1988')
+  const [arenaRating, setArenaRatingState] = useState(1000)
+  const [ranked, setRanked] = useState<(RankedMatchInfo & { playerId: string }) | null>(
+    null,
+  )
 
   useEffect(() => {
     setPremiumState(isPremium())
     setPlayerNameState(getPlayerName())
+    setPlayerIdState(getPlayerId())
+    setArenaRatingState(getArenaRating())
     const saved = getSkinId()
     setSkinIdState(saved)
     applySkinVars(saved)
@@ -42,6 +55,21 @@ export default function App() {
     setMode(nextMode)
     setDifficulty(nextDifficulty)
     setPlayerNameState(getPlayerName())
+    setRanked(null)
+    setGameId((id) => id + 1)
+    setScreen('game')
+  }, [])
+
+  const startRankedSearch = () => {
+    unlockAudio()
+    setPlayerNameState(getPlayerName())
+    setArenaRatingState(getArenaRating())
+    setScreen('matchmaking')
+  }
+
+  const onMatched = useCallback((info: RankedMatchInfo) => {
+    setRanked({ ...info, playerId: getPlayerId() })
+    setMode('ranked')
     setGameId((id) => id + 1)
     setScreen('game')
   }, [])
@@ -58,21 +86,38 @@ export default function App() {
         <HomeScreen
           premium={premium}
           skinId={skinId}
+          arenaRating={arenaRating}
           onSkinChange={onSkinChange}
           onStart={startGame}
+          onRanked={startRankedSearch}
           onOpenPremium={() => setPremiumOpen(true)}
+        />
+      )}
+      {screen === 'matchmaking' && playerId && (
+        <MatchmakingScreen
+          playerId={playerId}
+          playerName={playerName}
+          rating={arenaRating}
+          onMatched={onMatched}
+          onCancel={() => setScreen('home')}
         />
       )}
       {screen === 'game' && (
         <GameScreen
-          key={`${gameId}-${skinId}`}
+          key={`${gameId}-${skinId}-${mode}`}
           mode={mode}
           difficulty={difficulty}
           premium={premium}
           playerName={playerName}
           skinId={skinId}
-          onExit={() => setScreen('home')}
+          ranked={ranked ?? undefined}
+          onExit={() => {
+            setRanked(null)
+            setArenaRatingState(getArenaRating())
+            setScreen('home')
+          }}
           onOpenPremium={() => setPremiumOpen(true)}
+          onRatingChange={setArenaRatingState}
         />
       )}
       <PremiumModal

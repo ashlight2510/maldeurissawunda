@@ -1,9 +1,13 @@
 import { isSkinId, type SkinId } from './skins'
+import { ARENA_START } from './rating'
 
 const PREMIUM_KEY = 'battleboard_premium'
 const NAME_KEY = 'battleboard_player_name'
 const SKIN_KEY = 'battleboard_skin'
 const AGE_KEY = 'battleboard_age_verified'
+const PLAYER_ID_KEY = 'battleboard_player_id'
+const ARENA_RATING_KEY = 'battleboard_arena_rating'
+const ARENA_GAMES_KEY = 'battleboard_arena_games'
 
 export function isPremium(): boolean {
   try {
@@ -67,6 +71,53 @@ export function getSkinId(): SkinId {
 export function setSkinId(id: SkinId) {
   try {
     localStorage.setItem(SKIN_KEY, id)
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getPlayerId(): string {
+  try {
+    let id = localStorage.getItem(PLAYER_ID_KEY)
+    if (!id) {
+      id = `p_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`
+      localStorage.setItem(PLAYER_ID_KEY, id)
+    }
+    return id
+  } catch {
+    return `p_${Date.now().toString(36)}`
+  }
+}
+
+export function getArenaRating(): number {
+  try {
+    const n = Number(localStorage.getItem(ARENA_RATING_KEY))
+    return Number.isFinite(n) && n > 0 ? n : ARENA_START
+  } catch {
+    return ARENA_START
+  }
+}
+
+export function setArenaRating(rating: number) {
+  try {
+    localStorage.setItem(ARENA_RATING_KEY, String(Math.round(rating)))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getArenaGames(): number {
+  try {
+    const n = Number(localStorage.getItem(ARENA_GAMES_KEY))
+    return Number.isFinite(n) && n >= 0 ? n : 0
+  } catch {
+    return 0
+  }
+}
+
+export function setArenaGames(games: number) {
+  try {
+    localStorage.setItem(ARENA_GAMES_KEY, String(Math.max(0, Math.floor(games))))
   } catch {
     /* ignore */
   }
