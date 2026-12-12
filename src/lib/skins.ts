@@ -59,7 +59,7 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     id: 'mac1988',
     name: 'Macintosh 1988',
     nameKo: '1988 매킨토시',
-    tagline: '원조 배틀 체스 감성 · 횃불과 검격',
+    tagline: '원조 배틀 체스 · 칸 위 칼싸움',
     accentLabel: 'Est. 1988',
     combatTitle: 'Sword Fight',
     combatJoiner: ' ⚔ ',

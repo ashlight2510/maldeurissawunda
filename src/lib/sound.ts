@@ -32,6 +32,15 @@ export function playCapture() {
   setTimeout(() => tone(260, 0.1, 'triangle', 0.03), 180)
 }
 
+/** Metallic clang for Battle Chess style duels */
+export function playSwordClash() {
+  tone(180, 0.05, 'square', 0.045)
+  setTimeout(() => tone(520, 0.08, 'sawtooth', 0.05), 30)
+  setTimeout(() => tone(340, 0.12, 'triangle', 0.04), 70)
+  setTimeout(() => tone(90, 0.16, 'square', 0.035), 140)
+  setTimeout(() => tone(240, 0.1, 'sine', 0.03), 220)
+}
+
 export function playCheck() {
   tone(440, 0.1, 'square', 0.035)
   setTimeout(() => tone(554, 0.12, 'square', 0.03), 100)
