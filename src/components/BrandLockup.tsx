@@ -3,7 +3,7 @@ import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   className?: string
-  /** Compact header mark without tagline */
+  /** Compact header mark */
   compact?: boolean
 }
 
@@ -33,7 +33,6 @@ export function BrandLockup({ className = '', compact = false }: Props) {
           <p className="brand-lockup__secondary">{secondary}</p>
         </div>
       </div>
-      {!compact && <p className="brand-lockup__tagline">{t.taglineHero}</p>}
     </motion.div>
   )
 }

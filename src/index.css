@@ -264,15 +264,6 @@ button {
   border: 0;
 }
 
-.brand-lockup__tagline {
-  max-width: 18rem;
-  font-family: 'Spectral', Georgia, serif;
-  font-size: clamp(0.92rem, 3.2vw, 1.05rem);
-  font-style: italic;
-  line-height: 1.35;
-  color: var(--parchment-dim);
-}
-
 .brand-lockup--compact .brand-lockup__primary {
   font-size: 1.05rem;
 }
