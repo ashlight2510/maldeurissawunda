@@ -49,18 +49,12 @@ Auth Site URL + redirect allow-list are already set on this project to chess:
 
 Google provider is enabled with the same OAuth **Client ID** + **Client Secret** as AhaPop (copied onto this project).
 
-Google login currently fails with **Error 400: `redirect_uri_mismatch`** until this Cloud step is done
-(not because someone is already signed in):
+Google OAuth redirect is registered on client `AhaPop Web` (`suneung-breaker`):
 
-- **Google Cloud Console → Credentials → OAuth client `AhaPop Web`** (`suneung-breaker`)  
-  Add authorized redirect URI:  
-  `https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback`  
+- `https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback`  
   (keep the existing ahapop callback URI so FunKorean still works)
 
-Direct console link:  
-https://console.cloud.google.com/apis/credentials/oauthclient/330759479350-1746378kgigr1g75mos2eoqlbd0s0c8s.apps.googleusercontent.com?project=suneung-breaker
-
-After saving, flip `GOOGLE_REDIRECT_URI_PENDING` to `false` in `src/lib/supabase/publicDefaults.ts`.
+`GOOGLE_REDIRECT_URI_PENDING` in `src/lib/supabase/publicDefaults.ts` is `false`.
 
 ## 5. Behavior
 

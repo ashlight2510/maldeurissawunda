@@ -14,4 +14,4 @@ export const GOOGLE_OAUTH_CALLBACK_URI = `${PUBLIC_SUPABASE_URL}/auth/v1/callbac
  * Until this URI is registered in GCP (AhaPop Web / suneung-breaker), Google
  * shows Error 400 redirect_uri_mismatch — not an “already signed in” failure.
  */
-export const GOOGLE_REDIRECT_URI_PENDING = true
+export const GOOGLE_REDIRECT_URI_PENDING = false
