@@ -95,25 +95,6 @@ $$;
 
 revoke all on function public.battle_verify_player(text, text) from public;
 
-create or replace function public.battle_square_ok(p text)
-returns boolean
-language sql
-immutable
-as $$
-  select p ~ '^[a-h][1-8]$';
-$$;
-
-create or replace function public.battle_fen_ok(p text)
-returns boolean
-language sql
-immutable
-as $$
-  select
-    p is not null
-    and length(p) between 20 and 100
-    and p ~ '^[rnbqkpRNBQKP1-8]+(/[rnbqkpRNBQKP1-8]+){7} [wb] [KQkq-]+ [a-h1-8-]+ \d+ \d+$';
-$$;
-
 create or replace function public.battle_find_match(
   p_player_id text,
   p_secret text,
@@ -291,82 +272,13 @@ $$;
 revoke all on function public.battle_get_match(uuid, text, text) from public;
 grant execute on function public.battle_get_match(uuid, text, text) to anon, authenticated;
 
--- Move commit: secret + turn check + FEN shape. Outcome status is not client-claimed here.
-create or replace function public.battle_push_move(
-  p_match_id uuid,
-  p_player_id text,
-  p_secret text,
-  p_from text,
-  p_to text,
-  p_fen text
-)
-returns json
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  m public.battle_matches%rowtype;
-  side text;
-  expected_side text;
-  next_side text;
-begin
-  if not public.battle_verify_player(p_player_id, p_secret) then
-    return json_build_object('error', 'unauthorized');
-  end if;
-  if not public.battle_square_ok(p_from) or not public.battle_square_ok(p_to) then
-    return json_build_object('error', 'bad_square');
-  end if;
-  if p_from = p_to then
-    return json_build_object('error', 'same_square');
-  end if;
-  if not public.battle_fen_ok(p_fen) then
-    return json_build_object('error', 'bad_fen');
-  end if;
-
-  select * into m from public.battle_matches where id = p_match_id for update;
-  if not found then
-    return json_build_object('error', 'not_found');
-  end if;
-  if m.status <> 'active' then
-    return json_build_object('error', 'not_active', 'match', row_to_json(m));
-  end if;
-  if m.white_id <> p_player_id and m.black_id <> p_player_id then
-    return json_build_object('error', 'forbidden');
-  end if;
-
-  side := split_part(m.fen, ' ', 2);
-  expected_side := case when m.white_id = p_player_id then 'w' else 'b' end;
-  if side is distinct from expected_side then
-    return json_build_object('error', 'not_your_turn', 'match', row_to_json(m));
-  end if;
-
-  if p_fen = m.fen then
-    return json_build_object('error', 'fen_unchanged', 'match', row_to_json(m));
-  end if;
-
-  next_side := split_part(p_fen, ' ', 2);
-  if next_side is not distinct from side or next_side not in ('w', 'b') then
-    return json_build_object('error', 'bad_fen_side');
-  end if;
-
-  update public.battle_matches
-  set fen = p_fen,
-      last_from = p_from,
-      last_to = p_to,
-      updated_at = now()
-  where id = p_match_id
-  returning * into m;
-
-  return json_build_object('match', row_to_json(m));
-end;
-$$;
-
-revoke all on function public.battle_push_move(uuid, text, text, text, text, text) from public;
-grant execute on function public.battle_push_move(uuid, text, text, text, text, text) to anon, authenticated;
-
+-- Moves are applied by Edge Function `battle-push-move` (chess.js legality).
+-- Do not accept client FENs via SQL RPCs.
 drop function if exists public.battle_push_move(uuid, text, text, text, text, text, text);
+drop function if exists public.battle_push_move(uuid, text, text, text, text, text);
 drop function if exists public.battle_push_move(uuid, text, text, text, text);
+drop function if exists public.battle_square_ok(text);
+drop function if exists public.battle_fen_ok(text);
 
 create or replace function public.battle_abort_match(
   p_player_id text,

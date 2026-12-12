@@ -1,0 +1,2 @@
+[functions.battle-push-move]
+verify_jwt = false

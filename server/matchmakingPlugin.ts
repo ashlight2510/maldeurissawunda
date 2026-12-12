@@ -40,7 +40,7 @@ function allowWrite(req: import('http').IncomingMessage) {
   return true
 }
 
-type AuthBody = { playerId?: string; secret?: string }
+type AuthBody = { playerId?: string; secret?: string; matchId?: string }
 
 function readSecret(
   req: import('http').IncomingMessage,
@@ -57,11 +57,11 @@ export function matchmakingPlugin(): Plugin {
     name: 'battleboard-matchmaking',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const url = req.url ?? ''
+        const url = (req.url ?? '').split('?')[0] ?? ''
         if (!url.startsWith('/api/match')) return next()
 
         try {
-          if (req.method === 'POST' && url.startsWith('/api/match/join')) {
+          if (req.method === 'POST' && url === '/api/match/join') {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
             const body = (await readJson(req)) as AuthBody & {
               name?: string
@@ -83,7 +83,7 @@ export function matchmakingPlugin(): Plugin {
             return send(res, 200, result)
           }
 
-          if (req.method === 'POST' && url.startsWith('/api/match/leave')) {
+          if (req.method === 'POST' && url === '/api/match/leave') {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
             const body = (await readJson(req)) as AuthBody
             const secret = readSecret(req, body)
@@ -96,7 +96,7 @@ export function matchmakingPlugin(): Plugin {
             return send(res, 200, { ok: true })
           }
 
-          if (req.method === 'POST' && url.startsWith('/api/match/abort')) {
+          if (req.method === 'POST' && url === '/api/match/abort') {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
             const body = (await readJson(req)) as AuthBody
             const secret = readSecret(req, body)
@@ -109,10 +109,9 @@ export function matchmakingPlugin(): Plugin {
             return send(res, 200, { ok: true })
           }
 
-          if (req.method === 'POST' && url.startsWith('/api/match/move')) {
+          if (req.method === 'POST' && url === '/api/match/move') {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
             const body = (await readJson(req)) as AuthBody & {
-              matchId?: string
               from?: string
               to?: string
             }
@@ -131,34 +130,33 @@ export function matchmakingPlugin(): Plugin {
             return send(res, 200, { match })
           }
 
-          if (req.method === 'GET' && url.startsWith('/api/match/status')) {
-            const q = new URL(url, 'http://local')
-            const playerId = q.searchParams.get('playerId')
-            const secret = q.searchParams.get('secret')
-            if (!playerId || !secret) {
+          if (req.method === 'POST' && url === '/api/match/status') {
+            if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
+            const body = (await readJson(req)) as AuthBody
+            const secret = readSecret(req, body)
+            if (!body.playerId || !secret) {
               return send(res, 400, { error: 'playerId and secret required' })
             }
-            const status = getStatus(playerId, secret)
+            const status = getStatus(body.playerId, secret)
             if ('error' in status) return send(res, 401, status)
             return send(res, 200, status)
           }
 
-          if (req.method === 'GET' && url.startsWith('/api/match/state')) {
-            const q = new URL(url, 'http://local')
-            const matchId = q.searchParams.get('matchId')
-            const playerId = q.searchParams.get('playerId')
-            const secret = q.searchParams.get('secret')
-            if (!matchId || !playerId || !secret) {
+          if (req.method === 'POST' && url === '/api/match/state') {
+            if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
+            const body = (await readJson(req)) as AuthBody
+            const secret = readSecret(req, body)
+            if (!body.matchId || !body.playerId || !secret) {
               return send(res, 400, { error: 'matchId, playerId, and secret required' })
             }
-            const match = getMatchForPlayer(matchId, playerId, secret)
+            const match = getMatchForPlayer(body.matchId, body.playerId, secret)
             if (!match) return send(res, 404, { error: 'not found' })
             return send(res, 200, { match })
           }
 
           return send(res, 404, { error: 'not found' })
-        } catch (e) {
-          return send(res, 500, { error: e instanceof Error ? e.message : 'error' })
+        } catch {
+          return send(res, 500, { error: 'internal_error' })
         }
       })
     },

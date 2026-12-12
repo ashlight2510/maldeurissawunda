@@ -130,12 +130,15 @@ export async function sbPushMove(input: {
 }) {
   const sb = tryCreateClient()
   if (!sb) return null
-  const { data, error } = await sb.rpc('battle_push_move', {
-    p_match_id: input.matchId,
-    ...authArgs(input.playerId),
-    p_from: input.from,
-    p_to: input.to,
-    p_fen: input.fen,
+  // Edge Function validates legality with chess.js; never send client FEN.
+  const { data, error } = await sb.functions.invoke('battle-push-move', {
+    body: {
+      matchId: input.matchId,
+      playerId: input.playerId,
+      secret: getPlayerSecret(),
+      from: input.from,
+      to: input.to,
+    },
   })
   if (error || !data) return null
   const payload = data as { match?: DbMatch; error?: string }

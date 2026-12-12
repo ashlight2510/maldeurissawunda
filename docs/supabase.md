@@ -1,6 +1,6 @@
 # 말들이싸운다 × Supabase
 
-Same secret pattern as FunKorean/AhaPop. Match tables are not exposed to the anon key; the client only calls RPCs with a device-bound player secret.
+Same secret pattern as FunKorean/AhaPop. Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret.
 
 ## 1. Secrets
 
@@ -15,15 +15,18 @@ Set them in the chat secure form, [Apps → App Secrets](https://cursor.com/dash
 
 Run `supabase/migrations/001_battleboard_match.sql` in the Supabase SQL Editor.
 
-That script turns on RLS, revokes table grants from API roles, and exposes only:
+That script turns on RLS, revokes table grants from API roles, and exposes only queue/match read RPCs (no client FEN writes).
 
-- `battle_find_match`
-- `battle_leave_queue`
-- `battle_get_active`
-- `battle_get_match`
-- `battle_push_move`
-- `battle_abort_match`
+## 3. Move Edge Function
 
-## 3. Behavior
+Ranked moves go through `supabase/functions/battle-push-move`, which applies `from`/`to` with **chess.js** and updates the row via the service role.
 
-With secrets + SQL, ranked matchmaking uses Supabase. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+```bash
+supabase functions deploy battle-push-move
+```
+
+`supabase/config.toml` sets `verify_jwt = false` for that function; auth is the device secret hash in `battle_player_secrets`.
+
+## 4. Behavior
+
+With secrets + SQL + the Edge Function, ranked matchmaking and move sync use Supabase. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.

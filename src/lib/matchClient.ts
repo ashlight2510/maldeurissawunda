@@ -82,10 +82,10 @@ export async function pollMatchStatus(playerId: string) {
     if (active) return active
     return { state: 'queued' as const }
   }
-  const secret = encodeURIComponent(getPlayerSecret())
-  return api<MatchStatus>(
-    `/api/match/status?playerId=${encodeURIComponent(playerId)}&secret=${secret}`,
-  )
+  return api<MatchStatus>('/api/match/status', {
+    method: 'POST',
+    body: JSON.stringify({ playerId, secret: getPlayerSecret() }),
+  })
 }
 
 export async function leaveMatchmaking(playerId: string) {
@@ -139,10 +139,14 @@ export async function fetchMatchState(matchId: string, playerId: string) {
     const sb = await sbFetchMatch(matchId, playerId)
     if (sb) return sb
   }
-  const secret = encodeURIComponent(getPlayerSecret())
-  return api<{ match: RemoteMatch }>(
-    `/api/match/state?matchId=${encodeURIComponent(matchId)}&playerId=${encodeURIComponent(playerId)}&secret=${secret}`,
-  )
+  return api<{ match: RemoteMatch }>('/api/match/state', {
+    method: 'POST',
+    body: JSON.stringify({
+      matchId,
+      playerId,
+      secret: getPlayerSecret(),
+    }),
+  })
 }
 
 /** Offline / published-static fallback when no pair appears */
