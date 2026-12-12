@@ -139,6 +139,13 @@ export type Dict = {
   shareAppText: string
   shareAppCopied: string
   shareAppFail: string
+  practiceOpponent: string
+  historyTitle: string
+  historyEmpty: string
+  historyWin: string
+  historyLoss: string
+  historyDraw: string
+  resumeMatch: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -283,6 +290,13 @@ export const DICT: Record<UiLocale, Dict> = {
     shareAppText: '말들이싸운다 — 잡으면 한판 쇼가 나는 체스',
     shareAppCopied: '링크 복사됨',
     shareAppFail: '공유에 실패했어요',
+    practiceOpponent: '연습 상대와 두기',
+    historyTitle: '최근 전적',
+    historyEmpty: '아직 기록이 없어요.',
+    historyWin: '승',
+    historyLoss: '패',
+    historyDraw: '무',
+    resumeMatch: '진행 중이던 대국으로 복귀',
   },
   en: {
     brand: 'Pieces Fight',
@@ -425,6 +439,13 @@ export const DICT: Record<UiLocale, Dict> = {
     shareAppText: 'Pieces Fight — chess where every capture starts a show',
     shareAppCopied: 'Link copied',
     shareAppFail: 'Could not share',
+    practiceOpponent: 'Play a practice opponent',
+    historyTitle: 'Recent results',
+    historyEmpty: 'No games recorded yet.',
+    historyWin: 'W',
+    historyLoss: 'L',
+    historyDraw: 'D',
+    resumeMatch: 'Resume your active match',
   },
 }
 

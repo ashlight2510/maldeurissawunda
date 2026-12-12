@@ -30,6 +30,7 @@ import {
   type AuthSnapshot,
 } from './lib/supabaseAuth'
 import { sbGetProfile, sbSyncProfile } from './lib/supabaseProfile'
+import { pollMatchStatus } from './lib/matchClient'
 import {
   clearSessionNav,
   loadSessionNav,
@@ -72,6 +73,7 @@ export default function App() {
   const [googleEmail, setGoogleEmail] = useState<string | null>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [googleHint, setGoogleHint] = useState<string | null>(null)
+  const resumedActive = useRef(false)
 
   const persistNav = useCallback(
     (patch?: {
@@ -194,6 +196,25 @@ export default function App() {
       unsub = subscribeAuth((next) => {
         void applyAuth(next)
       })
+
+      // Rejoin an active online match after refresh (unless opening a friend invite link)
+      if (!room && !resumedActive.current) {
+        const active = await pollMatchStatus(id)
+        if (active && active.state === 'matched') {
+          resumedActive.current = true
+          setRanked({
+            match: active.match,
+            color: active.color,
+            opponent: active.opponent,
+            ghost: false,
+            playerId: id,
+          })
+          setMode('ranked')
+          setGameResume(null)
+          setGameId((g) => g + 1)
+          setScreen('game')
+        }
+      }
     })()
 
     return () => unsub()

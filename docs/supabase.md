@@ -5,8 +5,8 @@ Separate Auth + DB from AhaPop / FunKorean (`ahapop`). Site URL is `https://ches
 
 Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret (or a signed-in JWT).
 
-**Applied on remote:** migrations `001`–`004` + Edge Function `battle-push-move`.  
-**Ship next:** `005_leaderboard.sql` (`battle_leaderboard`) + `006_room_lobby.sql` (`battle_list_rooms`).
+**Applied on remote:** migrations `001`–`006` + Edge Function `battle-push-move`.  
+Includes Arena leaderboard (`battle_leaderboard`) and room lobby (`battle_list_rooms`).
 
 Dashboard: https://supabase.com/dashboard/project/aepbywgzftihtnnyybeh
 

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Crown, Loader2, Medal, Trophy, X } from 'lucide-react'
 import { rankTitle } from '../lib/rating'
+import { loadMatchHistory, type MatchHistoryEntry } from '../lib/matchHistory'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
@@ -39,6 +40,7 @@ export function RankingSheet({
   const { t } = useI18n()
   const titleId = useId()
   const [rows, setRows] = useState<LeaderboardRow[]>([])
+  const [history, setHistory] = useState<MatchHistoryEntry[]>([])
   const [loading, setLoading] = useState(false)
   const [source, setSource] = useState<'live' | 'local' | 'empty'>('empty')
 
@@ -60,6 +62,7 @@ export function RankingSheet({
     if (!open) return
     let cancelled = false
     setLoading(true)
+    setHistory(loadMatchHistory().slice(0, 12))
     void (async () => {
       const remote = isSupabaseConfigured() ? await sbGetLeaderboard(25) : []
       if (cancelled) return
@@ -226,6 +229,57 @@ export function RankingSheet({
                   {t.rankingEmptyHint}
                 </p>
               )}
+
+              <section className="mt-5 border-t border-[var(--brass-dim)]/20 pt-4">
+                <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
+                  {t.historyTitle}
+                </p>
+                {history.length === 0 ? (
+                  <p className="mt-2 text-[12px] text-[var(--parchment-dim)]">{t.historyEmpty}</p>
+                ) : (
+                  <ul className="mt-2 space-y-1.5">
+                    {history.map((h) => {
+                      const label =
+                        h.result === 'win'
+                          ? t.historyWin
+                          : h.result === 'loss'
+                            ? t.historyLoss
+                            : t.historyDraw
+                      const when = new Date(h.at).toLocaleString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                      return (
+                        <li
+                          key={h.id}
+                          className="flex items-center gap-2 rounded-[var(--radius)] border border-[var(--brass-dim)]/20 px-2.5 py-2 text-[12px]"
+                        >
+                          <span
+                            className={[
+                              'w-6 shrink-0 text-center font-semibold',
+                              h.result === 'win'
+                                ? 'text-[var(--brass)]'
+                                : h.result === 'loss'
+                                  ? 'text-[var(--ember)]'
+                                  : 'text-[var(--parchment-dim)]',
+                            ].join(' ')}
+                          >
+                            {label}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-[var(--parchment)]">
+                            {h.opponent}
+                          </span>
+                          <span className="shrink-0 text-[10px] text-[var(--parchment-dim)]">
+                            {when}
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
             </div>
           </motion.div>
         </motion.div>

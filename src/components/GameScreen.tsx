@@ -34,6 +34,7 @@ import { subscribeMatch } from '../lib/supabaseMatch'
 import { sbListChat, sbSendChat } from '../lib/supabaseChat'
 import { sbSyncProfile } from '../lib/supabaseProfile'
 import { isSupabaseConfigured } from '../lib/supabase/client'
+import { pushMatchHistory } from '../lib/matchHistory'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
 import {
   BOARD_SIZE_MAX_PX,
@@ -196,10 +197,35 @@ export function GameScreen({
     setMessages((prev) => [...prev.slice(-40), { id: uid(), from, text, at: Date.now() }])
   }, [])
 
+  const recordHistory = useCallback(
+    (result: ArenaResult, opts?: { ratingBefore?: number; ratingAfter?: number }) => {
+      const modeLabel = isRanked
+        ? ranked?.friendly
+          ? 'friend'
+          : 'ranked'
+        : mode === 'local'
+          ? 'local'
+          : 'ai'
+      pushMatchHistory({
+        mode: modeLabel,
+        opponent: isRanked ? ranked!.opponent.name : mode === 'ai' ? `AI · ${difficulty}` : t.local,
+        result,
+        ratingBefore: opts?.ratingBefore,
+        ratingAfter: opts?.ratingAfter,
+        difficulty: mode === 'ai' ? difficulty : undefined,
+      })
+    },
+    [isRanked, ranked, mode, difficulty, t.local],
+  )
+
   const settleRating = useCallback(
     (result: ArenaResult) => {
-      if (!isRanked || !ranked || ranked.friendly || ratedRef.current) return
+      if (!isRanked || !ranked || ratedRef.current) return
       ratedRef.current = true
+      if (ranked.friendly) {
+        recordHistory(result)
+        return
+      }
       const before = getArenaRating()
       const games = getArenaGames()
       const next = applyArenaResult(before, ranked.opponent.rating, result, games)
@@ -207,6 +233,7 @@ export function GameScreen({
       setArenaRating(next)
       setArenaGames(games + 1)
       onRatingChange?.(next)
+      recordHistory(result, { ratingBefore: before, ratingAfter: next })
       const sign = delta >= 0 ? `+${delta}` : `${delta}`
       setRatingBanner(
         tf(t.arenaScoreLine, { before, after: next, delta: sign }),
@@ -224,7 +251,7 @@ export function GameScreen({
         })
       }
     },
-    [isRanked, ranked, onRatingChange, pushChat, t, tf, onlineMatch, playerName],
+    [isRanked, ranked, onRatingChange, pushChat, t, tf, onlineMatch, playerName, recordHistory],
   )
 
   const finishMoveSideEffects = useCallback(
@@ -239,9 +266,18 @@ export function GameScreen({
             (myColor === 'w' && chess.turn() === 'b') ||
             (myColor === 'b' && chess.turn() === 'w')
           settleRating(iWon ? 'win' : 'loss')
+        } else if (!ratedRef.current) {
+          ratedRef.current = true
+          // After mate, chess.turn() is the side that was mated.
+          const whiteWon = chess.turn() === 'b'
+          recordHistory(whiteWon ? 'win' : 'loss')
         }
       } else if (chess.isDraw()) {
         if (isRanked) settleRating('draw')
+        else if (!ratedRef.current) {
+          ratedRef.current = true
+          recordHistory('draw')
+        }
       } else if (chess.isCheck()) {
         playCheck()
         pushChat(
@@ -261,7 +297,7 @@ export function GameScreen({
         pendingAi.current = true
       }
     },
-    [chess, mode, pushChat, skinId, isRanked, isGhost, myColor, settleRating],
+    [chess, mode, pushChat, skinId, isRanked, isGhost, myColor, settleRating, recordHistory],
   )
 
   const applyMove = useCallback(

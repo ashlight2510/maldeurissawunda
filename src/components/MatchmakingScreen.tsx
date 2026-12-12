@@ -49,6 +49,7 @@ export function MatchmakingScreen({
     backend === 'supabase' ? t.searchingSupabase : t.searching,
   )
   const [elapsed, setElapsed] = useState(0)
+  const [allowPractice, setAllowPractice] = useState(backend !== 'supabase')
   const matchedRef = useRef(false)
 
   useEffect(() => {
@@ -106,14 +107,21 @@ export function MatchmakingScreen({
       }
     }, 700)
 
-    const ghostAfter = backend === 'supabase' ? 14000 : 4200
+    // Online: wait much longer before offering practice — don't auto-drop into ghost.
+    // Offline: soft practice after a short queue.
+    const practiceOfferAfter = backend === 'supabase' ? 28000 : 4200
     ghostTimer = window.setTimeout(() => {
       if (cancelled || matchedRef.current) return
+      if (backend === 'supabase') {
+        setAllowPractice(true)
+        setStatus(t.searchingSupabase)
+        return
+      }
       setStatus(t.linkingNearby)
       void leaveMatchmaking(playerId)
       const ghost = createGhostMatch({ playerId, name: playerName, rating })
       finish({ ...ghost, ghost: true })
-    }, ghostAfter)
+    }, practiceOfferAfter)
 
     return () => {
       cancelled = true
@@ -122,6 +130,18 @@ export function MatchmakingScreen({
       void leaveMatchmaking(playerId)
     }
   }, [playerId, playerName, rating, onMatched, backend, t])
+
+  const startPractice = () => {
+    playUiTap()
+    void leaveMatchmaking(playerId)
+    setStatus(t.linkingNearby)
+    const ghost = createGhostMatch({ playerId, name: playerName, rating })
+    if (matchedRef.current) return
+    matchedRef.current = true
+    unlockAudio()
+    playMatchFound()
+    onMatched({ ...ghost, ghost: true })
+  }
 
   return (
     <div className="arena-root grain scanlines relative flex min-h-dvh flex-col">
@@ -155,6 +175,15 @@ export function MatchmakingScreen({
               { elapsed },
             )}
           </p>
+          {allowPractice && (
+            <button
+              type="button"
+              onClick={startPractice}
+              className="btn-arena btn-arena-primary mt-5 w-full py-2.5 font-display text-sm"
+            >
+              {t.practiceOpponent}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -162,7 +191,7 @@ export function MatchmakingScreen({
               void leaveMatchmaking(playerId)
               onCancel()
             }}
-            className="btn-arena btn-arena-ghost mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
+            className="btn-arena btn-arena-ghost mt-3 inline-flex items-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
           >
             <X size={14} />
             {t.cancel}
