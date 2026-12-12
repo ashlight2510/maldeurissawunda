@@ -10,7 +10,6 @@ import {
 } from '../lib/matchClient'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playMatchFound, playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
-import { AdBanner } from './AdBanner'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 
 type Props = {
@@ -28,11 +27,11 @@ export function FriendRoomScreen({
   playerId,
   playerName,
   rating,
-  premium = false,
+  premium: _premium = false,
   initialRoom,
   onMatched,
   onCancel,
-  onOpenPremium,
+  onOpenPremium: _onOpenPremium,
 }: Props) {
   const { t } = useI18n()
   const [roomCode, setRoomCode] = useState(
@@ -253,7 +252,6 @@ export function FriendRoomScreen({
         </button>
       </motion.div>
       </div>
-      {!premium && onOpenPremium && <AdBanner onUpgrade={onOpenPremium} slotKey="friend-room" />}
     </div>
   )
 }

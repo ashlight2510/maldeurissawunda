@@ -116,6 +116,8 @@ export type Dict = {
   googleExchangeFailed: string
   googleExchangeFailedDetail: string
   googleBusy: string
+  boardBigger: string
+  boardSmaller: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -195,9 +197,9 @@ export const DICT: Record<UiLocale, Dict> = {
     black: '흑',
     rankedIntro: 'vs {name} ({rating}) · 당신 {color}',
     premiumTitle: '프리미엄',
-    premiumHeadline: '배너 광고 끄기',
-    premiumBody: '지금은 기기 안에서만 적용되는 샘플 구매예요. 스토어 결제는 나중에 붙입니다.',
-    premiumBullet1: '하단 배너 광고 숨김',
+    premiumHeadline: '광고 끄기',
+    premiumBody: '지금은 기기 안에서만 적용되는 샘플 구매예요. 스토어 결제는 나중에 붙입니다. 웹 광고는 AdSense 자동 광고로 뜹니다.',
+    premiumBullet1: '자동 광고 숨김(프리미엄)',
     premiumBullet2: '그 외 기능은 그대로',
     premiumBullet3: '',
     premiumOwned: '광고가 꺼져 있어요.',
@@ -237,6 +239,8 @@ export const DICT: Record<UiLocale, Dict> = {
     googleExchangeFailedDetail:
       'GCP → AhaPop Web → Client secret 복사 → Supabase(maldeurissawunda) → Authentication → Sign in / Providers → Google → Client Secret에 붙여넣고 Save.',
     googleBusy: '로그인 중…',
+    boardBigger: '판 키우기',
+    boardSmaller: '판 줄이기',
   },
   en: {
     brand: 'Pieces Fight',
@@ -314,9 +318,9 @@ export const DICT: Record<UiLocale, Dict> = {
     black: 'Black',
     rankedIntro: 'vs {name} ({rating}) · you are {color}',
     premiumTitle: 'Premium',
-    premiumHeadline: 'Hide banner ads',
-    premiumBody: 'This is a local sample purchase for now. Store billing comes later.',
-    premiumBullet1: 'Hides the bottom ad banner',
+    premiumHeadline: 'Hide ads',
+    premiumBody: 'Local sample purchase for now. Store billing comes later. Web ads use AdSense auto ads.',
+    premiumBullet1: 'Hides auto ads (premium)',
     premiumBullet2: 'Everything else stays the same',
     premiumBullet3: '',
     premiumOwned: 'Ads are off.',
@@ -356,6 +360,8 @@ export const DICT: Record<UiLocale, Dict> = {
     googleExchangeFailedDetail:
       'GCP → AhaPop Web → copy Client secret → Supabase (maldeurissawunda) → Authentication → Sign in / Providers → Google → paste Client Secret → Save.',
     googleBusy: 'Signing in…',
+    boardBigger: 'Larger board',
+    boardSmaller: 'Smaller board',
   },
 }
 

@@ -3,7 +3,6 @@ import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
 import { Settings2, Swords, Users, Zap } from 'lucide-react'
-import { AdBanner } from './AdBanner'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
@@ -254,8 +253,6 @@ export function HomeScreen({
           </button>
         </div>
       </section>
-
-      {!premium && <AdBanner onUpgrade={onOpenPremium} slotKey="lobby" />}
 
       <LobbySettingsSheet
         open={settingsOpen}

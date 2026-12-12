@@ -13,7 +13,6 @@ import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playMatchFound, playUiTap, unlockAudio } from '../lib/sound'
 import { Swords, X } from 'lucide-react'
-import { AdBanner } from './AdBanner'
 
 export type RankedMatchInfo = {
   match: RemoteMatch
@@ -38,10 +37,10 @@ export function MatchmakingScreen({
   playerId,
   playerName,
   rating,
-  premium = false,
+  premium: _premium = false,
   onMatched,
   onCancel,
-  onOpenPremium,
+  onOpenPremium: _onOpenPremium,
 }: Props) {
   const { t, tf } = useI18n()
   const backend = matchBackend()
@@ -170,7 +169,6 @@ export function MatchmakingScreen({
           </button>
         </motion.div>
       </div>
-      {!premium && onOpenPremium && <AdBanner onUpgrade={onOpenPremium} slotKey="matchmaking" />}
     </div>
   )
 }

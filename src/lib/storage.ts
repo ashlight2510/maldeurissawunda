@@ -9,6 +9,39 @@ const PLAYER_ID_KEY = 'battleboard_player_id'
 const PLAYER_SECRET_KEY = 'battleboard_player_secret'
 const ARENA_RATING_KEY = 'battleboard_arena_rating'
 const ARENA_GAMES_KEY = 'battleboard_arena_games'
+const BOARD_SIZE_KEY = 'battleboard_board_size'
+
+export type BoardSizeId = 's' | 'm' | 'l' | 'xl'
+
+export const BOARD_SIZE_MAX_PX: Record<BoardSizeId, number> = {
+  s: 420,
+  m: 560,
+  l: 720,
+  xl: 920,
+}
+
+export const BOARD_SIZE_ORDER: BoardSizeId[] = ['s', 'm', 'l', 'xl']
+
+export function isBoardSizeId(value: string): value is BoardSizeId {
+  return value === 's' || value === 'm' || value === 'l' || value === 'xl'
+}
+
+export function getBoardSizeId(): BoardSizeId {
+  try {
+    const value = localStorage.getItem(BOARD_SIZE_KEY) || 'm'
+    return isBoardSizeId(value) ? value : 'm'
+  } catch {
+    return 'm'
+  }
+}
+
+export function setBoardSizeId(id: BoardSizeId) {
+  try {
+    localStorage.setItem(BOARD_SIZE_KEY, id)
+  } catch {
+    /* ignore */
+  }
+}
 
 export function isPremium(): boolean {
   try {

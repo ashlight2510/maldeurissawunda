@@ -17,6 +17,8 @@ type Props = {
   /** Capture square for kill-cam zoom (Arena Theater) */
   killCamSquare?: Square | null
   disabled?: boolean
+  /** Max board edge in CSS pixels (clamped by viewport). */
+  maxSizePx?: number
   onSquareClick: (square: Square) => void
   /** Drag-drop / programmatic attempt; return true if the move applied. */
   onAttemptMove?: (from: Square, to: Square) => boolean
@@ -100,6 +102,7 @@ export function ChessBoard({
   skinId,
   killCamSquare = null,
   disabled,
+  maxSizePx = 560,
   onSquareClick,
   onAttemptMove,
 }: Props) {
@@ -241,7 +244,8 @@ export function ChessBoard({
 
   return (
     <div
-      className={`${skin.boardClass} relative aspect-square w-full max-w-[min(92vw,560px)] overflow-hidden p-2 sm:p-3`}
+      className={`${skin.boardClass} relative aspect-square w-full overflow-hidden p-2 sm:p-3`}
+      style={{ maxWidth: `min(96vw, ${maxSizePx}px)` }}
     >
       <motion.div
         className="h-full w-full"

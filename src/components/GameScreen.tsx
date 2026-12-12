@@ -3,7 +3,6 @@ import { Chess, type Square } from 'chess.js'
 import { ChessBoard } from './ChessBoard'
 import { CombatOverlay } from './CombatOverlay'
 import { ChatPanel } from './ChatPanel'
-import { AdBanner } from './AdBanner'
 import {
   combatLine,
   mateLine,
@@ -36,14 +35,19 @@ import { sbSyncProfile } from '../lib/supabaseProfile'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
 import {
+  BOARD_SIZE_MAX_PX,
+  BOARD_SIZE_ORDER,
   getArenaGames,
   getArenaRating,
+  getBoardSizeId,
   setArenaGames,
   setArenaRating,
+  setBoardSizeId,
+  type BoardSizeId,
 } from '../lib/storage'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 import { useI18n } from '../lib/i18n/I18nProvider'
-import { MessageCircle, RotateCcw, Home } from 'lucide-react'
+import { MessageCircle, RotateCcw, Home, ZoomIn, ZoomOut } from 'lucide-react'
 
 type Props = {
   mode: GameMode
@@ -70,12 +74,12 @@ function statusFromChess(chess: Chess): RemoteMatch['status'] | undefined {
 export function GameScreen({
   mode,
   difficulty,
-  premium,
+  premium: _premium,
   playerName,
   skinId,
   ranked,
   onExit,
-  onOpenPremium,
+  onOpenPremium: _onOpenPremium,
   onRatingChange,
 }: Props) {
   const { t, tf } = useI18n()
@@ -95,6 +99,7 @@ export function GameScreen({
   const [combat, setCombat] = useState<CombatEvent | null>(null)
   const [busy, setBusy] = useState(false)
   const [chatOpen, setChatOpen] = useState(true)
+  const [boardSizeId, setBoardSizeIdState] = useState<BoardSizeId>(() => getBoardSizeId())
   const [ratingBanner, setRatingBanner] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
@@ -535,6 +540,36 @@ export function GameScreen({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            onClick={() => {
+              const idx = BOARD_SIZE_ORDER.indexOf(boardSizeId)
+              const next = BOARD_SIZE_ORDER[Math.max(0, idx - 1)]
+              setBoardSizeIdState(next)
+              setBoardSizeId(next)
+            }}
+            disabled={boardSizeId === 's'}
+            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)] disabled:opacity-35"
+            aria-label={t.boardSmaller}
+            title={t.boardSmaller}
+          >
+            <ZoomOut size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const idx = BOARD_SIZE_ORDER.indexOf(boardSizeId)
+              const next = BOARD_SIZE_ORDER[Math.min(BOARD_SIZE_ORDER.length - 1, idx + 1)]
+              setBoardSizeIdState(next)
+              setBoardSizeId(next)
+            }}
+            disabled={boardSizeId === 'xl'}
+            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)] disabled:opacity-35"
+            aria-label={t.boardBigger}
+            title={t.boardBigger}
+          >
+            <ZoomIn size={16} />
+          </button>
+          <button
+            type="button"
             onClick={() => setChatOpen((v) => !v)}
             className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
             aria-label="채팅"
@@ -563,6 +598,7 @@ export function GameScreen({
             legalTargets={legalTargets}
             lastMove={lastMove}
             skinId={skinId}
+            maxSizePx={BOARD_SIZE_MAX_PX[boardSizeId]}
             killCamSquare={combat ? (combat.to as Square) : null}
             disabled={boardDisabled}
             onSquareClick={onSquareClick}
@@ -577,8 +613,6 @@ export function GameScreen({
           </div>
         )}
       </div>
-
-      {!premium && <AdBanner onUpgrade={onOpenPremium} slotKey="game-below-board" />}
     </div>
   )
 }
