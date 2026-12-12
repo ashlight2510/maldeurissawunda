@@ -242,10 +242,17 @@ export function ChessBoard({
   if (drag?.moved) hideOnSquare.add(drag.from)
   if (slide) hideOnSquare.add(slide.to)
 
+  // Prefer the largest square that still fits beside chat / under the header.
+  const edge = `min(100%, ${maxSizePx}px, calc(100dvh - var(--game-chrome, 5.75rem)))`
+
   return (
     <div
-      className={`${skin.boardClass} relative aspect-square w-full overflow-hidden p-2 sm:p-3`}
-      style={{ maxWidth: `min(96vw, ${maxSizePx}px)` }}
+      className={`${skin.boardClass} relative aspect-square w-full overflow-hidden p-1.5 sm:p-2.5`}
+      style={{
+        width: edge,
+        maxWidth: edge,
+        maxHeight: edge,
+      }}
     >
       <motion.div
         className="h-full w-full"

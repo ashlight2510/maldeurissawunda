@@ -11,27 +11,35 @@ const ARENA_RATING_KEY = 'battleboard_arena_rating'
 const ARENA_GAMES_KEY = 'battleboard_arena_games'
 const BOARD_SIZE_KEY = 'battleboard_board_size'
 
-export type BoardSizeId = 's' | 'm' | 'l' | 'xl'
+export type BoardSizeId = 's' | 'm' | 'l' | 'xl' | 'xxl'
 
 export const BOARD_SIZE_MAX_PX: Record<BoardSizeId, number> = {
-  s: 420,
-  m: 560,
-  l: 720,
-  xl: 920,
+  s: 480,
+  m: 640,
+  l: 820,
+  xl: 1040,
+  /** Fill nearly the full playable viewport (clamped by CSS). */
+  xxl: 1400,
 }
 
-export const BOARD_SIZE_ORDER: BoardSizeId[] = ['s', 'm', 'l', 'xl']
+export const BOARD_SIZE_ORDER: BoardSizeId[] = ['s', 'm', 'l', 'xl', 'xxl']
 
 export function isBoardSizeId(value: string): value is BoardSizeId {
-  return value === 's' || value === 'm' || value === 'l' || value === 'xl'
+  return (
+    value === 's' ||
+    value === 'm' ||
+    value === 'l' ||
+    value === 'xl' ||
+    value === 'xxl'
+  )
 }
 
 export function getBoardSizeId(): BoardSizeId {
   try {
-    const value = localStorage.getItem(BOARD_SIZE_KEY) || 'xl'
-    return isBoardSizeId(value) ? value : 'xl'
+    const value = localStorage.getItem(BOARD_SIZE_KEY) || 'xxl'
+    return isBoardSizeId(value) ? value : 'xxl'
   } catch {
-    return 'xl'
+    return 'xxl'
   }
 }
 

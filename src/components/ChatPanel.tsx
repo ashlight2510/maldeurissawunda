@@ -10,9 +10,11 @@ type Props = {
   onSend: (text: string) => void
   skinId: SkinId
   compact?: boolean
+  /** Desktop side rail: stretch to board column height */
+  fillSide?: boolean
 }
 
-export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
+export function ChatPanel({ messages, onSend, skinId, compact, fillSide }: Props) {
   const { t, locale } = useI18n()
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
@@ -36,9 +38,11 @@ export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
     <div
       className={[
         'chat-panel flex w-full flex-col overflow-hidden',
-        compact
-          ? 'h-[min(42dvh,320px)] min-h-56 sm:h-[min(48dvh,380px)] lg:h-[min(72dvh,560px)] lg:min-h-[420px]'
-          : 'h-full min-h-64 lg:min-h-[min(72dvh,560px)]',
+        fillSide
+          ? 'h-[min(38dvh,300px)] min-h-52 sm:h-[min(42dvh,340px)] md:h-full md:min-h-0 md:max-h-[calc(100dvh-var(--game-chrome,5.75rem))]'
+          : compact
+            ? 'h-[min(42dvh,320px)] min-h-56 sm:h-[min(48dvh,380px)] lg:h-[min(72dvh,560px)] lg:min-h-[420px]'
+            : 'h-full min-h-64 lg:min-h-[min(72dvh,560px)]',
       ].join(' ')}
     >
       <div className="flex items-center justify-between border-b border-[var(--brass-dim)]/25 px-3 py-2.5">

@@ -541,10 +541,15 @@ export function GameScreen({
     (isRanked && chess.turn() !== myColor)
 
   return (
-    <div className="arena-root grain relative flex min-h-dvh flex-col">
+    <div
+      className={[
+        'arena-root game-screen grain relative flex min-h-dvh flex-col',
+        chatOpen ? 'game-screen--chat' : '',
+      ].join(' ')}
+    >
       <header
-        className="relative z-10 flex items-center justify-between gap-2 px-3 py-3"
-        style={{ paddingTop: 'calc(0.75rem + var(--safe-top))' }}
+        className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-2 py-2 sm:px-3 sm:py-2.5"
+        style={{ paddingTop: 'calc(0.5rem + var(--safe-top))' }}
       >
         <button
           type="button"
@@ -599,7 +604,7 @@ export function GameScreen({
               setBoardSizeIdState(next)
               setBoardSizeId(next)
             }}
-            disabled={boardSizeId === 'xl'}
+            disabled={boardSizeId === 'xxl'}
             className="ui-chip p-2 disabled:opacity-35"
             aria-label={t.boardBigger}
             title={t.boardBigger}
@@ -627,8 +632,21 @@ export function GameScreen({
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 pb-3 lg:flex-row lg:items-stretch">
-        <div className="relative mx-auto flex w-full flex-col items-center lg:flex-1">
+      <div
+        className={[
+          'relative z-10 mx-auto flex w-full min-h-0 flex-1 flex-col gap-2 px-2 pb-2 sm:gap-3 sm:px-3 sm:pb-3',
+          chatOpen
+            ? 'md:flex-row md:items-stretch md:justify-center'
+            : 'items-center',
+        ].join(' ')}
+        style={{ paddingBottom: 'calc(0.5rem + var(--safe-bottom))' }}
+      >
+        <div
+          className={[
+            'relative flex min-h-0 min-w-0 flex-col items-center justify-center',
+            chatOpen ? 'md:flex-1' : 'w-full',
+          ].join(' ')}
+        >
           <ChessBoard
             chess={chess}
             orientation={orientation}
@@ -646,8 +664,14 @@ export function GameScreen({
         </div>
 
         {chatOpen && (
-          <div className="flex w-full flex-col lg:sticky lg:top-3 lg:w-[min(100%,420px)] lg:shrink-0">
-            <ChatPanel messages={messages} onSend={onSendChat} skinId={skinId} compact />
+          <div className="flex w-full min-h-0 flex-col md:w-[min(34vw,380px)] md:max-w-[400px] md:shrink-0 md:self-stretch">
+            <ChatPanel
+              messages={messages}
+              onSend={onSendChat}
+              skinId={skinId}
+              compact
+              fillSide
+            />
           </div>
         )}
       </div>

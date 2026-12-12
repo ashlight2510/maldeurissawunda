@@ -77,6 +77,19 @@ button {
   filter: brightness(1.06);
 }
 
+/* Board edge budget: leave room for header; on narrow + chat, also reserve chat strip */
+.game-screen {
+  --game-chrome: calc(4.75rem + var(--safe-top) + var(--safe-bottom));
+}
+
+@media (max-width: 767px) {
+  .game-screen--chat {
+    --game-chrome: calc(
+      4.75rem + var(--safe-top) + var(--safe-bottom) + min(38dvh, 300px) + 0.75rem
+    );
+  }
+}
+
 .combat-stage-velvet {
   border: 1px solid color-mix(in srgb, var(--ember) 45%, transparent);
   border-radius: 10px;
