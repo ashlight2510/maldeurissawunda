@@ -22,6 +22,9 @@ chess.funnyfunny.cloud.   CNAME   ashlight2510.github.io.
 
 GitHub → repo **Settings → Pages**에서 Custom domain `chess.funnyfunny.cloud` + Enforce HTTPS.
 
+HTTPS 강제 API는 개인 토큰에 `pages: write`가 없으면 403이 납니다.  
+워크플로 `.github/workflows/enable-pages-https.yml`이 `GITHUB_TOKEN`으로 `https_enforced`를 켭니다 (cert 준비 전이면 409 → 나중에 Actions에서 다시 Run).
+
 ## 배포 흐름
 
 `main`에 push하면 Actions가 `npm run build` → Pages에 올립니다.
@@ -31,6 +34,12 @@ git push github main
 ```
 
 수동: Actions → **Deploy GitHub Pages** → Run workflow.
+
+## 프리미엄 결제 URL (선택)
+
+Pages / 로컬에 `VITE_PREMIUM_CHECKOUT_URL`을 넣으면 결제 링크로 이동합니다.  
+결제 성공 리다이렉트는 `https://chess.funnyfunny.cloud/?premium=1` 로 두면 앱이 프리미엄을 켭니다.  
+없으면 기기 안 샘플 해금만 합니다 (Play IAP는 Android 단계에서).
 
 ## 로컬 빌드 확인
 

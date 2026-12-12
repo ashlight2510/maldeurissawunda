@@ -18,6 +18,7 @@ import {
   setPremium,
   setSkinId as persistSkin,
 } from './lib/storage'
+import { premiumReturnUnlocked, purchasePremium } from './lib/billing'
 import { unlockAudio } from './lib/sound'
 import { applySkinVars, type SkinId } from './lib/skins'
 import { isSupabaseConfigured } from './lib/supabase/client'
@@ -55,6 +56,7 @@ export default function App() {
   const [gameId, setGameId] = useState(0)
   const [premium, setPremiumState] = useState(false)
   const [premiumOpen, setPremiumOpen] = useState(false)
+  const [premiumBusy, setPremiumBusy] = useState(false)
   const [playerName, setPlayerNameState] = useState('도전자')
   const [playerId, setPlayerIdState] = useState('')
   const [skinId, setSkinIdState] = useState<SkinId>('mac1988')
@@ -157,7 +159,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    setPremiumState(isPremium())
+    setPremiumState(premiumReturnUnlocked() || isPremium())
     const name = getPlayerName()
     const id = getPlayerId()
     const rating = getArenaRating()
@@ -275,10 +277,17 @@ export default function App() {
     [playerId],
   )
 
-  const purchasePremium = () => {
-    setPremium(true)
-    setPremiumState(true)
-    setPremiumOpen(false)
+  const onPurchasePremium = () => {
+    setPremiumBusy(true)
+    void purchasePremium().then((result) => {
+      if (result === 'local_unlocked' || result === 'already') {
+        setPremium(true)
+        setPremiumState(true)
+        setPremiumOpen(false)
+      }
+      // opened_checkout navigates away
+      setPremiumBusy(false)
+    })
   }
 
   const onGoogleSignIn = async () => {
@@ -379,8 +388,9 @@ export default function App() {
       <PremiumModal
         open={premiumOpen}
         onClose={() => setPremiumOpen(false)}
-        onPurchase={purchasePremium}
+        onPurchase={onPurchasePremium}
         isPremium={premium}
+        purchaseBusy={premiumBusy}
       />
     </>
   )

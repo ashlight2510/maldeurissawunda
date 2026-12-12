@@ -49,6 +49,13 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 
 ## 나중
 
-- 광고 SDK / 실결제
+- `VITE_PREMIUM_CHECKOUT_URL` (Lemon/Stripe/Toss) — 성공 URL에 `?premium=1`
+- Play Billing IAP (Android)
 - 서버 권위 Elo
 - 푸시 · 크래시 리포트
+
+### 웹에 이미 있는 것
+
+- 전투 클립 공유/저장 (전투 연출 끝)
+- 프리미엄 체크아웃 URL 또는 로컬 샘플 해금
+- Pages HTTPS enforce 워크플로 (`enable-pages-https`)

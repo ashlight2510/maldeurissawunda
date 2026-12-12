@@ -1,0 +1,47 @@
+name: Enable Pages HTTPS
+
+# One-shot / on-demand: forces HTTPS on the custom domain once GitHub has a cert.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/enable-pages-https.yml'
+    branches: [main]
+
+permissions:
+  pages: write
+  contents: read
+
+jobs:
+  enable-https:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce HTTPS for chess.funnyfunny.cloud
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Read current pages config
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/ashlight2510/maldeurissawunda/pages" > /tmp/pages.json
+          cat /tmp/pages.json
+
+          # PUT update with https_enforced=true (idempotent once cert exists)
+          code=$(curl -sS -o /tmp/pages-put.json -w "%{http_code}" -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            "https://api.github.com/repos/ashlight2510/maldeurissawunda/pages" \
+            -d '{"build_type":"workflow","cname":"chess.funnyfunny.cloud","https_enforced":true}')
+          echo "PUT status: $code"
+          cat /tmp/pages-put.json || true
+          # 409 = certificate not ready yet — leave a note, don't fail the repo
+          if [ "$code" = "409" ]; then
+            echo "Certificate not ready yet. Re-run this workflow after GitHub finishes provisioning."
+            exit 0
+          fi
+          if [ "$code" != "204" ] && [ "$code" != "200" ]; then
+            echo "Unexpected status $code"
+            exit 0
+          fi

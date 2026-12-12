@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Download, Share2 } from 'lucide-react'
 import { PieceGlyph } from './PieceGlyph'
 import type { CombatEvent } from '../lib/types'
 import { PIECE_KO } from '../lib/pieces'
@@ -13,7 +14,8 @@ import {
   type AttackStyle,
   type WeaponKind,
 } from '../lib/combatChoreography'
-import { playCombatHit } from '../lib/sound'
+import { renderCombatClip, shareOrDownloadClip } from '../lib/combatClip'
+import { playCombatHit, playUiTap } from '../lib/sound'
 import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
@@ -32,6 +34,9 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
   const isSword = skin.combat.fx === 'clash'
   const isHeat = skin.mature || skin.combat.fx === 'heat'
   const [phase, setPhase] = useState<'approach' | 'clash' | 'finish'>('approach')
+  const [clipBusy, setClipBusy] = useState(false)
+  const [clipHint, setClipHint] = useState<string | null>(null)
+  const [holdDone, setHoldDone] = useState(false)
 
   const flavor = resolved?.flavor ?? null
   const combat = resolved
@@ -41,19 +46,58 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
   useEffect(() => {
     if (!event || !combat) return
     setPhase('approach')
+    setClipHint(null)
+    setHoldDone(false)
+    setClipBusy(false)
     const d = combat.duration
     const t1 = window.setTimeout(() => {
       setPhase('clash')
       if (isSword) playCombatHit(weapon)
     }, d * (isHeat ? 0.32 : 0.38))
     const t2 = window.setTimeout(() => setPhase('finish'), d * (isHeat ? 0.68 : 0.62))
-    const done = window.setTimeout(onDone, d)
+    // Hold a beat at the end so players can save a clip
+    const hold = window.setTimeout(() => setHoldDone(true), d)
+    const done = window.setTimeout(onDone, d + 2600)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
+      window.clearTimeout(hold)
       window.clearTimeout(done)
     }
   }, [event, onDone, combat, isSword, isHeat, weapon])
+
+  const makeClip = async (share: boolean) => {
+    if (!event || clipBusy) return
+    playUiTap()
+    setClipBusy(true)
+    setClipHint(t.clipWorking)
+    try {
+      const blob = await renderCombatClip({
+        skinId,
+        attacker: event.attacker,
+        defender: event.defender,
+        brand: t.brand,
+        subtitle: `${PIECE_KO[event.attacker.type]} ${skin.combatJoiner} ${PIECE_KO[event.defender.type]}`,
+      })
+      const ext = blob.type.includes('png') ? 'png' : 'webm'
+      const result = await shareOrDownloadClip(
+        blob,
+        `pieces-fight-${Date.now()}.${ext}`,
+        share ? 'share' : 'download',
+      )
+      setClipHint(
+        result === 'shared'
+          ? t.clipShared
+          : result === 'downloaded'
+            ? t.clipSaved
+            : t.clipFail,
+      )
+    } catch {
+      setClipHint(t.clipFail)
+    } finally {
+      setClipBusy(false)
+    }
+  }
 
   return (
     <AnimatePresence>
@@ -228,6 +272,46 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
               <p className="text-center text-[11px] tracking-wide text-[var(--ember)]">
                 {t.softAdult} · {PIECE_KO[event.attacker.type]} → {PIECE_KO[event.defender.type]}
               </p>
+            )}
+
+            {(phase === 'finish' || holdDone) && (
+              <div className="mt-2 flex w-full flex-col items-center gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={clipBusy}
+                    onClick={() => void makeClip(true)}
+                    className="btn-arena btn-arena-primary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+                  >
+                    <Share2 size={14} />
+                    {clipBusy ? t.clipWorking : t.clipShare}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={clipBusy}
+                    onClick={() => void makeClip(false)}
+                    className="btn-arena btn-arena-ghost inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+                  >
+                    <Download size={14} />
+                    {t.clipSave}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playUiTap()
+                      onDone()
+                    }}
+                    className="btn-arena btn-arena-ghost px-3 py-2 text-xs text-[var(--parchment-dim)]"
+                  >
+                    {t.clipSkip}
+                  </button>
+                </div>
+                {clipHint && (
+                  <p className="text-center text-[11px] text-[var(--brass)]" role="status">
+                    {clipHint}
+                  </p>
+                )}
+              </div>
             )}
           </motion.div>
         </motion.div>

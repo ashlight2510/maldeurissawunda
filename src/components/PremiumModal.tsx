@@ -1,29 +1,40 @@
 import { motion } from 'framer-motion'
 import { useI18n } from '../lib/i18n/I18nProvider'
+import { premiumCheckoutUrl } from '../lib/billing'
 
 type Props = {
   open: boolean
   onClose: () => void
   onPurchase: () => void
   isPremium: boolean
+  purchaseBusy?: boolean
 }
 
-export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
+export function PremiumModal({
+  open,
+  onClose,
+  onPurchase,
+  isPremium,
+  purchaseBusy = false,
+}: Props) {
   const { t } = useI18n()
   if (!open) return null
+  const hasCheckout = Boolean(premiumCheckoutUrl())
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-4 sm:items-center">
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md border border-[var(--brass-dim)] bg-[#17100c] p-5 shadow-2xl"
+        className="panel-slab w-full max-w-md p-5 shadow-2xl"
       >
         <p className="font-display text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
           {t.premiumTitle}
         </p>
         <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">{t.premiumHeadline}</h2>
-        <p className="mt-2 text-sm text-[var(--parchment-dim)]">{t.premiumBody}</p>
+        <p className="mt-2 text-sm text-[var(--parchment-dim)]">
+          {hasCheckout ? t.premiumBodyCheckout : t.premiumBody}
+        </p>
         <ul className="mt-4 space-y-2 text-sm text-[var(--parchment)]">
           {[t.premiumBullet1, t.premiumBullet2, t.premiumBullet3]
             .filter(Boolean)
@@ -38,10 +49,15 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
         ) : (
           <button
             type="button"
+            disabled={purchaseBusy}
             onClick={onPurchase}
-            className="btn-arena btn-arena-primary mt-5 w-full py-3 font-display text-sm tracking-wide"
+            className="btn-arena btn-arena-primary mt-5 w-full py-3 font-display text-sm tracking-wide disabled:opacity-60"
           >
-            {t.premiumBuy}
+            {purchaseBusy
+              ? t.premiumBusy
+              : hasCheckout
+                ? t.premiumBuyCheckout
+                : t.premiumBuy}
           </button>
         )}
         <button

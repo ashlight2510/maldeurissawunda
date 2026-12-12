@@ -39,6 +39,16 @@ SUPABASE_ANON_KEY=your_anon_key
 
 Without Supabase the app still runs (AI / local / ghost).
 
+## Premium checkout (optional)
+
+Set `VITE_PREMIUM_CHECKOUT_URL` to a Lemon Squeezy / Stripe / Toss payment link.  
+Success redirect: `https://chess.funnyfunny.cloud/?premium=1`.  
+Without it, Premium unlocks locally as a sample purchase.
+
+## Combat clips
+
+After a capture fight animation, share or save a short vertical clip (WebM / PNG fallback).
+
 ## Android (after web is stable)
 
 [docs/android-prep.md](docs/android-prep.md)

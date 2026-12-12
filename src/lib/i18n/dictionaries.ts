@@ -91,6 +91,16 @@ export type Dict = {
   premiumBullet3: string
   premiumOwned: string
   premiumBuy: string
+  premiumBuyCheckout: string
+  premiumBodyCheckout: string
+  premiumBusy: string
+  clipShare: string
+  clipSave: string
+  clipSkip: string
+  clipWorking: string
+  clipShared: string
+  clipSaved: string
+  clipFail: string
   close: string
   ageTitle: string
   ageHeadline: string
@@ -238,6 +248,17 @@ export const DICT: Record<UiLocale, Dict> = {
     premiumBullet3: '',
     premiumOwned: '광고가 꺼져 있어요.',
     premiumBuy: '샘플로 광고 끄기 · ₩4,900',
+    premiumBuyCheckout: '결제하고 광고 끄기 · ₩4,900',
+    premiumBodyCheckout:
+      '결제 페이지로 이동합니다. 끝나면 이 사이트로 돌아와 광고가 꺼집니다. 웹 광고는 AdSense 자동 광고예요.',
+    premiumBusy: '처리 중…',
+    clipShare: '클립 공유',
+    clipSave: '저장',
+    clipSkip: '건너뛰기',
+    clipWorking: '클립 만드는 중…',
+    clipShared: '공유했어요.',
+    clipSaved: '저장했어요.',
+    clipFail: '클립을 만들지 못했어요.',
     close: '닫기',
     ageTitle: '나이 확인',
     ageHeadline: '19세 이상만',
@@ -387,6 +408,17 @@ export const DICT: Record<UiLocale, Dict> = {
     premiumBullet3: '',
     premiumOwned: 'Ads are off.',
     premiumBuy: 'Sample — hide ads · $4.99',
+    premiumBuyCheckout: 'Checkout — hide ads · $4.99',
+    premiumBodyCheckout:
+      'Opens the payment page. After success you return here and ads stay off. Web ads use AdSense auto ads.',
+    premiumBusy: 'Working…',
+    clipShare: 'Share clip',
+    clipSave: 'Save',
+    clipSkip: 'Skip',
+    clipWorking: 'Making clip…',
+    clipShared: 'Shared.',
+    clipSaved: 'Saved.',
+    clipFail: 'Could not make a clip.',
     close: 'Close',
     ageTitle: 'Age check',
     ageHeadline: '19+ only',
