@@ -1,0 +1,369 @@
+export type SkinId = 'mac1988' | 'slime' | 'default' | 'classic' | 'anime'
+
+export type CombatMotion = {
+  attacker: {
+    x: number[]
+    y: number[]
+    rotate: number[]
+    scale?: number[]
+  }
+  defender: {
+    x: number[]
+    y: number[]
+    rotate: number[]
+    scale?: number[]
+    opacity: number[]
+  }
+  duration: number
+  fx: 'clash' | 'bounce' | 'slash' | 'fade' | 'sparkle'
+  fxGlyph: string
+}
+
+export type SkinTheme = {
+  id: SkinId
+  name: string
+  nameKo: string
+  tagline: string
+  accentLabel: string
+  combatTitle: string
+  boardClass: string
+  pieceStyle: 'sculpted' | 'slime' | 'geo' | 'classic' | 'chibi'
+  vars: Record<string, string>
+  combat: CombatMotion
+  openers: string[]
+  taunts: string[]
+  combatLines: Record<string, string[]>
+  quickReplies: string[]
+  mateWin: [string, string]
+}
+
+export const SKINS: Record<SkinId, SkinTheme> = {
+  mac1988: {
+    id: 'mac1988',
+    name: 'Macintosh 1988',
+    nameKo: '1988 매킨토시',
+    tagline: '원조 배틀 체스 감성 · 횃불과 검격',
+    accentLabel: 'Est. 1988',
+    combatTitle: 'Arena Duel',
+    boardClass: 'board-frame-wood',
+    pieceStyle: 'sculpted',
+    vars: {
+      '--ink': '#140e0a',
+      '--ink-soft': '#2a1c14',
+      '--ember': '#c45a2c',
+      '--brass': '#d4a35c',
+      '--brass-dim': '#9a7340',
+      '--parchment': '#e8d5b5',
+      '--parchment-dim': '#cbb892',
+      '--board-light': '#b8956a',
+      '--board-dark': '#5c3d28',
+      '--blood': '#8b1e1e',
+      '--frame': '#2e1d14',
+      '--last-move': 'rgba(212, 163, 92, 0.22)',
+      '--page-grad':
+        'radial-gradient(ellipse 120% 80% at 50% -10%, rgba(196,90,44,0.22), transparent 55%), linear-gradient(165deg, #1f1410 0%, #0f0a08 48%, #1a100c 100%)',
+    },
+    combat: {
+      duration: 1450,
+      fx: 'clash',
+      fxGlyph: '✦',
+      attacker: { x: [0, 36, 28, 52, 40], y: [0, -8, 6, -4, 0], rotate: [0, -12, 8, -6, 0] },
+      defender: {
+        x: [0, -30, -18, -48, 20],
+        y: [0, 10, -6, 14, 40],
+        rotate: [0, 10, -14, 20, 40],
+        opacity: [1, 1, 1, 0.7, 0],
+      },
+    },
+    openers: [
+      '전장에 오신 걸 환영하오. 말이 스스로 싸운다네.',
+      '1988년 아레나의 불꽃이 다시 켜졌군.',
+      '한 수 한 수가 결투요. 채팅으로도 도발 가능하오.',
+    ],
+    taunts: [
+      '그 수… 꽤 대담하군.',
+      '내 나이트가 이미 냄새를 맡았다.',
+      '체크를 두려워하는가?',
+      '폰 한 명이 왕국을 뒤집기도 하지.',
+    ],
+    combatLines: {
+      p: ['보병도 칼은 든다!', '전진! 그리고 또 전진!'],
+      n: ['말발굽이 울린다!', '옆구리로 파고든다!'],
+      b: ['대각선은 내 성역이다.', '성스러운 일격!'],
+      r: ['성벽이 무너진다!', '직선으로 꿰뚫는다!'],
+      q: ['여왕의 심판이다.', '전장을 지배하리라.'],
+      k: ['왕좌는 물러서지 않는다.', '최후의 명령이다!'],
+    },
+    quickReplies: ['잘 싸워라!', '그 룩은 내 거다', '체크메이트 간다', '긴장해 봐'],
+    mateWin: [
+      '흑이 왕을 쓰러뜨렸다. 아레나가 침묵한다.',
+      '백이 왕을 쓰러뜨렸다. 횃불이 환호한다.',
+    ],
+  },
+
+  slime: {
+    id: 'slime',
+    name: 'Slime Party',
+    nameKo: '슬라임 파티',
+    tagline: '애들용 · 말랑말랑 슬라임들이 튕기며 싸워요',
+    accentLabel: 'Kids Mode',
+    combatTitle: 'Boing Battle!',
+    boardClass: 'board-frame-candy',
+    pieceStyle: 'slime',
+    vars: {
+      '--ink': '#1a2433',
+      '--ink-soft': '#243447',
+      '--ember': '#ff7eb6',
+      '--brass': '#7dfff0',
+      '--brass-dim': '#5bc4b8',
+      '--parchment': '#f4fbff',
+      '--parchment-dim': '#c5d6e8',
+      '--board-light': '#dff7ff',
+      '--board-dark': '#8fd3c8',
+      '--blood': '#ff6b9d',
+      '--frame': '#3d6b8a',
+      '--last-move': 'rgba(255, 126, 182, 0.28)',
+      '--page-grad':
+        'radial-gradient(ellipse 100% 70% at 20% 0%, rgba(125,255,240,0.25), transparent 50%), radial-gradient(ellipse 80% 60% at 100% 100%, rgba(255,126,182,0.22), transparent 45%), linear-gradient(180deg, #1e2d42 0%, #152033 100%)',
+    },
+    combat: {
+      duration: 1300,
+      fx: 'bounce',
+      fxGlyph: '✧',
+      attacker: {
+        x: [0, 20, 40, 50],
+        y: [0, -28, 8, -4],
+        rotate: [0, -8, 12, 0],
+        scale: [1, 1.25, 0.85, 1.1],
+      },
+      defender: {
+        x: [0, -16, -30, 10],
+        y: [0, -20, 30, 50],
+        rotate: [0, 15, -20, 35],
+        scale: [1, 1.2, 0.6, 0.2],
+        opacity: [1, 1, 0.8, 0],
+      },
+    },
+    openers: [
+      '말랑 아레나에 온 걸 환영해! 슬라임들이 뛰어다닐 거야.',
+      '폭신폭신 전투 개시! 다치지 않게… 그래도 튕길 거야.',
+      '아이들 모드 ON. 귀여워도 규칙은 진짜 체스야.',
+    ],
+    taunts: [
+      '푸딩처럼 흔들리지 마~',
+      '내 슬라임이 더 통통해!',
+      '보잉보잉~ 체크다!',
+      '젤리 파워!',
+    ],
+    combatLines: {
+      p: ['퐁!', '통통 점프!'],
+      n: ['옆으로 튕긴다!', '말랑 킥!'],
+      b: ['사선으로 미끄러져~', '반짝 슬라임!'],
+      r: ['직진 젤리!', '성벽도 말랑!'],
+      q: ['퀸 슬라임 등장!', '반짝반짝 흡수!'],
+      k: ['왕 슬라임은 안 무너져!', '크라운 젤리!'],
+    },
+    quickReplies: ['귀여워!', '또 튕겨!', '슬라임 최고', '한 판 더~'],
+    mateWin: ['흑 슬라임 승리! 보잉~', '백 슬라임 승리! 반짝!'],
+  },
+
+  default: {
+    id: 'default',
+    name: 'Arena Standard',
+    nameKo: '기본 모드',
+    tagline: '깔끔한 기본 아레나 · 짧은 섬광 연출',
+    accentLabel: 'Standard',
+    combatTitle: 'Capture',
+    boardClass: 'board-frame-steel',
+    pieceStyle: 'geo',
+    vars: {
+      '--ink': '#0d1117',
+      '--ink-soft': '#161b22',
+      '--ember': '#3d8bfd',
+      '--brass': '#58a6ff',
+      '--brass-dim': '#388bfd',
+      '--parchment': '#e6edf3',
+      '--parchment-dim': '#8b949e',
+      '--board-light': '#c9d1d9',
+      '--board-dark': '#3a4450',
+      '--blood': '#f85149',
+      '--frame': '#21262d',
+      '--last-move': 'rgba(88, 166, 255, 0.22)',
+      '--page-grad':
+        'radial-gradient(ellipse 90% 60% at 50% 0%, rgba(56,139,253,0.18), transparent 55%), linear-gradient(180deg, #0d1117, #010409)',
+    },
+    combat: {
+      duration: 900,
+      fx: 'slash',
+      fxGlyph: '/',
+      attacker: { x: [0, 44], y: [0, 0], rotate: [0, 0], scale: [1, 1.05] },
+      defender: {
+        x: [0, 8],
+        y: [0, 0],
+        rotate: [0, 0],
+        scale: [1, 0.7],
+        opacity: [1, 0],
+      },
+    },
+    openers: [
+      '기본 아레나입니다. 규칙에 집중하세요.',
+      '스탠다드 모드 — 연출은 짧고 판은 선명합니다.',
+      '준비되면 수를 두세요.',
+    ],
+    taunts: ['좋은 교환이군.', '압박이 들어온다.', '센터를 봐.', '시간이 없어.'],
+    combatLines: {
+      p: ['전진 완료.', '교환.'],
+      n: ['포크!', '점프 착지.'],
+      b: ['대각선 정리.', '라인 개방.'],
+      r: ['파일 장악.', '백랭크 위협.'],
+      q: ['퀸 액티브.', '압도적 교환.'],
+      k: ['세이프티 우선.', '엔드게임.'],
+    },
+    quickReplies: ['나이스', '실수?', '다시', '집중'],
+    mateWin: ['흑 승리 — 깔끔한 메이트.', '백 승리 — 깔끔한 메이트.'],
+  },
+
+  classic: {
+    id: 'classic',
+    name: 'Classic Club',
+    nameKo: '클래식',
+    tagline: 'Lichess 감성 · 그린 하이라이트 · 담백한 말',
+    accentLabel: 'Club',
+    combatTitle: 'Taken',
+    boardClass: 'board-frame-classic',
+    pieceStyle: 'classic',
+    vars: {
+      '--ink': '#262421',
+      '--ink-soft': '#302e2b',
+      '--ember': '#629924',
+      '--brass': '#9bc53d',
+      '--brass-dim': '#769b2c',
+      '--parchment': '#f0eee4',
+      '--parchment-dim': '#b0aea5',
+      '--board-light': '#f0d9b5',
+      '--board-dark': '#b58863',
+      '--blood': '#c33b3b',
+      '--frame': '#312e2b',
+      '--last-move': 'rgba(155, 199, 0, 0.45)',
+      '--page-grad': 'linear-gradient(180deg, #2a2926 0%, #1b1a18 100%)',
+    },
+    combat: {
+      duration: 700,
+      fx: 'fade',
+      fxGlyph: '×',
+      attacker: { x: [0, 0], y: [0, 0], rotate: [0, 0], scale: [1, 1] },
+      defender: {
+        x: [0, 0],
+        y: [0, 0],
+        rotate: [0, 0],
+        scale: [1, 0.85],
+        opacity: [1, 0],
+      },
+    },
+    openers: [
+      '클럽 보드에 오신 걸 환영합니다.',
+      '클래식 스킨 — 연출은 최소, 수는 최대.',
+      'Lichess 감성으로 담백하게 두세요.',
+    ],
+    taunts: ['GM 라인?', '블런더 주의.', '정확도 올려.', '타임 컨트롤 상상 중.'],
+    combatLines: {
+      p: ['폰 테이크.', '통과!'],
+      n: ['나이트 테이크.', '아웃포스트.'],
+      b: ['비숍 테이크.', '롱 디아고날.'],
+      r: ['룩 테이크.', '세븐스 랭크.'],
+      q: ['퀸 테이크.', '트레이드.'],
+      k: ['킹 세이프.', '오포지션.'],
+    },
+    quickReplies: ['gg', '블런더', '한 판 더', '분석하자'],
+    mateWin: ['Black wins', 'White wins'],
+  },
+
+  anime: {
+    id: 'anime',
+    name: 'Starlight Girls',
+    nameKo: '미소녀 스타라이트',
+    tagline: '오덕용 · 반짝 포즈와 하트 빔 결투',
+    accentLabel: '☆ Otaku',
+    combatTitle: 'Star Duel☆',
+    boardClass: 'board-frame-starlight',
+    pieceStyle: 'chibi',
+    vars: {
+      '--ink': '#1a1024',
+      '--ink-soft': '#2a1838',
+      '--ember': '#ff6ad5',
+      '--brass': '#ffd6f3',
+      '--brass-dim': '#e8a0d0',
+      '--parchment': '#fff0fb',
+      '--parchment-dim': '#d9b8d0',
+      '--board-light': '#ffe6f5',
+      '--board-dark': '#8b5fbf',
+      '--blood': '#ff4f9a',
+      '--frame': '#4a2870',
+      '--last-move': 'rgba(255, 106, 213, 0.28)',
+      '--page-grad':
+        'radial-gradient(ellipse 90% 70% at 80% 0%, rgba(255,106,213,0.28), transparent 50%), radial-gradient(ellipse 70% 50% at 0% 100%, rgba(139,95,191,0.35), transparent 45%), linear-gradient(165deg, #1a1024, #12081a 60%, #241033)',
+    },
+    combat: {
+      duration: 1500,
+      fx: 'sparkle',
+      fxGlyph: '♡',
+      attacker: {
+        x: [0, 10, 48, 42],
+        y: [0, -24, -6, 0],
+        rotate: [0, -8, 8, 0],
+        scale: [1, 1.15, 1.2, 1],
+      },
+      defender: {
+        x: [0, -8, -40, -10],
+        y: [0, -16, 20, 48],
+        rotate: [0, 12, -25, 40],
+        scale: [1, 1.1, 0.8, 0.3],
+        opacity: [1, 1, 0.6, 0],
+      },
+    },
+    openers: [
+      '스타라이트 스테이지에 어서 와! 오늘 상대는… 너야☆',
+      '미소녀 유닛 출격. 하트 게이지는 체스판에 있어!',
+      '덕질도 좋고 체크메이트도 좋아. 둘 다 하자!',
+    ],
+    taunts: [
+      '그 수, 팬심으로 봐줄게… 잠시만.',
+      '센터 장악은 메인 보컬 담당이야.',
+      '블런더는 NG, 포즈는 OK☆',
+      '내 비숍 유닛이 눈을 부릅떴어!',
+    ],
+    combatLines: {
+      p: ['센터 돌진☆', '응원봉 스윙!'],
+      n: ['사이드 스텝!', '안무 점프!'],
+      b: ['스포트라이트 빔!', '대각선 포즈!'],
+      r: ['직선 돌진 안무!', '백랭크 피날레!'],
+      q: ['센터 잡았어!', '퀸의 독주☆'],
+      k: ['리더는 안 무너져!', '커튼콜 준비!'],
+    },
+    quickReplies: ['귀여워☆', '엔코어!', '그 포즈 뭐야', '한 곡 더'],
+    mateWin: [
+      '흑 유닛 승리! 앵콜이 끊이지 않아☆',
+      '백 유닛 승리! 스포트라이트가 쏟아져!',
+    ],
+  },
+}
+
+export const SKIN_LIST = Object.values(SKINS)
+
+export function getSkin(id: SkinId): SkinTheme {
+  return SKINS[id] ?? SKINS.mac1988
+}
+
+export function applySkinVars(id: SkinId) {
+  const skin = getSkin(id)
+  const root = document.documentElement
+  for (const [key, value] of Object.entries(skin.vars)) {
+    root.style.setProperty(key, value)
+  }
+  document.body.style.background = skin.vars['--page-grad'] ?? ''
+  root.dataset.skin = id
+}
+
+export function isSkinId(value: string): value is SkinId {
+  return value in SKINS
+}

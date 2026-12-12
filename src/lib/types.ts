@@ -3,6 +3,7 @@ export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
 export type GameMode = 'ai' | 'local'
 export type Difficulty = 'casual' | 'duelist' | 'warlord'
 export type Screen = 'home' | 'game' | 'premium'
+export type { SkinId } from './skins'
 
 export type BoardPiece = {
   type: PieceType

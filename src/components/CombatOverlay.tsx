@@ -3,24 +3,29 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { PieceGlyph } from './PieceGlyph'
 import type { CombatEvent } from '../lib/types'
 import { PIECE_KO } from '../lib/pieces'
+import { getSkin, type SkinId } from '../lib/skins'
 
 type Props = {
   event: CombatEvent | null
+  skinId: SkinId
   onDone: () => void
 }
 
-export function CombatOverlay({ event, onDone }: Props) {
+export function CombatOverlay({ event, skinId, onDone }: Props) {
+  const skin = getSkin(skinId)
+  const combat = skin.combat
+
   useEffect(() => {
     if (!event) return
-    const timer = window.setTimeout(onDone, 1450)
+    const timer = window.setTimeout(onDone, combat.duration)
     return () => window.clearTimeout(timer)
-  }, [event, onDone])
+  }, [event, onDone, combat.duration])
 
   return (
     <AnimatePresence>
       {event && (
         <motion.div
-          className="absolute inset-0 z-30 flex items-center justify-center bg-[#0a0604]/78 backdrop-blur-[2px]"
+          className="absolute inset-0 z-30 flex items-center justify-center bg-[color-mix(in_srgb,var(--ink)_78%,transparent)] backdrop-blur-[2px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -33,21 +38,23 @@ export function CombatOverlay({ event, onDone }: Props) {
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
             <p className="font-display text-center text-sm tracking-[0.25em] text-[var(--brass)] uppercase">
-              Arena Duel
+              {skin.combatTitle}
             </p>
             <div className="relative flex h-40 w-full items-center justify-center">
               <motion.div
                 className="absolute left-[8%] w-28"
                 animate={{
-                  x: [0, 36, 28, 52, 40],
-                  y: [0, -8, 6, -4, 0],
-                  rotate: [0, -12, 8, -6, 0],
+                  x: combat.attacker.x,
+                  y: combat.attacker.y,
+                  rotate: combat.attacker.rotate,
+                  scale: combat.attacker.scale ?? 1,
                 }}
-                transition={{ duration: 1.35, ease: 'easeInOut' }}
+                transition={{ duration: combat.duration / 1000, ease: 'easeInOut' }}
               >
                 <PieceGlyph
                   type={event.attacker.type}
                   color={event.attacker.color}
+                  skinId={skinId}
                   fighting
                   className="h-28 w-28"
                 />
@@ -55,24 +62,35 @@ export function CombatOverlay({ event, onDone }: Props) {
               <motion.div
                 className="pointer-events-none absolute text-4xl text-[var(--ember)]"
                 initial={{ opacity: 0, scale: 0.4 }}
-                animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.3, 1.1, 1.6] }}
-                transition={{ duration: 1.35, times: [0, 0.25, 0.7, 1] }}
+                animate={{
+                  opacity: combat.fx === 'fade' ? [0, 1, 0] : [0, 1, 1, 0],
+                  scale:
+                    combat.fx === 'sparkle'
+                      ? [0.4, 1.4, 1.1, 1.8]
+                      : combat.fx === 'bounce'
+                        ? [0.5, 1.5, 1.1, 1.3]
+                        : [0.4, 1.3, 1.1, 1.6],
+                  rotate: combat.fx === 'sparkle' ? [0, 20, -10, 0] : 0,
+                }}
+                transition={{ duration: combat.duration / 1000 }}
               >
-                ✦
+                {combat.fxGlyph}
               </motion.div>
               <motion.div
                 className="absolute right-[8%] w-28"
                 animate={{
-                  x: [0, -30, -18, -48, 20],
-                  y: [0, 10, -6, 14, 40],
-                  rotate: [0, 10, -14, 20, 40],
-                  opacity: [1, 1, 1, 0.7, 0],
+                  x: combat.defender.x,
+                  y: combat.defender.y,
+                  rotate: combat.defender.rotate,
+                  scale: combat.defender.scale ?? 1,
+                  opacity: combat.defender.opacity,
                 }}
-                transition={{ duration: 1.35, ease: 'easeInOut' }}
+                transition={{ duration: combat.duration / 1000, ease: 'easeInOut' }}
               >
                 <PieceGlyph
                   type={event.defender.type}
                   color={event.defender.color}
+                  skinId={skinId}
                   fighting
                   className="h-28 w-28"
                 />
@@ -82,11 +100,19 @@ export function CombatOverlay({ event, onDone }: Props) {
               <span className="font-display text-[var(--brass)]">
                 {PIECE_KO[event.attacker.type]}
               </span>
-              이(가){' '}
+              {skinId === 'classic' ? ' × ' : skinId === 'anime' ? ' ☆ ' : ' → '}
               <span className="font-display text-[var(--ember)]">
                 {PIECE_KO[event.defender.type]}
               </span>
-              을(를) 쓰러뜨렸다
+              {skinId === 'slime'
+                ? ' 흡수!'
+                : skinId === 'anime'
+                  ? ' 리타이어☆'
+                  : skinId === 'classic'
+                    ? ''
+                    : skinId === 'default'
+                      ? ' 제거'
+                      : ' 쓰러뜨림'}
             </p>
           </motion.div>
         </motion.div>

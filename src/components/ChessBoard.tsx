@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import type { Chess, Square } from 'chess.js'
 import { PieceGlyph } from './PieceGlyph'
 import type { LastMove } from '../lib/types'
+import { getSkin, type SkinId } from '../lib/skins'
 
 type Props = {
   chess: Chess
@@ -9,6 +10,7 @@ type Props = {
   selected: Square | null
   legalTargets: Square[]
   lastMove: LastMove | null
+  skinId: SkinId
   disabled?: boolean
   onSquareClick: (square: Square) => void
 }
@@ -21,19 +23,25 @@ export function ChessBoard({
   selected,
   legalTargets,
   lastMove,
+  skinId,
   disabled,
   onSquareClick,
 }: Props) {
+  const skin = getSkin(skinId)
   const ranks = orientation === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8]
   const files = orientation === 'w' ? [...FILES] : [...FILES].reverse()
   const board = chess.board()
   const targetSet = new Set(legalTargets)
   const inCheck = chess.isCheck()
   const turn = chess.turn()
+  const coordMuted =
+    skinId === 'classic' ? 'text-black/40' : skinId === 'slime' ? 'text-black/30' : 'text-black/35'
 
   return (
-    <div className="board-wood relative aspect-square w-full max-w-[min(92vw,560px)] rounded-sm p-2 sm:p-3">
-      <div className="grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[2px] border border-[#2a1a10]">
+    <div
+      className={`${skin.boardClass} relative aspect-square w-full max-w-[min(92vw,560px)] p-2 sm:p-3`}
+    >
+      <div className="grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden border border-black/30">
         {ranks.map((rank, ri) =>
           files.map((file, fi) => {
             const square = `${file}${rank}` as Square
@@ -64,7 +72,10 @@ export function ChessBoard({
                 aria-label={square}
               >
                 {isLast && (
-                  <span className="pointer-events-none absolute inset-0 bg-[var(--brass)]/18" />
+                  <span
+                    className="pointer-events-none absolute inset-0"
+                    style={{ background: 'var(--last-move)' }}
+                  />
                 )}
                 {isTarget && !piece && (
                   <span className="absolute h-3 w-3 rounded-full bg-[var(--brass)]/55" />
@@ -74,22 +85,31 @@ export function ChessBoard({
                 )}
                 {piece && (
                   <motion.div
-                    layoutId={`${piece.color}${piece.type}-${square}`}
+                    layoutId={`${skinId}-${piece.color}${piece.type}-${square}`}
                     className="relative z-[1] h-[78%] w-[78%]"
                     initial={false}
                     animate={{ scale: isSelected ? 1.08 : 1 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 24 }}
                   >
-                    <PieceGlyph type={piece.type} color={piece.color} className="h-full w-full" />
+                    <PieceGlyph
+                      type={piece.type}
+                      color={piece.color}
+                      skinId={skinId}
+                      className="h-full w-full"
+                    />
                   </motion.div>
                 )}
                 {fi === 0 && (
-                  <span className="pointer-events-none absolute top-0.5 left-1 text-[10px] text-black/35">
+                  <span
+                    className={`pointer-events-none absolute top-0.5 left-1 text-[10px] ${coordMuted}`}
+                  >
                     {rank}
                   </span>
                 )}
                 {ri === 7 && (
-                  <span className="pointer-events-none absolute right-1 bottom-0.5 text-[10px] text-black/35">
+                  <span
+                    className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] ${coordMuted}`}
+                  >
                     {file}
                   </span>
                 )}

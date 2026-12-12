@@ -59,7 +59,8 @@ button {
   letter-spacing: 0.06em;
 }
 
-.board-wood {
+.board-frame-wood {
+  border-radius: 2px;
   background:
     linear-gradient(135deg, rgba(255, 220, 160, 0.08), transparent 40%),
     repeating-linear-gradient(
@@ -74,6 +75,52 @@ button {
     0 0 0 3px #1a100c,
     0 0 0 6px var(--brass-dim),
     0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.board-frame-candy {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #5a8fad, #3d6b8a);
+  box-shadow:
+    0 0 0 4px #7dfff0,
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.board-frame-steel {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #30363d, #21262d);
+  box-shadow:
+    0 0 0 1px #484f58,
+    0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.board-frame-classic {
+  border-radius: 3px;
+  background: #312e2b;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  padding: 6px !important;
+}
+
+.board-frame-starlight {
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 214, 243, 0.35), transparent 40%),
+    linear-gradient(160deg, #4a2870, #2a1838);
+  box-shadow:
+    0 0 0 3px #ff6ad5,
+    0 0 24px rgba(255, 106, 213, 0.25),
+    0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+[data-skin='classic'] .font-display {
+  letter-spacing: 0.02em;
+}
+
+[data-skin='anime'] .font-display {
+  letter-spacing: 0.08em;
+}
+
+[data-skin='slime'] .font-display {
+  letter-spacing: 0.04em;
 }
 
 .square-light {

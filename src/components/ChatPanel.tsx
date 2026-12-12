@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { quickReplies } from '../lib/banter'
 import type { ChatMessage } from '../lib/types'
+import type { SkinId } from '../lib/skins'
+import { getSkin } from '../lib/skins'
 
 type Props = {
   messages: ChatMessage[]
   onSend: (text: string) => void
+  skinId: SkinId
   compact?: boolean
 }
 
-export function ChatPanel({ messages, onSend, compact }: Props) {
+export function ChatPanel({ messages, onSend, skinId, compact }: Props) {
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+  const skin = getSkin(skinId)
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -26,15 +30,15 @@ export function ChatPanel({ messages, onSend, compact }: Props) {
   return (
     <div
       className={[
-        'flex flex-col overflow-hidden border border-[var(--brass-dim)]/40 bg-[#160f0b]/88',
+        'flex flex-col overflow-hidden border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_88%,transparent)]',
         compact ? 'h-52' : 'h-full min-h-64',
       ].join(' ')}
     >
       <div className="flex items-center justify-between border-b border-[var(--brass-dim)]/30 px-3 py-2">
         <p className="font-display text-xs tracking-[0.2em] text-[var(--brass)] uppercase">
-          Arena Chat
+          {skinId === 'anime' ? 'Stage Chat☆' : skinId === 'slime' ? 'Slime Chat' : 'Arena Chat'}
         </p>
-        <span className="text-[11px] text-[var(--parchment-dim)]">도발 환영</span>
+        <span className="text-[11px] text-[var(--parchment-dim)]">{skin.nameKo}</span>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-2">
         {messages.map((m) => (
@@ -46,7 +50,7 @@ export function ChatPanel({ messages, onSend, compact }: Props) {
                 ? 'ml-auto bg-[var(--ember)]/25 text-[var(--parchment)]'
                 : m.from === 'herald'
                   ? 'mx-auto bg-transparent text-center text-[var(--brass)] italic'
-                  : 'mr-auto bg-[#2a1c14] text-[var(--parchment)]',
+                  : 'mr-auto bg-[var(--ink-soft)] text-[var(--parchment)]',
             ].join(' ')}
           >
             {m.from !== 'you' && m.from !== 'herald' && (
@@ -60,7 +64,7 @@ export function ChatPanel({ messages, onSend, compact }: Props) {
         <div ref={endRef} />
       </div>
       <div className="flex flex-wrap gap-1.5 border-t border-[var(--brass-dim)]/20 px-2 py-2">
-        {quickReplies().map((q) => (
+        {quickReplies(skinId).map((q) => (
           <button
             key={q}
             type="button"
@@ -82,11 +86,11 @@ export function ChatPanel({ messages, onSend, compact }: Props) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="채팅 입력…"
-          className="min-w-0 flex-1 rounded-sm border border-[var(--brass-dim)]/40 bg-[#0f0a08] px-3 py-2 text-sm text-[var(--parchment)] outline-none placeholder:text-[var(--parchment-dim)]/50 focus:border-[var(--brass)]"
+          className="min-w-0 flex-1 rounded-sm border border-[var(--brass-dim)]/40 bg-[var(--ink)] px-3 py-2 text-sm text-[var(--parchment)] outline-none placeholder:text-[var(--parchment-dim)]/50 focus:border-[var(--brass)]"
         />
         <button
           type="submit"
-          className="rounded-sm bg-[var(--ember)] px-3 py-2 text-sm font-semibold text-[#1a0e08]"
+          className="rounded-sm bg-[var(--ember)] px-3 py-2 text-sm font-semibold text-[var(--ink)]"
         >
           전송
         </button>

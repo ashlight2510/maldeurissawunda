@@ -1,5 +1,8 @@
+import { isSkinId, type SkinId } from './skins'
+
 const PREMIUM_KEY = 'battleboard_premium'
 const NAME_KEY = 'battleboard_player_name'
+const SKIN_KEY = 'battleboard_skin'
 
 export function isPremium(): boolean {
   try {
@@ -28,6 +31,23 @@ export function getPlayerName(): string {
 export function setPlayerName(name: string) {
   try {
     localStorage.setItem(NAME_KEY, name.trim() || '도전자')
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getSkinId(): SkinId {
+  try {
+    const value = localStorage.getItem(SKIN_KEY) || 'mac1988'
+    return isSkinId(value) ? value : 'mac1988'
+  } catch {
+    return 'mac1988'
+  }
+}
+
+export function setSkinId(id: SkinId) {
+  try {
+    localStorage.setItem(SKIN_KEY, id)
   } catch {
     /* ignore */
   }

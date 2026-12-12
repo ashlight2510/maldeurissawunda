@@ -6,6 +6,7 @@ import { ChatPanel } from './ChatPanel'
 import { AdBanner } from './AdBanner'
 import {
   combatLine,
+  mateLine,
   openingLine,
   rivalLine,
   rivalReplyTo,
@@ -20,6 +21,7 @@ import type {
   LastMove,
   PieceType,
 } from '../lib/types'
+import { getSkin, type SkinId } from '../lib/skins'
 import { MessageCircle, RotateCcw, Home } from 'lucide-react'
 
 type Props = {
@@ -27,6 +29,7 @@ type Props = {
   difficulty: Difficulty
   premium: boolean
   playerName: string
+  skinId: SkinId
   onExit: () => void
   onOpenPremium: () => void
 }
@@ -40,9 +43,11 @@ export function GameScreen({
   difficulty,
   premium,
   playerName,
+  skinId,
   onExit,
   onOpenPremium,
 }: Props) {
+  const skin = getSkin(skinId)
   const [chess] = useState(() => new Chess())
   const [, setTick] = useState(0)
   const refresh = () => setTick((t) => t + 1)
@@ -56,7 +61,7 @@ export function GameScreen({
     {
       id: uid(),
       from: 'herald',
-      text: openingLine(),
+      text: openingLine(skinId),
       at: Date.now(),
     },
   ])
@@ -93,19 +98,19 @@ export function GameScreen({
       else playMove()
       if (chess.isCheckmate()) {
         playWin()
-        pushChat('herald', statusAfterMate(chess))
+        pushChat('herald', mateLine(skinId, chess.turn() === 'w'))
       } else if (chess.isCheck()) {
         playCheck()
-        pushChat('herald', '체크!')
+        pushChat('herald', skinId === 'anime' ? '체크☆' : skinId === 'slime' ? '체크 보잉!' : '체크!')
       }
       if (wasCapture && attackerType) {
-        pushChat('piece', combatLine(attackerType))
+        pushChat('piece', combatLine(skinId, attackerType))
       }
       if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
         pendingAi.current = true
       }
     },
-    [chess, mode, pushChat],
+    [chess, mode, pushChat, skinId],
   )
 
   const applyMove = useCallback(
@@ -183,19 +188,18 @@ export function GameScreen({
       if (!move) return
       applyMove(move.from as Square, move.to as Square)
       if (Math.random() < 0.45) {
-        pushChat('rival', rivalLine())
+        pushChat('rival', rivalLine(skinId))
       }
     }, 650)
 
     return () => {
       cancelled = true
       window.clearTimeout(timer)
-      // If StrictMode aborts before the move, re-arm AI.
       if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
         pendingAi.current = true
       }
     }
-  }, [busy, combat, chess.fen(), mode, difficulty, applyMove, pushChat])
+  }, [busy, combat, chess.fen(), mode, difficulty, applyMove, pushChat, skinId])
 
   const resetBoard = () => {
     chess.reset()
@@ -205,13 +209,13 @@ export function GameScreen({
     setBusy(false)
     pendingAi.current = false
     refresh()
-    pushChat('herald', '새 결투가 시작되었다.')
+    pushChat('herald', openingLine(skinId))
   }
 
   const onSendChat = (text: string) => {
     pushChat('you', text)
     window.setTimeout(() => {
-      pushChat('rival', rivalReplyTo(text))
+      pushChat('rival', rivalReplyTo(skinId, text))
     }, 500 + Math.random() * 700)
   }
 
@@ -231,7 +235,9 @@ export function GameScreen({
         </button>
         <div className="min-w-0 text-center">
           <p className="font-display text-[11px] tracking-[0.22em] text-[var(--brass)] uppercase">
-            {mode === 'ai' ? `vs AI · ${difficulty}` : 'Local Duel'}
+            {skin.nameKo}
+            {' · '}
+            {mode === 'ai' ? `AI · ${difficulty}` : 'Local'}
           </p>
           <p className="truncate text-sm text-[var(--parchment)]">{statusText}</p>
         </div>
@@ -263,15 +269,16 @@ export function GameScreen({
             selected={selected}
             legalTargets={legalTargets}
             lastMove={lastMove}
+            skinId={skinId}
             disabled={busy || (mode === 'ai' && chess.turn() === 'b')}
             onSquareClick={onSquareClick}
           />
-          <CombatOverlay event={combat} onDone={onCombatDone} />
+          <CombatOverlay event={combat} skinId={skinId} onDone={onCombatDone} />
         </div>
 
         {chatOpen && (
           <div className="w-full lg:sticky lg:top-3 lg:w-[340px] lg:shrink-0">
-            <ChatPanel messages={messages} onSend={onSendChat} compact />
+            <ChatPanel messages={messages} onSend={onSendChat} skinId={skinId} compact />
           </div>
         )}
       </div>
@@ -279,10 +286,4 @@ export function GameScreen({
       {!premium && <AdBanner onUpgrade={onOpenPremium} />}
     </div>
   )
-}
-
-function statusAfterMate(chess: Chess) {
-  return chess.turn() === 'w'
-    ? '흑이 왕을 쓰러뜨렸다. 아레나가 침묵한다.'
-    : '백이 왕을 쓰러뜨렸다. 횃불이 환호한다.'
 }

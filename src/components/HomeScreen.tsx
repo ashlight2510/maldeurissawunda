@@ -3,16 +3,27 @@ import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
 import { Crown, Swords, Users, Sparkles } from 'lucide-react'
+import { SkinPicker } from './SkinPicker'
+import { getSkin, type SkinId } from '../lib/skins'
 
 type Props = {
   premium: boolean
+  skinId: SkinId
+  onSkinChange: (id: SkinId) => void
   onStart: (mode: GameMode, difficulty: Difficulty) => void
   onOpenPremium: () => void
 }
 
-export function HomeScreen({ premium, onStart, onOpenPremium }: Props) {
+export function HomeScreen({
+  premium,
+  skinId,
+  onSkinChange,
+  onStart,
+  onOpenPremium,
+}: Props) {
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
+  const skin = getSkin(skinId)
 
   return (
     <div className="grain relative flex min-h-dvh flex-col overflow-hidden">
@@ -25,7 +36,7 @@ export function HomeScreen({ premium, onStart, onOpenPremium }: Props) {
       >
         <div className="flex items-center justify-between">
           <p className="font-display text-[11px] tracking-[0.35em] text-[var(--brass)] uppercase">
-            Est. 1988 spirit
+            {skin.accentLabel}
           </p>
           <button
             type="button"
@@ -57,12 +68,16 @@ export function HomeScreen({ premium, onStart, onOpenPremium }: Props) {
             Battleboard
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
-            매킨토시 배틀 체스처럼, 말이 직접 싸우는 가벼운 아레나. 채팅으로 도발하고, 광고는
-            프리미엄으로 끄세요.
+            스킨마다 말·보드·전투 연출이 달라요. 지금 테마는{' '}
+            <span className="text-[var(--brass)]">{skin.nameKo}</span>.
           </p>
         </motion.div>
 
-        <label className="mt-8 block text-xs tracking-wide text-[var(--brass-dim)] uppercase">
+        <div className="mt-7">
+          <SkinPicker value={skinId} onChange={onSkinChange} />
+        </div>
+
+        <label className="mt-6 block text-xs tracking-wide text-[var(--brass-dim)] uppercase">
           플레이어 이름
           <input
             value={name}
@@ -70,7 +85,7 @@ export function HomeScreen({ premium, onStart, onOpenPremium }: Props) {
               setName(e.target.value)
               setPlayerName(e.target.value)
             }}
-            className="mt-2 w-full border border-[var(--brass-dim)]/40 bg-[#120c09]/80 px-3 py-2.5 text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
+            className="mt-2 w-full border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] px-3 py-2.5 text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
           />
         </label>
 
@@ -105,7 +120,7 @@ export function HomeScreen({ premium, onStart, onOpenPremium }: Props) {
           <button
             type="button"
             onClick={() => onStart('ai', difficulty)}
-            className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3.5 font-display tracking-wide text-[#1a0e08]"
+            className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3.5 font-display tracking-wide text-[var(--ink)]"
           >
             <Swords size={18} />
             AI와 결투

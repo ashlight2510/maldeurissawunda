@@ -2,8 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { HomeScreen } from './components/HomeScreen'
 import { GameScreen } from './components/GameScreen'
 import { PremiumModal } from './components/PremiumModal'
-import { getPlayerName, isPremium, setPremium } from './lib/storage'
+import {
+  getPlayerName,
+  getSkinId,
+  isPremium,
+  setPremium,
+  setSkinId as persistSkin,
+} from './lib/storage'
 import { unlockAudio } from './lib/sound'
+import { applySkinVars, type SkinId } from './lib/skins'
 import type { Difficulty, GameMode, Screen } from './lib/types'
 
 export default function App() {
@@ -14,10 +21,20 @@ export default function App() {
   const [premium, setPremiumState] = useState(false)
   const [premiumOpen, setPremiumOpen] = useState(false)
   const [playerName, setPlayerNameState] = useState('도전자')
+  const [skinId, setSkinIdState] = useState<SkinId>('mac1988')
 
   useEffect(() => {
     setPremiumState(isPremium())
     setPlayerNameState(getPlayerName())
+    const saved = getSkinId()
+    setSkinIdState(saved)
+    applySkinVars(saved)
+  }, [])
+
+  const onSkinChange = useCallback((id: SkinId) => {
+    setSkinIdState(id)
+    persistSkin(id)
+    applySkinVars(id)
   }, [])
 
   const startGame = useCallback((nextMode: GameMode, nextDifficulty: Difficulty) => {
@@ -40,17 +57,20 @@ export default function App() {
       {screen === 'home' && (
         <HomeScreen
           premium={premium}
+          skinId={skinId}
+          onSkinChange={onSkinChange}
           onStart={startGame}
           onOpenPremium={() => setPremiumOpen(true)}
         />
       )}
       {screen === 'game' && (
         <GameScreen
-          key={gameId}
+          key={`${gameId}-${skinId}`}
           mode={mode}
           difficulty={difficulty}
           premium={premium}
           playerName={playerName}
+          skinId={skinId}
           onExit={() => setScreen('home')}
           onOpenPremium={() => setPremiumOpen(true)}
         />
