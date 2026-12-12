@@ -1,4 +1,4 @@
-# Battleboard × Supabase (FunKorean/AhaPop 참고)
+# 말들이싸운다 × Supabase (FunKorean/AhaPop 참고)
 
 퍼니코리안(AhaPop)과 같은 패턴입니다.
 

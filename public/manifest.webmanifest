@@ -1,7 +1,7 @@
 {
-  "name": "Battleboard",
-  "short_name": "Battleboard",
-  "description": "1988 Battle Chess inspired arena chess",
+  "name": "말들이싸운다",
+  "short_name": "말들이싸운다",
+  "description": "말이 직접 싸우는 아레나 체스",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a120c",

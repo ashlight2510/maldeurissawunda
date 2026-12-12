@@ -77,7 +77,7 @@ export function HomeScreen({
             </motion.div>
           </div>
           <h1 className="font-display text-center text-5xl leading-none text-[var(--parchment)] sm:text-6xl">
-            Battleboard
+            말들이싸운다
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
             랜덤 매칭으로 바로 붙고, 아레나 점수로 랭크가 오릅니다. 테마는{' '}

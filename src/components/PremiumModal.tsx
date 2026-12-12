@@ -18,7 +18,7 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
         className="w-full max-w-md border border-[var(--brass-dim)] bg-[#17100c] p-5 shadow-2xl"
       >
         <p className="font-display text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
-          Battleboard Premium
+          말들이싸운다 Premium
         </p>
         <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">광고 없는 아레나</h2>
         <p className="mt-2 text-sm text-[var(--parchment-dim)]">
