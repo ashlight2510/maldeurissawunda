@@ -23,7 +23,8 @@ chess.funnyfunny.cloud.   CNAME   ashlight2510.github.io.
 GitHub → repo **Settings → Pages**에서 Custom domain `chess.funnyfunny.cloud` + **Enforce HTTPS**.
 
 DNS CNAME은 이미 `ashlight2510.github.io`로 맞습니다. 커스텀 인증서가 아직 없으면 Settings → Pages에서 도메인을 한 번 지웠다 다시 저장하면 발급이 다시 시작됩니다.  
-(현재 API/`GITHUB_TOKEN`으로는 PUT `/pages`가 403이라, Enforce HTTPS는 UI에서 켜거나 repo secret `PAGES_ADMIN_TOKEN`(admin PAT)을 넣은 뒤 Actions → **Enable Pages HTTPS**를 돌리면 됩니다.)
+(현재 API/`GITHUB_TOKEN`으로는 PUT `/pages`가 403이라, Enforce HTTPS는 UI에서 켜거나 repo secret `PAGES_ADMIN_TOKEN`(admin PAT)을 넣은 뒤 Actions → **Enable Pages HTTPS** / **Remount Pages Domain**을 돌리면 됩니다.  
+인증서가 안 뜨면 Settings → Pages에서 커스텀 도메인을 지웠다 다시 `chess.funnyfunny.cloud`로 저장하세요.)
 
 ## 배포 흐름
 

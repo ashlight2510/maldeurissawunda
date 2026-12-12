@@ -5,8 +5,8 @@ Separate Auth + DB from AhaPop / FunKorean (`ahapop`). Site URL is `https://ches
 
 Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret (or a signed-in JWT).
 
-**Applied on remote:** migrations `001`–`006` + Edge Function `battle-push-move`.  
-Includes Arena leaderboard (`battle_leaderboard`) and room lobby (`battle_list_rooms`).
+**Applied on remote:** migrations `001`–`007` + Edge Function `battle-push-move`.  
+Includes Arena leaderboard (`battle_leaderboard`), room lobby (`battle_list_rooms`), and server Elo settle (`battle_settle_ranked`).
 
 Dashboard: https://supabase.com/dashboard/project/aepbywgzftihtnnyybeh
 
@@ -28,7 +28,8 @@ Migrations live in `supabase/migrations/`:
 3. `003_chat_and_profiles.sql` — in-match chat + profile sync  
 4. `004_auth_jwt_player.sql` — signed-in users authorize as `auth.uid()`  
 5. `005_leaderboard.sql` — public Arena Score top list (`battle_leaderboard`)  
-6. `006_room_lobby.sql` — open friend-room lobby (`battle_list_rooms`)
+6. `006_room_lobby.sql` — open friend-room lobby (`battle_list_rooms`)  
+7. `007_server_elo_settle.sql` — authoritative ranked settle (`battle_settle_ranked`)
 
 ```bash
 npx supabase link --project-ref aepbywgzftihtnnyybeh
