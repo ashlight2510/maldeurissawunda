@@ -67,7 +67,7 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
             exit={{ scale: 0.92, opacity: 0 }}
             transition={{ duration: phase === 'clash' ? 0.35 : 0.45 }}
           >
-            <p className="font-display text-center text-sm tracking-[0.25em] text-[var(--brass)] uppercase">
+            <p className="font-pixel text-center text-[10px] text-[var(--brass)] uppercase">
               {skin.combatTitle}
             </p>
             <p className="text-center text-[11px] text-[var(--parchment-dim)]">

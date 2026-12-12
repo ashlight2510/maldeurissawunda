@@ -9,6 +9,7 @@ import {
   pollMatchStatus,
 } from '../lib/matchClient'
 import { useI18n } from '../lib/i18n/I18nProvider'
+import { playMatchFound, playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 
 type Props = {
@@ -48,6 +49,8 @@ export function FriendRoomScreen({
       if (cancelled || matchedRef.current) return
       if (statusNow?.state === 'matched') {
         matchedRef.current = true
+        unlockAudio()
+        playMatchFound()
         onMatched({
           match: statusNow.match,
           color: statusNow.color,
@@ -94,6 +97,7 @@ export function FriendRoomScreen({
   }, [phase, playerId, playerName, rating, onMatched, t.roomBadCode])
 
   const startHost = () => {
+    playUiTap()
     const code = makeRoomCode()
     activeCode.current = code
     setRoomCode(code)
@@ -102,6 +106,7 @@ export function FriendRoomScreen({
   }
 
   const startJoin = () => {
+    playUiTap()
     const code = joinInput.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
     if (code.length < 4) {
       setError(t.roomBadCode)
@@ -113,6 +118,7 @@ export function FriendRoomScreen({
   }
 
   const share = async () => {
+    playRoomShare()
     const url = friendShareUrl(roomCode)
     try {
       if (navigator.share) {
@@ -136,6 +142,7 @@ export function FriendRoomScreen({
   }
 
   const copyCode = async () => {
+    playUiTap()
     try {
       await navigator.clipboard.writeText(roomCode)
       setCopied(true)
@@ -146,19 +153,19 @@ export function FriendRoomScreen({
   }
 
   return (
-    <div className="grain relative flex min-h-dvh flex-col items-center justify-center px-5">
+    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col items-center justify-center px-5">
       <motion.div
-        className="w-full max-w-md border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] p-6"
+        className="panel-slab w-full max-w-md p-6"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center text-[var(--brass)]">
           <Users size={28} />
         </div>
-        <p className="font-display text-center text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
+        <p className="font-pixel text-center text-[9px] text-[var(--brass)] uppercase">
           {t.friendRoom}
         </p>
-        <h2 className="font-display mt-2 text-center text-2xl text-[var(--parchment)]">
+        <h2 className="font-display mt-3 text-center text-2xl text-[var(--parchment)]">
           {phase === 'waiting' ? t.roomWaiting : t.roomTitle}
         </h2>
         <p className="mt-3 text-center text-sm text-[var(--parchment-dim)]">{t.roomBody}</p>
@@ -168,7 +175,7 @@ export function FriendRoomScreen({
             <button
               type="button"
               onClick={startHost}
-              className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3 font-display text-[var(--ink)]"
+              className="btn-arena btn-arena-primary flex items-center justify-center gap-2 py-3 font-display"
             >
               <Link2 size={16} />
               {t.roomHost}
@@ -182,13 +189,13 @@ export function FriendRoomScreen({
                     setJoinInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
                   }
                   placeholder="AB12"
-                  className="mt-2 w-full border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] px-3 py-2.5 text-center font-display text-xl tracking-[0.35em] text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
+                  className="panel-slab mt-2 w-full px-3 py-2.5 text-center font-display text-xl tracking-[0.35em] text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
                 />
               </label>
               <button
                 type="button"
                 onClick={startJoin}
-                className="mt-3 w-full border border-[var(--brass)]/60 py-3 font-display text-[var(--brass)]"
+                className="btn-arena btn-arena-ghost mt-3 w-full py-3 font-display"
               >
                 {t.roomJoin}
               </button>
@@ -199,14 +206,14 @@ export function FriendRoomScreen({
         {phase === 'waiting' && (
           <div className="mt-6 text-center">
             <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">{t.roomCode}</p>
-            <p className="font-display mt-2 text-4xl tracking-[0.35em] text-[var(--brass)]">
+            <p className="font-pixel mt-2 text-2xl tracking-[0.2em] text-[var(--brass)] phosphor-pulse sm:text-3xl">
               {roomCode}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => void share()}
-                className="inline-flex items-center gap-2 border border-[var(--brass)]/60 px-3 py-2 text-sm text-[var(--brass)]"
+                className="btn-arena btn-arena-ghost inline-flex items-center gap-2 px-3 py-2 text-sm"
               >
                 <Share2 size={14} />
                 {t.roomShare}
@@ -214,7 +221,7 @@ export function FriendRoomScreen({
               <button
                 type="button"
                 onClick={() => void copyCode()}
-                className="inline-flex items-center gap-2 border border-[var(--brass-dim)]/50 px-3 py-2 text-sm text-[var(--parchment-dim)]"
+                className="btn-arena btn-arena-ghost inline-flex items-center gap-2 px-3 py-2 text-sm text-[var(--parchment-dim)]"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 {copied ? t.roomCopied : t.roomCopy}
@@ -229,10 +236,11 @@ export function FriendRoomScreen({
         <button
           type="button"
           onClick={() => {
+            playUiTap()
             void leaveMatchmaking(playerId)
             onCancel()
           }}
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 border border-[var(--brass-dim)]/50 px-4 py-2 text-sm text-[var(--parchment-dim)]"
+          className="btn-arena btn-arena-ghost mt-6 inline-flex w-full items-center justify-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
         >
           <X size={14} />
           {t.cancel}

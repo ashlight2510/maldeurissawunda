@@ -11,6 +11,7 @@ import {
 } from '../lib/matchClient'
 import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
+import { playMatchFound, playUiTap, unlockAudio } from '../lib/sound'
 import { Swords, X } from 'lucide-react'
 
 export type RankedMatchInfo = {
@@ -62,6 +63,8 @@ export function MatchmakingScreen({
     const finish = (info: RankedMatchInfo) => {
       if (cancelled || matchedRef.current) return
       matchedRef.current = true
+      unlockAudio()
+      playMatchFound()
       onMatched(info)
     }
 
@@ -117,9 +120,9 @@ export function MatchmakingScreen({
   }, [playerId, playerName, rating, onMatched, backend, t])
 
   return (
-    <div className="grain relative flex min-h-dvh flex-col items-center justify-center px-5">
+    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col items-center justify-center px-5">
       <motion.div
-        className="w-full max-w-md border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] p-6 text-center"
+        className="panel-slab w-full max-w-md p-6 text-center"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -130,10 +133,8 @@ export function MatchmakingScreen({
         >
           <Swords size={28} />
         </motion.div>
-        <p className="font-display text-xs tracking-[0.28em] text-[var(--brass)] uppercase">
-          {t.randomMatch}
-        </p>
-        <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">
+        <p className="font-pixel text-[9px] text-[var(--brass)] uppercase">{t.randomMatch}</p>
+        <h2 className="font-display mt-3 text-2xl text-[var(--parchment)]">
           {status}
           {'.'.repeat(dots)}
         </h2>
@@ -152,10 +153,11 @@ export function MatchmakingScreen({
         <button
           type="button"
           onClick={() => {
+            playUiTap()
             void leaveMatchmaking(playerId)
             onCancel()
           }}
-          className="mt-6 inline-flex items-center gap-2 border border-[var(--brass-dim)]/50 px-4 py-2 text-sm text-[var(--parchment-dim)]"
+          className="btn-arena btn-arena-ghost mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
         >
           <X size={14} />
           {t.cancel}

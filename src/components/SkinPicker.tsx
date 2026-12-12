@@ -37,10 +37,10 @@ export function SkinPicker({ value, onChange }: Props) {
               type="button"
               onClick={() => select(skin.id)}
               className={[
-                'min-w-[148px] shrink-0 border px-3 py-3 text-left transition',
+                'btn-arena panel-slab min-w-[148px] shrink-0 px-3 py-3 text-left transition',
                 selected
-                  ? 'border-[var(--brass)] bg-[var(--brass)]/12'
-                  : 'border-[var(--brass-dim)]/35 bg-[#000]/15 hover:border-[var(--brass)]/50',
+                  ? 'border-[var(--brass)] shadow-[0_0_16px_rgba(200,240,106,0.18)]'
+                  : 'opacity-90 hover:opacity-100',
               ].join(' ')}
             >
               <div className="mb-2 flex items-center justify-between gap-2">

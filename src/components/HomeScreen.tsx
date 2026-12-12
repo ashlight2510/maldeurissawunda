@@ -2,13 +2,15 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { Crown, Swords, Users, Sparkles, Zap } from 'lucide-react'
+import { Swords, Users, Sparkles, Zap } from 'lucide-react'
 import { SkinPicker } from './SkinPicker'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
 import { matchBackend } from '../lib/matchClient'
 import { useI18n } from '../lib/i18n/I18nProvider'
+import { playUiTap, unlockAudio } from '../lib/sound'
+import { PieceGlyph } from './PieceGlyph'
 
 type Props = {
   premium: boolean
@@ -38,28 +40,35 @@ export function HomeScreen({
   const backend = matchBackend()
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
 
+  const tap = (fn: () => void) => {
+    unlockAudio()
+    playUiTap()
+    fn()
+  }
+
   return (
-    <div className="grain relative flex min-h-dvh flex-col overflow-hidden">
-      <div className="torch-flicker pointer-events-none absolute top-16 left-[12%] h-40 w-40 rounded-full bg-[var(--ember)]/35" />
-      <div className="torch-flicker pointer-events-none absolute top-28 right-[8%] h-32 w-32 rounded-full bg-[var(--brass)]/20 [animation-delay:1.2s]" />
+    <div className="arena-root grain scanlines crt-vignette relative flex min-h-dvh flex-col overflow-hidden">
+      <div className="torch-flicker pointer-events-none absolute top-10 left-[8%] h-48 w-48 rounded-full bg-[var(--ember)]/30" />
+      <div className="torch-flicker pointer-events-none absolute top-24 right-[4%] h-36 w-36 rounded-full bg-[var(--brass)]/18 [animation-delay:1.2s]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden">
+        <div className="sweep-light absolute top-0 left-0 h-full w-1/3 bg-gradient-to-r from-transparent via-[var(--brass)]/15 to-transparent" />
+      </div>
 
       <header
         className="relative z-10 px-5 pt-6"
         style={{ paddingTop: 'calc(1.5rem + var(--safe-top))' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-display text-[11px] tracking-[0.35em] text-[var(--brass)] uppercase">
-            {skin.accentLabel}
-          </p>
+          <p className="font-pixel text-[9px] text-[var(--brass-dim)] uppercase">{skin.accentLabel}</p>
           <div className="flex flex-wrap items-center gap-2">
             <LanguageSwitcher />
-            <div className="border border-[var(--brass)]/40 px-2.5 py-1 text-[11px] text-[var(--brass)]">
+            <div className="panel-slab px-2.5 py-1 font-pixel text-[8px] text-[var(--brass)]">
               {arenaRating} · {rankTitle(arenaRating)}
             </div>
             <button
               type="button"
-              onClick={onOpenPremium}
-              className="inline-flex items-center gap-1.5 border border-[var(--brass)]/50 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+              onClick={() => tap(onOpenPremium)}
+              className="btn-arena inline-flex items-center gap-1.5 border border-[var(--brass)]/45 px-2.5 py-1 text-[11px] text-[var(--brass)]"
             >
               <Sparkles size={14} />
               {premium ? t.premium : t.removeAds}
@@ -68,46 +77,73 @@ export function HomeScreen({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-5 pb-10">
+      <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pb-10">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          className="mt-4"
+          initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55 }}
         >
-          <div className="mb-6 flex justify-center">
-            <motion.div
-              className="relative"
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <Crown className="h-14 w-14 text-[var(--brass)]" strokeWidth={1.25} />
-            </motion.div>
+          <div className="crt-bezel mx-auto w-full max-w-md">
+            <div className="crt-screen relative px-4 pt-8 pb-6 sm:px-6 sm:pt-10 sm:pb-8">
+              <div className="pointer-events-none absolute inset-x-6 top-3 flex justify-between">
+                <span className="font-pixel text-[7px] text-[var(--brass)]/50">CH.01</span>
+                <span className="font-pixel text-[7px] text-[var(--ember)]/70">LIVE</span>
+              </div>
+
+              <div className="relative z-[1] mb-5 flex justify-center gap-3">
+                <motion.div
+                  animate={{ y: [0, -7, 0], rotate: [0, -4, 0] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <PieceGlyph type="n" color="b" skinId={skinId} className="h-14 w-14" />
+                </motion.div>
+                <motion.div
+                  className="self-center font-pixel text-[10px] text-[var(--ember)]"
+                  animate={{ opacity: [0.4, 1, 0.4], scale: [1, 1.15, 1] }}
+                  transition={{ duration: 1.4, repeat: Infinity }}
+                >
+                  VS
+                </motion.div>
+                <motion.div
+                  animate={{ y: [0, -7, 0], rotate: [0, 4, 0] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
+                >
+                  <PieceGlyph type="q" color="w" skinId={skinId} className="h-14 w-14" />
+                </motion.div>
+              </div>
+
+              <h1 className="brand-hero phosphor-pulse relative z-[1]">{t.brand}</h1>
+              <p className="relative z-[1] mx-auto mt-4 max-w-xs text-center text-sm text-[var(--parchment-dim)]">
+                {tf(t.tagline, {
+                  skin: skinLabel,
+                  backend:
+                    backend === 'supabase' ? t.matchBackendSupabase : t.matchBackendLocal,
+                })
+                  .split(skinLabel)
+                  .map((part, i, arr) =>
+                    i < arr.length - 1 ? (
+                      <span key={i}>
+                        {part}
+                        <span className="text-[var(--brass)]">{skinLabel}</span>
+                      </span>
+                    ) : (
+                      <span key={i}>{part}</span>
+                    ),
+                  )}
+              </p>
+            </div>
           </div>
-          <h1 className="font-display text-center text-4xl leading-none text-[var(--parchment)] sm:text-5xl">
-            {t.brand}
-          </h1>
-          <p className="mx-auto mt-4 max-w-sm text-center text-[var(--parchment-dim)]">
-            {tf(t.tagline, {
-              skin: skinLabel,
-              backend:
-                backend === 'supabase' ? t.matchBackendSupabase : t.matchBackendLocal,
-            })
-              .split(skinLabel)
-              .map((part, i, arr) =>
-                i < arr.length - 1 ? (
-                  <span key={i}>
-                    {part}
-                    <span className="text-[var(--brass)]">{skinLabel}</span>
-                  </span>
-                ) : (
-                  <span key={i}>{part}</span>
-                ),
-              )}
-          </p>
         </motion.div>
 
-        <div className="mt-7">
-          <SkinPicker value={skinId} onChange={onSkinChange} />
+        <div className="mt-6">
+          <SkinPicker
+            value={skinId}
+            onChange={(id) => {
+              playUiTap()
+              onSkinChange(id)
+            }}
+          />
         </div>
 
         <label className="mt-6 block text-xs tracking-wide text-[var(--brass-dim)] uppercase">
@@ -118,14 +154,12 @@ export function HomeScreen({
               setName(e.target.value)
               setPlayerName(e.target.value)
             }}
-            className="mt-2 w-full border border-[var(--brass-dim)]/40 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] px-3 py-2.5 text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
+            className="panel-slab mt-2 w-full px-3 py-2.5 text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
           />
         </label>
 
         <div className="mt-5">
-          <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
-            {t.aiDifficulty}
-          </p>
+          <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">{t.aiDifficulty}</p>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {(
               [
@@ -137,9 +171,12 @@ export function HomeScreen({
               <button
                 key={id}
                 type="button"
-                onClick={() => setDifficulty(id)}
+                onClick={() => {
+                  playUiTap()
+                  setDifficulty(id)
+                }}
                 className={[
-                  'border py-2 text-sm',
+                  'btn-arena border py-2 text-sm',
                   difficulty === id
                     ? 'border-[var(--brass)] bg-[var(--brass)]/15 text-[var(--brass)]'
                     : 'border-[var(--brass-dim)]/35 text-[var(--parchment-dim)]',
@@ -154,32 +191,32 @@ export function HomeScreen({
         <div className="mt-6 grid gap-3">
           <button
             type="button"
-            onClick={onRanked}
-            className="flex items-center justify-center gap-2 bg-[var(--ember)] py-3.5 font-display tracking-wide text-[var(--ink)]"
+            onClick={() => tap(onRanked)}
+            className="btn-arena btn-arena-primary flex items-center justify-center gap-2 py-3.5 font-display tracking-wide"
           >
             <Zap size={18} />
             {t.rankedMatch}
           </button>
           <button
             type="button"
-            onClick={() => onStart('ai', difficulty)}
-            className="flex items-center justify-center gap-2 border border-[var(--brass)]/60 py-3.5 font-display tracking-wide text-[var(--brass)]"
+            onClick={() => tap(() => onStart('ai', difficulty))}
+            className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3.5 font-display tracking-wide"
           >
             <Swords size={18} />
             {t.vsAi}
           </button>
           <button
             type="button"
-            onClick={() => onStart('local', difficulty)}
-            className="flex items-center justify-center gap-2 border border-[var(--brass-dim)]/50 py-3 font-display tracking-wide text-[var(--parchment-dim)]"
+            onClick={() => tap(() => onStart('local', difficulty))}
+            className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3 font-display tracking-wide text-[var(--parchment-dim)]"
           >
             <Users size={18} />
             {t.localTwo}
           </button>
           <button
             type="button"
-            onClick={onFriendRoom}
-            className="flex items-center justify-center gap-2 border border-[var(--brass)]/40 py-3 font-display tracking-wide text-[var(--parchment)]"
+            onClick={() => tap(onFriendRoom)}
+            className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3 font-display tracking-wide"
           >
             <Users size={18} />
             {t.friendRoom}

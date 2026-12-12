@@ -422,7 +422,7 @@ export function GameScreen({
     (isRanked && chess.turn() !== myColor)
 
   return (
-    <div className="grain relative flex min-h-dvh flex-col">
+    <div className="arena-root grain relative flex min-h-dvh flex-col">
       <header
         className="relative z-10 flex items-center justify-between gap-2 px-3 py-3"
         style={{ paddingTop: 'calc(0.75rem + var(--safe-top))' }}
