@@ -25,7 +25,7 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 ### B. 웹 호스트 (GitHub Pages)
 
 - [deploy-chess-cloud.md](./deploy-chess-cloud.md)
-- Repo: `ashlight2510/chess`
+- Repo: `ashlight2510/maldeurissawunda`
 - DNS: `chess.funnyfunny.cloud` → CNAME `ashlight2510.github.io`
 - `main` push → Actions 자동 배포
 

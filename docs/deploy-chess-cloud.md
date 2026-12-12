@@ -4,7 +4,7 @@
 
 | | |
 |--|--|
-| Repo | https://github.com/ashlight2510/chess |
+| Repo | https://github.com/ashlight2510/maldeurissawunda |
 | Domain | `chess.funnyfunny.cloud` |
 | Online DB | Supabase (ahapop 프로젝트) — 정적 호스트와 별개 |
 
