@@ -122,6 +122,38 @@ export async function sbJoinRoom(input: {
   return null
 }
 
+export type LobbyRoom = {
+  roomCode: string
+  hostName: string
+  hostRating: number
+  joinedAt: string
+}
+
+export async function sbListRooms(limit = 24): Promise<LobbyRoom[]> {
+  const sb = tryCreateClient()
+  if (!sb) return []
+  const { data, error } = await sb.rpc('battle_list_rooms', { p_limit: limit })
+  if (error || !data) return []
+  const payload = data as {
+    ok?: boolean
+    rooms?: Array<{
+      room_code?: string
+      host_name?: string
+      host_rating?: number
+      joined_at?: string
+    }> | null
+  }
+  const rows = Array.isArray(payload?.rooms) ? payload.rooms : []
+  return rows
+    .filter((r) => r.room_code && String(r.room_code).length >= 4)
+    .map((r) => ({
+      roomCode: String(r.room_code).toUpperCase(),
+      hostName: String(r.host_name || 'Host').slice(0, 24),
+      hostRating: Math.round(Number(r.host_rating) || 1000),
+      joinedAt: String(r.joined_at || new Date().toISOString()),
+    }))
+}
+
 export async function sbAbortMatch(playerId: string) {
   const sb = tryCreateClient()
   if (!sb) return

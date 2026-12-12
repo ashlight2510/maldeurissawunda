@@ -7,8 +7,12 @@ import {
   sbGetActiveMatch,
   sbJoinRoom,
   sbLeaveQueue,
+  sbListRooms,
   sbPushMove,
+  type LobbyRoom,
 } from './supabaseMatch'
+
+export type { LobbyRoom }
 
 export type MatchColor = 'w' | 'b'
 
@@ -122,6 +126,11 @@ export function friendShareUrl(roomCode: string) {
   const url = new URL(window.location.href)
   url.searchParams.set('room', roomCode)
   return url.toString()
+}
+
+export async function listOpenRooms(limit = 24): Promise<LobbyRoom[]> {
+  if (isSupabaseConfigured()) return sbListRooms(limit)
+  return []
 }
 
 export async function leaveMatchmaking(playerId: string) {

@@ -41,6 +41,12 @@ export type Dict = {
   roomCopyFail: string
   roomHint: string
   roomBadCode: string
+  roomLobby: string
+  roomLobbyEmpty: string
+  roomLobbyOffline: string
+  roomLobbyRefresh: string
+  roomJoinNow: string
+  roomWaitingYou: string
   matching: string
   skinTheme: string
   skinOn: string
@@ -175,6 +181,12 @@ export const DICT: Record<UiLocale, Dict> = {
     roomCopyFail: '클립보드에 넣지 못했어요. 코드를 직접 보내 주세요.',
     roomHint: '상대가 같은 링크를 열면 바로 붙습니다.',
     roomBadCode: '방 코드는 영문·숫자 4~6자예요.',
+    roomLobby: '열린 방',
+    roomLobbyEmpty: '지금 열린 방이 없어요. 방을 만들어 보세요.',
+    roomLobbyOffline: '온라인 연결 후 방 목록이 열려요. 코드로도 입장할 수 있어요.',
+    roomLobbyRefresh: '새로고침',
+    roomJoinNow: '입장',
+    roomWaitingYou: '상대 기다리는 중 · 목록에도 올라가요',
     matching: '매칭',
     skinTheme: '테마',
     skinOn: '선택됨',
@@ -311,6 +323,12 @@ export const DICT: Record<UiLocale, Dict> = {
     roomCopyFail: 'Could not copy. Send the code yourself.',
     roomHint: 'Starts when your friend opens the same link.',
     roomBadCode: 'Use 4–6 letters or numbers.',
+    roomLobby: 'Open rooms',
+    roomLobbyEmpty: 'No open rooms right now. Create one.',
+    roomLobbyOffline: 'Room list needs online. You can still join with a code.',
+    roomLobbyRefresh: 'Refresh',
+    roomJoinNow: 'Join',
+    roomWaitingYou: 'Waiting for a guest · also listed in the lobby',
     matching: 'Matchmaking',
     skinTheme: 'Theme',
     skinOn: 'Selected',
