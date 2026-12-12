@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
       <select
         value={locale}
         onChange={(e) => setLocale(e.target.value as UiLocale)}
-        className="border border-[var(--brass-dim)]/50 bg-[var(--ink)] px-2 py-1 text-[var(--parchment)] outline-none"
+        className="ui-chip px-2 py-1 text-[var(--parchment)] outline-none"
       >
         {(Object.keys(LABELS) as UiLocale[]).map((code) => (
           <option key={code} value={code}>

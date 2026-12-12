@@ -65,10 +65,17 @@ export function HomeScreen({
     fn()
   }
 
+  const noisyFx = skinId === 'mac1988' || skinId === 'pixel' || skinId === 'adult'
+
   return (
-    <div className="arena-root grain scanlines crt-vignette relative flex min-h-dvh flex-col">
-      <div className="torch-flicker pointer-events-none absolute top-10 left-[8%] h-48 w-48 rounded-full bg-[var(--ember)]/25" />
-      <div className="torch-flicker pointer-events-none absolute top-28 right-[6%] h-36 w-36 rounded-full bg-[var(--brass)]/14 [animation-delay:1.2s]" />
+    <div
+      className={[
+        'arena-root relative flex min-h-dvh flex-col',
+        noisyFx ? 'grain scanlines crt-vignette' : 'grain',
+      ].join(' ')}
+    >
+      <div className="pointer-events-none absolute top-10 left-[8%] h-56 w-56 rounded-full bg-[var(--ember)]/18 blur-3xl" />
+      <div className="pointer-events-none absolute top-32 right-[4%] h-44 w-44 rounded-full bg-[var(--brass)]/12 blur-3xl" />
 
       <section
         className="relative z-10 flex min-h-dvh flex-col px-5"
@@ -77,13 +84,13 @@ export function HomeScreen({
         <header className="flex flex-wrap items-center justify-between gap-2">
           <LanguageSwitcher />
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] text-[var(--brass)]">
+            <p className="ui-chip px-2.5 py-1 text-[11px] text-[var(--brass)]">
               {arenaRating} · {rankTitle(arenaRating)}
             </p>
             <button
               type="button"
               onClick={() => tap(() => setSettingsOpen(true))}
-              className="btn-arena border border-[var(--brass)]/45 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+              className="btn-arena btn-arena-ghost px-2.5 py-1 text-[11px]"
               aria-haspopup="dialog"
               aria-expanded={settingsOpen}
             >
@@ -95,7 +102,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => tap(onOpenPremium)}
-              className="btn-arena border border-[var(--brass)]/45 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+              className="btn-arena btn-arena-ghost px-2.5 py-1 text-[11px]"
             >
               {premium ? t.premium : t.removeAds}
             </button>
@@ -112,7 +119,7 @@ export function HomeScreen({
             transition={{ duration: 0.45, delay: 0.05 }}
           >
             <ArenaIdleStage skinId={skinId} />
-            <p className="mt-2 text-center font-pixel text-[8px] text-[var(--brass-dim)]">
+            <p className="mt-2 text-center text-[11px] tracking-wide text-[var(--brass-dim)]">
               {skinLabel}
               {name.trim() ? ` · ${name.trim()}` : ''}
             </p>

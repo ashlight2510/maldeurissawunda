@@ -549,13 +549,13 @@ export function GameScreen({
         <button
           type="button"
           onClick={leave}
-          className="inline-flex items-center gap-1 border border-[var(--brass-dim)]/40 px-2.5 py-1.5 text-xs text-[var(--parchment-dim)]"
+          className="btn-arena btn-arena-ghost inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
         >
           <Home size={14} />
           {t.lobby}
         </button>
         <div className="min-w-0 text-center">
-          <p className="font-display text-[11px] tracking-[0.22em] text-[var(--brass)] uppercase">
+          <p className="font-display text-[11px] tracking-[0.18em] text-[var(--brass)] uppercase">
             {skin.nameKo}
             {' · '}
             {mode === 'ranked'
@@ -585,7 +585,7 @@ export function GameScreen({
               setBoardSizeId(next)
             }}
             disabled={boardSizeId === 's'}
-            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)] disabled:opacity-35"
+            className="ui-chip p-2 disabled:opacity-35"
             aria-label={t.boardSmaller}
             title={t.boardSmaller}
           >
@@ -600,7 +600,7 @@ export function GameScreen({
               setBoardSizeId(next)
             }}
             disabled={boardSizeId === 'xl'}
-            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)] disabled:opacity-35"
+            className="ui-chip p-2 disabled:opacity-35"
             aria-label={t.boardBigger}
             title={t.boardBigger}
           >
@@ -609,7 +609,7 @@ export function GameScreen({
           <button
             type="button"
             onClick={() => setChatOpen((v) => !v)}
-            className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
+            className="ui-chip p-2"
             aria-label="채팅"
           >
             <MessageCircle size={16} />
@@ -618,7 +618,7 @@ export function GameScreen({
             <button
               type="button"
               onClick={resetBoard}
-              className="border border-[var(--brass-dim)]/40 p-2 text-[var(--parchment-dim)]"
+              className="ui-chip p-2"
               aria-label="다시"
             >
               <RotateCcw size={16} />
