@@ -28,10 +28,10 @@ export function isBoardSizeId(value: string): value is BoardSizeId {
 
 export function getBoardSizeId(): BoardSizeId {
   try {
-    const value = localStorage.getItem(BOARD_SIZE_KEY) || 'm'
-    return isBoardSizeId(value) ? value : 'm'
+    const value = localStorage.getItem(BOARD_SIZE_KEY) || 'xl'
+    return isBoardSizeId(value) ? value : 'xl'
   } catch {
-    return 'm'
+    return 'xl'
   }
 }
 

@@ -102,7 +102,7 @@ export function ChessBoard({
   skinId,
   killCamSquare = null,
   disabled,
-  maxSizePx = 560,
+  maxSizePx = 920,
   onSquareClick,
   onAttemptMove,
 }: Props) {
