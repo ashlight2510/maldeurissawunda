@@ -99,6 +99,8 @@ export type Dict = {
   combatBattleChess: string
   softAdult: string
   tauntWelcome: string
+  onlineReady: string
+  offlinePractice: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -199,6 +201,8 @@ export const DICT: Record<UiLocale, Dict> = {
     combatBattleChess: '한판 붙는다',
     softAdult: '19+ 연출',
     tauntWelcome: '도발 OK',
+    onlineReady: '온라인 매칭 연결됨',
+    offlinePractice: '연습 모드 · 온라인은 설정 후',
   },
   en: {
     brand: 'Pieces Fight',
@@ -297,6 +301,8 @@ export const DICT: Record<UiLocale, Dict> = {
     combatBattleChess: 'They clash',
     softAdult: '19+ scene',
     tauntWelcome: 'Trash talk OK',
+    onlineReady: 'Online matchmaking ready',
+    offlinePractice: 'Practice mode · add Supabase for online',
   },
 }
 

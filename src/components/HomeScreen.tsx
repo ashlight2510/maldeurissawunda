@@ -10,6 +10,7 @@ import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap, unlockAudio } from '../lib/sound'
+import { isSupabaseConfigured } from '../lib/supabase/client'
 
 type Props = {
   premium: boolean
@@ -122,6 +123,9 @@ export function HomeScreen({
               <Swords size={18} />
               {t.vsAi}
             </button>
+            <p className="text-center text-[10px] tracking-wide text-[var(--brass-dim)]">
+              {isSupabaseConfigured() ? t.onlineReady : t.offlinePractice}
+            </p>
           </motion.div>
 
           <button

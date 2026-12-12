@@ -1,45 +1,53 @@
-# 출시 준비 체크리스트
+# 출시 로드맵 — 웹 먼저, Android 나중
 
-웹(`chess.funnyfunny.cloud`) 먼저 → Android 스토어 순서.
+품질은 출시 후에도 계속 손본다. 순서는 고정.
 
-## A. Supabase (온라인 대국 / 채팅)
+```
+Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루프  →  Android 스토어
+```
 
-1. Supabase 프로젝트 준비 (전용 권장, FunKorean과 공유해도 됨)
-2. SQL Editor에서 순서대로 실행:
+## Phase 1 — 웹 올리기 (지금)
+
+### A. Supabase (온라인 대국/채팅)
+
+1. 프로젝트 준비
+2. SQL 순서 실행:
    - `supabase/migrations/001_battleboard_match.sql`
    - `supabase/migrations/002_friend_rooms.sql`
    - `supabase/migrations/003_chat_and_profiles.sql`
-3. Edge Function 배포:
-   ```bash
-   supabase functions deploy battle-push-move
-   ```
-4. 시크릿 등록 (로컬 `.env` + Cursor App Secrets / Vercel env):
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-5. 확인: 랜덤 대국 두 브라우저 → 수 동기화 + 채팅 왕복
+3. `supabase functions deploy battle-push-move`
+4. 시크릿: `SUPABASE_URL`, `SUPABASE_ANON_KEY`  
+   ([App Secrets](https://cursor.com/dashboard/apps/security/secrets) · 호스트 env · 로컬 `.env`)
+5. 두 브라우저로 매칭·채팅 확인
 
-시크릿이 없으면 앱은 로컬/고스트 상대로 동작합니다 (웹 미리보기용).
+시크릿 없어도 웹은 배포 가능 (AI/고스트).
 
-## B. 웹 배포
+### B. 웹 호스트
 
-- [docs/deploy-chess-cloud.md](./deploy-chess-cloud.md)
-- DNS: `chess.funnyfunny.cloud` → 호스트
-- 빌드: `npm run build` → `dist/`
-- SPA fallback (`vercel.json` 있음)
+- [deploy-chess-cloud.md](./deploy-chess-cloud.md)
+- DNS: `chess.funnyfunny.cloud`
+- `npm run build` → `dist/`
 
-## C. Android (웹 안정화 후)
+### C. 웹 스모크
 
-```bash
-npm run build && npm run cap:sync
-npx cap open android
-```
+- [ ] 홈 · 테마 · 언어
+- [ ] AI 대국 · 전투 연출 · 사운드
+- [ ] 친구방 링크 `?room=`
+- [ ] (온라인) 랜덤 매칭 · 채팅
 
-- 패키지: `com.battleboard.arena`
-- Play Console 스토어 리스팅 / 스크린샷 / 연령 등급
-- Capacitor에서 동일 Supabase URL/키 주입 (빌드 시 env)
+## Phase 2 — 손질 루프
 
-## D. 아직 나중
+카피, 연출, 밸런스, 광고/결제는 웹에서 먼저 고친다.  
+고칠 때마다 웹 재배포 → 나중에 `cap sync`만 하면 앱에 반영.
+
+## Phase 3 — Android
+
+- [android-prep.md](./android-prep.md)
+- Play 리스팅 · 서명 · `versionCode` 증가
+- 웹과 같은 Supabase 키로 빌드
+
+## 나중
 
 - 광고 SDK / 실결제
-- 서버 권위 Elo (지금은 기기 점수 + 프로필 동기)
-- DNS·푸시·크래시 리포트
+- 서버 권위 Elo
+- 푸시 · 크래시 리포트

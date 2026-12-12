@@ -1,12 +1,14 @@
 # 말들이싸운다 / Pieces Fight
 
-Standalone Battle Chess–style arena app. **Not** part of AhaPop / FunKorean.
+Standalone Battle Chess–style arena. **Not** part of AhaPop / FunKorean.
+
+**Ship order:** web first (`chess.funnyfunny.cloud`) → polish loop → Android (`com.battleboard.arena`).
 
 | | |
 |--|--|
 | Web | `https://chess.funnyfunny.cloud` |
 | Android | `com.battleboard.arena` |
-| Management folder | separate clone / `maldeurissawunda` |
+| Roadmap | [docs/release-checklist.md](docs/release-checklist.md) |
 
 ## Run
 
@@ -17,11 +19,11 @@ npm run dev
 
 ## Deploy web
 
-See [docs/deploy-chess-cloud.md](docs/deploy-chess-cloud.md).
+[docs/deploy-chess-cloud.md](docs/deploy-chess-cloud.md)
 
 ## Online DB (Supabase)
 
-Matchmaking, friend rooms, move sync, and in-match chat. Setup: [docs/supabase.md](docs/supabase.md). Release order: [docs/release-checklist.md](docs/release-checklist.md).
+Matchmaking, rooms, moves, chat: [docs/supabase.md](docs/supabase.md)
 
 ```bash
 # .env
@@ -31,8 +33,10 @@ SUPABASE_ANON_KEY=your_anon_key
 
 Without secrets the app still runs (AI / local / ghost).
 
-## Android
+## Android (after web is stable)
+
+[docs/android-prep.md](docs/android-prep.md)
 
 ```bash
-npm run build && npm run cap:sync && npx cap open android
+npm run build && npx cap sync android && npx cap open android
 ```
