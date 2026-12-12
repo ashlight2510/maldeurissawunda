@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { HomeScreen } from './components/HomeScreen'
 import { GameScreen } from './components/GameScreen'
 import { PremiumModal } from './components/PremiumModal'
@@ -30,12 +30,27 @@ import {
   type AuthSnapshot,
 } from './lib/supabaseAuth'
 import { sbGetProfile, sbSyncProfile } from './lib/supabaseProfile'
+import {
+  clearSessionNav,
+  loadSessionNav,
+  saveSessionNav,
+  type GameResume,
+} from './lib/sessionNav'
 import type { Difficulty, GameMode, Screen } from './lib/types'
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home')
-  const [mode, setMode] = useState<GameMode>('ai')
-  const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
+  const restored = useRef(loadSessionNav())
+  const [screen, setScreen] = useState<Screen>(() => {
+    const room = new URLSearchParams(window.location.search).get('room')
+    if (room && room.trim().length >= 4) return 'friend'
+    return restored.current?.screen === 'premium'
+      ? 'home'
+      : (restored.current?.screen ?? 'home')
+  })
+  const [mode, setMode] = useState<GameMode>(() => restored.current?.mode ?? 'ai')
+  const [difficulty, setDifficulty] = useState<Difficulty>(
+    () => restored.current?.difficulty ?? 'duelist',
+  )
   const [gameId, setGameId] = useState(0)
   const [premium, setPremiumState] = useState(false)
   const [premiumOpen, setPremiumOpen] = useState(false)
@@ -44,12 +59,57 @@ export default function App() {
   const [skinId, setSkinIdState] = useState<SkinId>('mac1988')
   const [arenaRating, setArenaRatingState] = useState(1000)
   const [ranked, setRanked] = useState<(RankedMatchInfo & { playerId: string }) | null>(
-    null,
+    () => restored.current?.ranked ?? null,
   )
-  const [friendRoomCode, setFriendRoomCode] = useState<string | undefined>()
+  const [friendRoomCode, setFriendRoomCode] = useState<string | undefined>(() => {
+    const room = new URLSearchParams(window.location.search).get('room')
+    if (room && room.trim().length >= 4) return room.trim().toUpperCase()
+    return restored.current?.friendRoomCode
+  })
+  const [gameResume, setGameResume] = useState<GameResume | null>(
+    () => restored.current?.game ?? null,
+  )
   const [googleEmail, setGoogleEmail] = useState<string | null>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [googleHint, setGoogleHint] = useState<string | null>(null)
+
+  const persistNav = useCallback(
+    (patch?: {
+      screen?: Screen
+      mode?: GameMode
+      difficulty?: Difficulty
+      ranked?: (RankedMatchInfo & { playerId: string }) | null
+      friendRoomCode?: string | undefined
+      game?: GameResume | null
+    }) => {
+      const nextScreen = patch?.screen ?? screen
+      const nextMode = patch?.mode ?? mode
+      const nextDifficulty = patch?.difficulty ?? difficulty
+      const nextRanked = patch && 'ranked' in patch ? patch.ranked : ranked
+      const nextFriend =
+        patch && 'friendRoomCode' in patch ? patch.friendRoomCode : friendRoomCode
+      const nextGame = patch && 'game' in patch ? patch.game : gameResume
+
+      if (nextScreen === 'home') {
+        clearSessionNav()
+        return
+      }
+
+      saveSessionNav({
+        screen: nextScreen,
+        mode: nextMode,
+        difficulty: nextDifficulty,
+        friendRoomCode: nextFriend,
+        ranked: nextRanked ?? undefined,
+        game: nextGame ?? undefined,
+      })
+    },
+    [screen, mode, difficulty, ranked, friendRoomCode, gameResume],
+  )
+
+  useEffect(() => {
+    persistNav()
+  }, [persistNav])
 
   const applyAuth = useCallback(async (snap: AuthSnapshot) => {
     const guestId = getPlayerId()
@@ -145,12 +205,22 @@ export default function App() {
     applySkinVars(id)
   }, [])
 
+  const goHome = useCallback(() => {
+    setRanked(null)
+    setFriendRoomCode(undefined)
+    setGameResume(null)
+    clearSessionNav()
+    setArenaRatingState(getArenaRating())
+    setScreen('home')
+  }, [])
+
   const startGame = useCallback((nextMode: GameMode, nextDifficulty: Difficulty) => {
     unlockAudio()
     setMode(nextMode)
     setDifficulty(nextDifficulty)
     setPlayerNameState(getPlayerName())
     setRanked(null)
+    setGameResume(null)
     setGameId((id) => id + 1)
     setScreen('game')
   }, [])
@@ -160,6 +230,7 @@ export default function App() {
     setPlayerNameState(getPlayerName())
     setArenaRatingState(getArenaRating())
     setFriendRoomCode(undefined)
+    setGameResume(null)
     setScreen('matchmaking')
   }
 
@@ -168,6 +239,7 @@ export default function App() {
     setPlayerNameState(getPlayerName())
     setArenaRatingState(getArenaRating())
     setFriendRoomCode(code)
+    setGameResume(null)
     setScreen('friend')
   }
 
@@ -175,6 +247,7 @@ export default function App() {
     (info: RankedMatchInfo) => {
       setRanked({ ...info, playerId: playerId || getPlayerId() })
       setMode('ranked')
+      setGameResume(null)
       setGameId((id) => id + 1)
       setScreen('game')
     },
@@ -213,6 +286,10 @@ export default function App() {
     }
   }
 
+  const onPersistGame = useCallback((snap: GameResume) => {
+    setGameResume(snap)
+  }, [])
+
   return (
     <>
       {screen === 'home' && (
@@ -239,7 +316,7 @@ export default function App() {
           rating={arenaRating}
           premium={premium}
           onMatched={onMatched}
-          onCancel={() => setScreen('home')}
+          onCancel={goHome}
           onOpenPremium={() => setPremiumOpen(true)}
         />
       )}
@@ -256,7 +333,7 @@ export default function App() {
             const url = new URL(window.location.href)
             url.searchParams.delete('room')
             window.history.replaceState({}, '', url.pathname + url.search)
-            setScreen('home')
+            goHome()
           }}
           onOpenPremium={() => setPremiumOpen(true)}
         />
@@ -270,11 +347,9 @@ export default function App() {
           playerName={playerName}
           skinId={skinId}
           ranked={ranked ?? undefined}
-          onExit={() => {
-            setRanked(null)
-            setArenaRatingState(getArenaRating())
-            setScreen('home')
-          }}
+          resume={gameResume}
+          onPersistGame={onPersistGame}
+          onExit={goHome}
           onOpenPremium={() => setPremiumOpen(true)}
           onRatingChange={setArenaRatingState}
         />

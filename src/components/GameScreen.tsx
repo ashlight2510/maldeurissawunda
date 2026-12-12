@@ -46,6 +46,7 @@ import {
   type BoardSizeId,
 } from '../lib/storage'
 import type { RankedMatchInfo } from './MatchmakingScreen'
+import type { GameResume } from '../lib/sessionNav'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { MessageCircle, RotateCcw, Home, ZoomIn, ZoomOut } from 'lucide-react'
 
@@ -56,6 +57,8 @@ type Props = {
   playerName: string
   skinId: SkinId
   ranked?: RankedMatchInfo & { playerId: string }
+  resume?: GameResume | null
+  onPersistGame?: (snap: GameResume) => void
   onExit: () => void
   onOpenPremium: () => void
   onRatingChange?: (rating: number) => void
@@ -78,6 +81,8 @@ export function GameScreen({
   playerName,
   skinId,
   ranked,
+  resume = null,
+  onPersistGame,
   onExit,
   onOpenPremium: _onOpenPremium,
   onRatingChange,
@@ -90,40 +95,73 @@ export function GameScreen({
   const onlineMatch =
     isRanked && !!ranked && !isGhost && isSupabaseConfigured()
 
-  const [chess] = useState(() => new Chess())
+  const [chess] = useState(() => {
+    const c = new Chess()
+    if (resume?.fen) {
+      try {
+        c.load(resume.fen)
+      } catch {
+        /* start fresh */
+      }
+    }
+    return c
+  })
   const [, setTick] = useState(0)
   const refresh = () => setTick((t) => t + 1)
 
   const [selected, setSelected] = useState<Square | null>(null)
-  const [lastMove, setLastMove] = useState<LastMove | null>(null)
+  const [lastMove, setLastMove] = useState<LastMove | null>(() => resume?.lastMove ?? null)
   const [combat, setCombat] = useState<CombatEvent | null>(null)
   const [busy, setBusy] = useState(false)
-  const [chatOpen, setChatOpen] = useState(true)
+  const [chatOpen, setChatOpen] = useState(() => resume?.chatOpen ?? true)
   const [boardSizeId, setBoardSizeIdState] = useState<BoardSizeId>(() => getBoardSizeId())
   const [ratingBanner, setRatingBanner] = useState<string | null>(null)
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: uid(),
-      from: 'herald',
-      text: isRanked
-        ? `랭크 매치 · vs ${ranked!.opponent.name} (${ranked!.opponent.rating}) · 당신은 ${myColor === 'w' ? '백' : '흑'}`
-        : openingLine(skinId),
-      at: Date.now(),
-    },
-  ])
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (resume?.messages?.length) return resume.messages
+    return [
+      {
+        id: uid(),
+        from: 'herald',
+        text: isRanked
+          ? `랭크 매치 · vs ${ranked!.opponent.name} (${ranked!.opponent.rating}) · 당신은 ${myColor === 'w' ? '백' : '흑'}`
+          : openingLine(skinId),
+        at: Date.now(),
+      },
+    ]
+  })
 
   const pendingAi = useRef(false)
   const ratedRef = useRef(false)
   const lastRemoteFen = useRef(chess.fen())
   const seenChatIds = useRef(new Set<string>())
   const chatAfterIso = useRef<string | null>(null)
+  const persistRef = useRef(onPersistGame)
+  persistRef.current = onPersistGame
 
   const orientation = isRanked ? myColor : 'w'
 
-  // Ghost ranked as Black: opponent (White) moves first
+  // Ghost ranked as Black: opponent (White) moves first — only if still opening
   useEffect(() => {
-    if (isGhost && myColor === 'b') pendingAi.current = true
-  }, [isGhost, myColor])
+    if (isGhost && myColor === 'b' && chess.history().length === 0) {
+      pendingAi.current = true
+    }
+  }, [isGhost, myColor, chess])
+
+  // AI / local: if it's Black's turn after resume, queue AI (ai mode) or leave to human (local)
+  useEffect(() => {
+    if (mode === 'ai' && chess.turn() === 'b' && !chess.isGameOver()) {
+      pendingAi.current = true
+    }
+  }, [mode, chess])
+
+  useEffect(() => {
+    persistRef.current?.({
+      fen: chess.fen(),
+      lastMove,
+      messages,
+      chatOpen,
+    })
+  }, [chess, lastMove, messages, chatOpen, chess.fen()])
 
   const legalTargets = useMemo(() => {
     if (!selected) return [] as Square[]
