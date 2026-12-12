@@ -17,6 +17,14 @@ Slime / anime / velvet glyphs remain original SVG in `PieceGlyph.tsx`.
 - Cinzel, Spectral — `@fontsource`
 - Press Start 2P — `@fontsource/press-start-2p` (CRT / 1988 chrome)
 
-## Sound
+## Sound (CC0)
 
-Original Web Audio synthesis in `src/lib/sound.ts` (no third-party samples).
+Curated MP3 samples in `public/sfx/`, converted from OGG originals:
+
+| Files | Source | License | Used for |
+|-------|--------|---------|----------|
+| `move*.mp3`, `capture*.mp3`, `metal.mp3` | [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) via [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects) | CC0 | piece place / capture |
+| `ui.mp3`, `check.mp3`, `win.mp3`, `match.mp3`, `share.mp3` | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) via [OpenGameArt](https://opengameart.org/content/interface-sounds) | CC0 | UI / check / win / match / share |
+| `clash*.mp3`, `draw.mp3` | [StarNinjas — 20 sword SFX](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) | CC0 | combat clash |
+
+Credit: Kenney.nl, StarNinjas (optional under CC0). Procedural Web Audio in `src/lib/sound.ts` remains as offline fallback.
