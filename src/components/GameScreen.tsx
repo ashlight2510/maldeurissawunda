@@ -383,7 +383,7 @@ export function GameScreen({
         : () => {}
     const id = window.setInterval(async () => {
       if (busy || combat) return
-      const data = await fetchMatchState(ranked.match.id)
+      const data = await fetchMatchState(ranked.match.id, ranked.playerId)
       if (data?.match) applyRemoteMatch(data.match)
     }, isSupabaseConfigured() ? 2000 : 600)
     return () => {

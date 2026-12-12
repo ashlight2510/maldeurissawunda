@@ -1,5 +1,7 @@
 import { isSupabaseConfigured } from './supabase/client'
+import { getPlayerSecret } from './storage'
 import {
+  sbAbortMatch,
   sbFetchMatch,
   sbFindMatch,
   sbGetActiveMatch,
@@ -35,10 +37,12 @@ export type MatchStatus =
 
 async function api<T>(path: string, init?: RequestInit): Promise<T | null> {
   try {
+    const secret = getPlayerSecret()
     const res = await fetch(path, {
       ...init,
       headers: {
         'Content-Type': 'application/json',
+        'X-Player-Secret': secret,
         ...(init?.headers ?? {}),
       },
     })
@@ -65,7 +69,10 @@ export async function joinMatchmaking(input: {
   }
   return api<MatchStatus | { state: 'matched'; match: RemoteMatch } | { state: 'queued' }>(
     '/api/match/join',
-    { method: 'POST', body: JSON.stringify(input) },
+    {
+      method: 'POST',
+      body: JSON.stringify({ ...input, secret: getPlayerSecret() }),
+    },
   )
 }
 
@@ -75,7 +82,10 @@ export async function pollMatchStatus(playerId: string) {
     if (active) return active
     return { state: 'queued' as const }
   }
-  return api<MatchStatus>(`/api/match/status?playerId=${encodeURIComponent(playerId)}`)
+  const secret = encodeURIComponent(getPlayerSecret())
+  return api<MatchStatus>(
+    `/api/match/status?playerId=${encodeURIComponent(playerId)}&secret=${secret}`,
+  )
 }
 
 export async function leaveMatchmaking(playerId: string) {
@@ -85,18 +95,18 @@ export async function leaveMatchmaking(playerId: string) {
   }
   return api('/api/match/leave', {
     method: 'POST',
-    body: JSON.stringify({ playerId }),
+    body: JSON.stringify({ playerId, secret: getPlayerSecret() }),
   })
 }
 
 export async function abortRemoteMatch(playerId: string) {
   if (isSupabaseConfigured()) {
-    await sbLeaveQueue(playerId)
+    await sbAbortMatch(playerId)
     return { ok: true }
   }
   return api('/api/match/abort', {
     method: 'POST',
-    body: JSON.stringify({ playerId }),
+    body: JSON.stringify({ playerId, secret: getPlayerSecret() }),
   })
 }
 
@@ -114,17 +124,24 @@ export async function pushMove(input: {
   }
   return api<{ match: RemoteMatch }>('/api/match/move', {
     method: 'POST',
-    body: JSON.stringify(input),
+    body: JSON.stringify({
+      matchId: input.matchId,
+      playerId: input.playerId,
+      from: input.from,
+      to: input.to,
+      secret: getPlayerSecret(),
+    }),
   })
 }
 
-export async function fetchMatchState(matchId: string) {
+export async function fetchMatchState(matchId: string, playerId: string) {
   if (isSupabaseConfigured() && !isGhostMatch(matchId)) {
-    const sb = await sbFetchMatch(matchId)
+    const sb = await sbFetchMatch(matchId, playerId)
     if (sb) return sb
   }
+  const secret = encodeURIComponent(getPlayerSecret())
   return api<{ match: RemoteMatch }>(
-    `/api/match/state?matchId=${encodeURIComponent(matchId)}`,
+    `/api/match/state?matchId=${encodeURIComponent(matchId)}&playerId=${encodeURIComponent(playerId)}&secret=${secret}`,
   )
 }
 

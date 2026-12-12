@@ -6,6 +6,7 @@ const NAME_KEY = 'battleboard_player_name'
 const SKIN_KEY = 'battleboard_skin'
 const AGE_KEY = 'battleboard_age_verified'
 const PLAYER_ID_KEY = 'battleboard_player_id'
+const PLAYER_SECRET_KEY = 'battleboard_player_secret'
 const ARENA_RATING_KEY = 'battleboard_arena_rating'
 const ARENA_GAMES_KEY = 'battleboard_arena_games'
 
@@ -86,6 +87,22 @@ export function getPlayerId(): string {
     return id
   } catch {
     return `p_${Date.now().toString(36)}`
+  }
+}
+
+/** Device-bound secret paired with player id for match RPCs (never sent except to match APIs). */
+export function getPlayerSecret(): string {
+  try {
+    let secret = localStorage.getItem(PLAYER_SECRET_KEY)
+    if (!secret || secret.length < 16) {
+      const bytes = new Uint8Array(24)
+      crypto.getRandomValues(bytes)
+      secret = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+      localStorage.setItem(PLAYER_SECRET_KEY, secret)
+    }
+    return secret
+  } catch {
+    return `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`
   }
 }
 

@@ -1,4 +1,5 @@
 import { tryCreateClient } from './supabase/client'
+import { getPlayerSecret } from './storage'
 import type { MatchColor, RemoteMatch } from './matchClient'
 
 type DbMatch = {
@@ -43,6 +44,13 @@ function opponentFor(match: RemoteMatch, playerId: string) {
     : { name: match.whiteName, rating: match.whiteRating }
 }
 
+function authArgs(playerId: string) {
+  return {
+    p_player_id: playerId,
+    p_secret: getPlayerSecret(),
+  }
+}
+
 export async function sbFindMatch(input: {
   playerId: string
   name: string
@@ -51,12 +59,13 @@ export async function sbFindMatch(input: {
   const sb = tryCreateClient()
   if (!sb) return null
   const { data, error } = await sb.rpc('battle_find_match', {
-    p_player_id: input.playerId,
+    ...authArgs(input.playerId),
     p_name: input.name,
     p_rating: input.rating,
   })
   if (error || !data) return null
-  const payload = data as { state?: string; match?: DbMatch }
+  const payload = data as { state?: string; match?: DbMatch; error?: string }
+  if (payload.error === 'unauthorized') return null
   if (payload.state === 'matched' && payload.match) {
     const match = toRemote(payload.match)
     return {
@@ -73,22 +82,23 @@ export async function sbFindMatch(input: {
 export async function sbLeaveQueue(playerId: string) {
   const sb = tryCreateClient()
   if (!sb) return
-  await sb.rpc('battle_leave_queue', { p_player_id: playerId })
+  await sb.rpc('battle_leave_queue', authArgs(playerId))
+}
+
+export async function sbAbortMatch(playerId: string) {
+  const sb = tryCreateClient()
+  if (!sb) return
+  await sb.rpc('battle_abort_match', authArgs(playerId))
 }
 
 export async function sbGetActiveMatch(playerId: string) {
   const sb = tryCreateClient()
   if (!sb) return null
-  const { data, error } = await sb
-    .from('battle_matches')
-    .select('*')
-    .eq('status', 'active')
-    .or(`white_id.eq.${playerId},black_id.eq.${playerId}`)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
+  const { data, error } = await sb.rpc('battle_get_active', authArgs(playerId))
   if (error || !data) return null
-  const match = toRemote(data as DbMatch)
+  const payload = data as { state?: string; match?: DbMatch; error?: string }
+  if (payload.error || payload.state !== 'matched' || !payload.match) return null
+  const match = toRemote(payload.match)
   return {
     state: 'matched' as const,
     match,
@@ -97,16 +107,17 @@ export async function sbGetActiveMatch(playerId: string) {
   }
 }
 
-export async function sbFetchMatch(matchId: string) {
+export async function sbFetchMatch(matchId: string, playerId: string) {
   const sb = tryCreateClient()
   if (!sb) return null
-  const { data, error } = await sb
-    .from('battle_matches')
-    .select('*')
-    .eq('id', matchId)
-    .maybeSingle()
+  const { data, error } = await sb.rpc('battle_get_match', {
+    p_match_id: matchId,
+    ...authArgs(playerId),
+  })
   if (error || !data) return null
-  return { match: toRemote(data as DbMatch) }
+  const payload = data as { match?: DbMatch; error?: string }
+  if (!payload.match) return null
+  return { match: toRemote(payload.match) }
 }
 
 export async function sbPushMove(input: {
@@ -121,7 +132,7 @@ export async function sbPushMove(input: {
   if (!sb) return null
   const { data, error } = await sb.rpc('battle_push_move', {
     p_match_id: input.matchId,
-    p_player_id: input.playerId,
+    ...authArgs(input.playerId),
     p_from: input.from,
     p_to: input.to,
     p_fen: input.fen,
@@ -133,29 +144,10 @@ export async function sbPushMove(input: {
   return { match: toRemote(payload.match) }
 }
 
+/** Realtime needs table SELECT; we keep matches RPC-only, so poll instead. */
 export function subscribeMatch(
-  matchId: string,
-  onRow: (match: RemoteMatch) => void,
+  _matchId: string,
+  _onRow: (match: RemoteMatch) => void,
 ) {
-  const sb = tryCreateClient()
-  if (!sb) return () => {}
-  const channel = sb
-    .channel(`battle-match-${matchId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'battle_matches',
-        filter: `id=eq.${matchId}`,
-      },
-      (payload) => {
-        const row = (payload.new || payload.old) as DbMatch | undefined
-        if (row && row.id) onRow(toRemote(row))
-      },
-    )
-    .subscribe()
-  return () => {
-    void sb.removeChannel(channel)
-  }
+  return () => {}
 }

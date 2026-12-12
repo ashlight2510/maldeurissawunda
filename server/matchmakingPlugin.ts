@@ -2,7 +2,7 @@ import type { Plugin } from 'vite'
 import {
   abortMatch,
   applyMove,
-  getMatch,
+  getMatchForPlayer,
   getStatus,
   joinQueue,
   leaveQueue,
@@ -30,10 +30,26 @@ function send(res: import('http').ServerResponse, status: number, body: unknown)
   res.end(JSON.stringify(body))
 }
 
+/** Same-origin writes only; missing Sec-Fetch-Site requires a non-null Origin. */
 function allowWrite(req: import('http').IncomingMessage) {
   const site = req.headers['sec-fetch-site']
-  if (site === undefined) return true
-  return site === 'same-origin' || site === 'none'
+  if (site === 'same-origin' || site === 'none') return true
+  if (site !== undefined) return false
+  const origin = req.headers['origin']
+  if (!origin || origin === 'null') return false
+  return true
+}
+
+type AuthBody = { playerId?: string; secret?: string }
+
+function readSecret(
+  req: import('http').IncomingMessage,
+  body: AuthBody,
+): string | null {
+  const header = req.headers['x-player-secret']
+  const fromHeader = Array.isArray(header) ? header[0] : header
+  const secret = (fromHeader || body.secret || '').trim()
+  return secret.length >= 16 ? secret : null
 }
 
 export function matchmakingPlugin(): Plugin {
@@ -47,56 +63,69 @@ export function matchmakingPlugin(): Plugin {
         try {
           if (req.method === 'POST' && url.startsWith('/api/match/join')) {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
-            const body = (await readJson(req)) as {
-              playerId?: string
+            const body = (await readJson(req)) as AuthBody & {
               name?: string
               rating?: number
             }
-            if (!body.playerId || !body.name) {
-              return send(res, 400, { error: 'playerId and name required' })
+            const secret = readSecret(req, body)
+            if (!body.playerId || !body.name || !secret) {
+              return send(res, 400, { error: 'playerId, name, and secret required' })
             }
-            const result = joinQueue({
-              playerId: body.playerId,
-              name: String(body.name).slice(0, 24),
-              rating: Number(body.rating) || 1000,
-            })
+            const result = joinQueue(
+              {
+                playerId: body.playerId,
+                name: String(body.name).slice(0, 24),
+                rating: Number(body.rating) || 1000,
+              },
+              secret,
+            )
+            if ('error' in result) return send(res, 401, result)
             return send(res, 200, result)
           }
 
           if (req.method === 'POST' && url.startsWith('/api/match/leave')) {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
-            const body = (await readJson(req)) as { playerId?: string }
-            if (body.playerId) leaveQueue(body.playerId)
+            const body = (await readJson(req)) as AuthBody
+            const secret = readSecret(req, body)
+            if (!body.playerId || !secret) {
+              return send(res, 400, { error: 'playerId and secret required' })
+            }
+            if (!leaveQueue(body.playerId, secret)) {
+              return send(res, 401, { error: 'unauthorized' })
+            }
             return send(res, 200, { ok: true })
           }
 
           if (req.method === 'POST' && url.startsWith('/api/match/abort')) {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
-            const body = (await readJson(req)) as { playerId?: string }
-            if (body.playerId) abortMatch(body.playerId)
+            const body = (await readJson(req)) as AuthBody
+            const secret = readSecret(req, body)
+            if (!body.playerId || !secret) {
+              return send(res, 400, { error: 'playerId and secret required' })
+            }
+            if (!abortMatch(body.playerId, secret)) {
+              return send(res, 401, { error: 'unauthorized' })
+            }
             return send(res, 200, { ok: true })
           }
 
           if (req.method === 'POST' && url.startsWith('/api/match/move')) {
             if (!allowWrite(req)) return send(res, 403, { error: 'forbidden' })
-            const body = (await readJson(req)) as {
+            const body = (await readJson(req)) as AuthBody & {
               matchId?: string
-              playerId?: string
               from?: string
               to?: string
-              fen?: string
-              status?: 'active' | 'white_win' | 'black_win' | 'draw' | 'aborted'
             }
-            if (!body.matchId || !body.playerId || !body.from || !body.to || !body.fen) {
+            const secret = readSecret(req, body)
+            if (!body.matchId || !body.playerId || !body.from || !body.to || !secret) {
               return send(res, 400, { error: 'invalid move' })
             }
             const match = applyMove({
               matchId: body.matchId,
               playerId: body.playerId,
+              secret,
               from: body.from,
               to: body.to,
-              fen: body.fen,
-              status: body.status,
             })
             if (!match) return send(res, 409, { error: 'cannot apply move' })
             return send(res, 200, { match })
@@ -105,15 +134,24 @@ export function matchmakingPlugin(): Plugin {
           if (req.method === 'GET' && url.startsWith('/api/match/status')) {
             const q = new URL(url, 'http://local')
             const playerId = q.searchParams.get('playerId')
-            if (!playerId) return send(res, 400, { error: 'playerId required' })
-            return send(res, 200, getStatus(playerId))
+            const secret = q.searchParams.get('secret')
+            if (!playerId || !secret) {
+              return send(res, 400, { error: 'playerId and secret required' })
+            }
+            const status = getStatus(playerId, secret)
+            if ('error' in status) return send(res, 401, status)
+            return send(res, 200, status)
           }
 
           if (req.method === 'GET' && url.startsWith('/api/match/state')) {
             const q = new URL(url, 'http://local')
             const matchId = q.searchParams.get('matchId')
-            if (!matchId) return send(res, 400, { error: 'matchId required' })
-            const match = getMatch(matchId)
+            const playerId = q.searchParams.get('playerId')
+            const secret = q.searchParams.get('secret')
+            if (!matchId || !playerId || !secret) {
+              return send(res, 400, { error: 'matchId, playerId, and secret required' })
+            }
+            const match = getMatchForPlayer(matchId, playerId, secret)
             if (!match) return send(res, 404, { error: 'not found' })
             return send(res, 200, { match })
           }
