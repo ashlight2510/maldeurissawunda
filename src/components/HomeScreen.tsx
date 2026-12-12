@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { RankingSheet } from './RankingSheet'
-import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
 import { BrandLockup } from './BrandLockup'
 import { getSkin, type SkinId } from '../lib/skins'
@@ -101,9 +100,8 @@ export function HomeScreen({
         className="relative z-10 flex min-h-dvh flex-col px-5"
         style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}
       >
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <LanguageSwitcher />
-          <div className="flex flex-wrap items-center gap-2">
+        <header className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => tap(() => setRankingOpen(true))}

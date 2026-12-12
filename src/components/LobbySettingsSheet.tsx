@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Settings2, X } from 'lucide-react'
 import { PieceGlyph } from './PieceGlyph'
 import { AgeGateModal } from './AgeGateModal'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { SKIN_LIST, getSkin, type SkinId } from '../lib/skins'
 import { isAgeVerified, setAgeVerified } from '../lib/storage'
 import { useI18n } from '../lib/i18n/I18nProvider'
@@ -117,6 +118,8 @@ export function LobbySettingsSheet({
             </div>
 
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+              <LanguageSwitcher variant="settings" />
+
               <section>
                 <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
                   {t.skinTheme}

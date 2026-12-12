@@ -38,6 +38,19 @@ body,
   margin: 0;
 }
 
+/* Keep Korean syllables together; English wraps on word boundaries */
+html[lang='ko'] body {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+html[lang='en'] body {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 body {
   min-height: 100dvh;
   overflow-x: hidden;
@@ -255,11 +268,14 @@ button {
 .brand-lockup__primary {
   margin: 0;
   font-family: 'Black Han Sans', 'Cinzel', sans-serif;
-  font-size: clamp(1.55rem, 6.2vw, 2.35rem);
+  font-size: clamp(1.45rem, 5.8vw, 2.25rem);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--brass);
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: normal;
   text-shadow:
     0 0 12px var(--crt-glow),
     0 2px 0 #000,
@@ -269,16 +285,19 @@ button {
 .brand-lockup--en .brand-lockup__primary {
   font-family: 'Cinzel', 'Times New Roman', serif;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  font-size: clamp(1.35rem, 5.4vw, 2.05rem);
-  line-height: 1.1;
+  letter-spacing: 0.03em;
+  font-size: clamp(1.25rem, 5vw, 1.95rem);
+  line-height: 1.15;
+  word-break: normal;
+  white-space: normal;
 }
 
 .brand-lockup--en .brand-lockup__secondary {
   font-family: 'Black Han Sans', sans-serif;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: none;
   font-size: clamp(0.78rem, 2.6vw, 0.95rem);
+  word-break: keep-all;
 }
 
 .brand-lockup__secondary {
@@ -286,9 +305,20 @@ button {
   font-family: 'Cinzel', 'Times New Roman', serif;
   font-size: clamp(0.68rem, 2.4vw, 0.82rem);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--brass) 72%, var(--parchment-dim));
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.font-display,
+.ui-copy {
+  text-wrap: pretty;
+}
+
+html[lang='ko'] .font-display {
+  word-break: keep-all;
 }
 
 .sr-only {
