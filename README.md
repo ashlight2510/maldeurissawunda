@@ -2,6 +2,8 @@
 
 Standalone Battle Chess–style arena. **Not** part of AhaPop / FunKorean.
 
+**Brand:** 말들이싸운다 / Pieces Fight — mark + favicon in `public/brand/` (SVG lockup with Black Han Sans + Cinzel).
+
 **Ship order:** web first (`chess.funnyfunny.cloud`) → polish loop → Android (`com.battleboard.arena`).
 
 | | |

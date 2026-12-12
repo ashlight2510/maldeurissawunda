@@ -4,6 +4,8 @@ export const UI_LOCALES: UiLocale[] = ['ko', 'en']
 
 export type Dict = {
   brand: string
+  brandKo: string
+  brandEn: string
   tagline: string
   taglineHero: string
   setupLabel: string
@@ -114,6 +116,8 @@ export type Dict = {
 export const DICT: Record<UiLocale, Dict> = {
   ko: {
     brand: '말들이싸운다',
+    brandKo: '말들이싸운다',
+    brandEn: 'Pieces Fight',
     tagline: '잡으면 한판 쇼 · {skin}',
     taglineHero: '잡으면 한판 쇼가 난다.',
     setupLabel: '준비',
@@ -223,8 +227,10 @@ export const DICT: Record<UiLocale, Dict> = {
   },
   en: {
     brand: 'Pieces Fight',
-    tagline: 'Capture starts a fight · {skin}',
-    taglineHero: 'Capture starts a fight.',
+    brandKo: '말들이싸운다',
+    brandEn: 'Pieces Fight',
+    tagline: 'Capture. Cue the show · {skin}',
+    taglineHero: 'Capture—and the show kicks off.',
     setupLabel: 'Setup',
     setupScroll: 'Theme & name',
     settingsTitle: 'Settings',

@@ -7,6 +7,7 @@ import { AdBanner } from './AdBanner'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
+import { BrandLockup } from './BrandLockup'
 import { getSkin, type SkinId } from '../lib/skins'
 import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
@@ -95,17 +96,7 @@ export function HomeScreen({
         </header>
 
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center gap-3 pb-3 pt-2">
-          <motion.div
-            className="text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <h1 className="brand-hero phosphor-pulse">{t.brand}</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--parchment-dim)]">
-              {t.taglineHero}
-            </p>
-          </motion.div>
+          <BrandLockup />
 
           <motion.div
             className="mx-auto w-full max-w-[min(100%,280px)] sm:max-w-md"

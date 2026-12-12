@@ -1,17 +1,23 @@
 {
-  "name": "말들이싸운다",
+  "name": "말들이싸운다 · Pieces Fight",
   "short_name": "말들이싸운다",
-  "description": "잡으면 한판 쇼가 나는 체스",
+  "description": "잡으면 한판 쇼가 나는 체스 — Capture, and the show kicks off.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a120c",
-  "theme_color": "#1a120c",
+  "background_color": "#0a0e07",
+  "theme_color": "#0a0e07",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
