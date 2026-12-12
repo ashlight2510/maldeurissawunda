@@ -29,7 +29,12 @@ export function rivalReplyTo(skinId: SkinId, text: string) {
       ? '프리미엄이면 광고 없이 스테이지가 더 반짝여☆'
       : skinId === 'slime'
         ? '프리미엄이면 광고 없이 보잉보잉만!'
-        : '프리미엄이면 광고 없이 판만 남아요.'
+        : skinId === 'adult'
+          ? '프리미엄이면 광고 없이… 둘만 남는다.'
+          : '프리미엄이면 광고 없이 판만 남아요.'
+  }
+  if (skinId === 'adult' && (lower.includes('야') || lower.includes('♥') || lower.includes('세게'))) {
+    return '호흡 맞춰. 다음 수는 더 깊게.'
   }
   if (lower.includes('체크') || lower.includes('mate') || lower.includes('메이트')) {
     return rivalLine(skinId)

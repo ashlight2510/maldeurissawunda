@@ -111,6 +111,17 @@ button {
     0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
+.board-frame-velvet {
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 70% 20%, rgba(255, 61, 127, 0.35), transparent 45%),
+    linear-gradient(165deg, #3a1024, #1a0810);
+  box-shadow:
+    0 0 0 3px #ff3d7f,
+    0 0 28px rgba(255, 61, 127, 0.28),
+    0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
 [data-skin='classic'] .font-display {
   letter-spacing: 0.02em;
 }

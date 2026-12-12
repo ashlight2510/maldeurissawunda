@@ -63,14 +63,22 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                 className="pointer-events-none absolute text-4xl text-[var(--ember)]"
                 initial={{ opacity: 0, scale: 0.4 }}
                 animate={{
-                  opacity: combat.fx === 'fade' ? [0, 1, 0] : [0, 1, 1, 0],
+                  opacity:
+                    combat.fx === 'fade'
+                      ? [0, 1, 0]
+                      : combat.fx === 'heat'
+                        ? [0, 1, 1, 0.6, 0]
+                        : [0, 1, 1, 0],
                   scale:
                     combat.fx === 'sparkle'
                       ? [0.4, 1.4, 1.1, 1.8]
                       : combat.fx === 'bounce'
                         ? [0.5, 1.5, 1.1, 1.3]
-                        : [0.4, 1.3, 1.1, 1.6],
-                  rotate: combat.fx === 'sparkle' ? [0, 20, -10, 0] : 0,
+                        : combat.fx === 'heat'
+                          ? [0.5, 1.2, 1.6, 1.3, 1.8]
+                          : [0.4, 1.3, 1.1, 1.6],
+                  rotate:
+                    combat.fx === 'sparkle' || combat.fx === 'heat' ? [0, 20, -10, 8, 0] : 0,
                 }}
                 transition={{ duration: combat.duration / 1000 }}
               >
@@ -100,20 +108,17 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
               <span className="font-display text-[var(--brass)]">
                 {PIECE_KO[event.attacker.type]}
               </span>
-              {skinId === 'classic' ? ' × ' : skinId === 'anime' ? ' ☆ ' : ' → '}
+              {skin.combatJoiner}
               <span className="font-display text-[var(--ember)]">
                 {PIECE_KO[event.defender.type]}
               </span>
-              {skinId === 'slime'
-                ? ' 흡수!'
-                : skinId === 'anime'
-                  ? ' 리타이어☆'
-                  : skinId === 'classic'
-                    ? ''
-                    : skinId === 'default'
-                      ? ' 제거'
-                      : ' 쓰러뜨림'}
+              {skin.combatVerb ? ` ${skin.combatVerb}` : ''}
             </p>
+            {skin.mature && (
+              <p className="text-center text-[11px] tracking-wide text-[var(--ember)]/80 uppercase">
+                Soft 19+ scene · fade to velvet
+              </p>
+            )}
           </motion.div>
         </motion.div>
       )}

@@ -3,6 +3,7 @@ import { isSkinId, type SkinId } from './skins'
 const PREMIUM_KEY = 'battleboard_premium'
 const NAME_KEY = 'battleboard_player_name'
 const SKIN_KEY = 'battleboard_skin'
+const AGE_KEY = 'battleboard_age_verified'
 
 export function isPremium(): boolean {
   try {
@@ -36,10 +37,28 @@ export function setPlayerName(name: string) {
   }
 }
 
+export function isAgeVerified(): boolean {
+  try {
+    return localStorage.getItem(AGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setAgeVerified(value: boolean) {
+  try {
+    localStorage.setItem(AGE_KEY, value ? '1' : '0')
+  } catch {
+    /* ignore */
+  }
+}
+
 export function getSkinId(): SkinId {
   try {
     const value = localStorage.getItem(SKIN_KEY) || 'mac1988'
-    return isSkinId(value) ? value : 'mac1988'
+    if (!isSkinId(value)) return 'mac1988'
+    if (value === 'adult' && !isAgeVerified()) return 'mac1988'
+    return value
   } catch {
     return 'mac1988'
   }

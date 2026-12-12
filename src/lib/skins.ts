@@ -1,4 +1,4 @@
-export type SkinId = 'mac1988' | 'slime' | 'default' | 'classic' | 'anime'
+export type SkinId = 'mac1988' | 'slime' | 'default' | 'classic' | 'anime' | 'adult'
 
 export type CombatMotion = {
   attacker: {
@@ -15,7 +15,7 @@ export type CombatMotion = {
     opacity: number[]
   }
   duration: number
-  fx: 'clash' | 'bounce' | 'slash' | 'fade' | 'sparkle'
+  fx: 'clash' | 'bounce' | 'slash' | 'fade' | 'sparkle' | 'heat'
   fxGlyph: string
 }
 
@@ -26,8 +26,11 @@ export type SkinTheme = {
   tagline: string
   accentLabel: string
   combatTitle: string
+  combatJoiner: string
+  combatVerb: string
   boardClass: string
-  pieceStyle: 'sculpted' | 'slime' | 'geo' | 'classic' | 'chibi'
+  pieceStyle: 'sculpted' | 'slime' | 'geo' | 'classic' | 'chibi' | 'velvet'
+  mature?: boolean
   vars: Record<string, string>
   combat: CombatMotion
   openers: string[]
@@ -37,6 +40,20 @@ export type SkinTheme = {
   mateWin: [string, string]
 }
 
+/** Viral / singularity ideas — ship later, tease now */
+export const COMING_SOON = [
+  {
+    id: 'singularity',
+    nameKo: '특이점 체스',
+    tagline: 'AI가 판을 삼키는 바이럴 모드 · 곧 공개',
+  },
+  {
+    id: 'clip-farm',
+    nameKo: '클립 농장',
+    tagline: '전투신 자동 숏폼 · 공유 버튼 예정',
+  },
+] as const
+
 export const SKINS: Record<SkinId, SkinTheme> = {
   mac1988: {
     id: 'mac1988',
@@ -45,6 +62,8 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     tagline: '원조 배틀 체스 감성 · 횃불과 검격',
     accentLabel: 'Est. 1988',
     combatTitle: 'Arena Duel',
+    combatJoiner: ' → ',
+    combatVerb: '쓰러뜨림',
     boardClass: 'board-frame-wood',
     pieceStyle: 'sculpted',
     vars: {
@@ -108,6 +127,8 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     tagline: '애들용 · 말랑말랑 슬라임들이 튕기며 싸워요',
     accentLabel: 'Kids Mode',
     combatTitle: 'Boing Battle!',
+    combatJoiner: ' → ',
+    combatVerb: '흡수!',
     boardClass: 'board-frame-candy',
     pieceStyle: 'slime',
     vars: {
@@ -174,6 +195,8 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     tagline: '깔끔한 기본 아레나 · 짧은 섬광 연출',
     accentLabel: 'Standard',
     combatTitle: 'Capture',
+    combatJoiner: ' → ',
+    combatVerb: '제거',
     boardClass: 'board-frame-steel',
     pieceStyle: 'geo',
     vars: {
@@ -230,6 +253,8 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     tagline: 'Lichess 감성 · 그린 하이라이트 · 담백한 말',
     accentLabel: 'Club',
     combatTitle: 'Taken',
+    combatJoiner: ' × ',
+    combatVerb: '',
     boardClass: 'board-frame-classic',
     pieceStyle: 'classic',
     vars: {
@@ -285,6 +310,8 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     tagline: '오덕용 · 반짝 포즈와 하트 빔 결투',
     accentLabel: '☆ Otaku',
     combatTitle: 'Star Duel☆',
+    combatJoiner: ' ☆ ',
+    combatVerb: '리타이어☆',
     boardClass: 'board-frame-starlight',
     pieceStyle: 'chibi',
     vars: {
@@ -344,6 +371,78 @@ export const SKINS: Record<SkinId, SkinTheme> = {
     mateWin: [
       '흑 유닛 승리! 앵콜이 끊이지 않아☆',
       '백 유닛 승리! 스포트라이트가 쏟아져!',
+    ],
+  },
+
+  adult: {
+    id: 'adult',
+    name: 'Velvet After Dark',
+    nameKo: '19금 벨벳',
+    tagline: '성인 전용 · 전투신이 한층 야한 미드나잇 아레나',
+    accentLabel: '19+ Only',
+    combatTitle: 'Midnight Heat',
+    combatJoiner: ' ♥ ',
+    combatVerb: '길들임…',
+    boardClass: 'board-frame-velvet',
+    pieceStyle: 'velvet',
+    mature: true,
+    vars: {
+      '--ink': '#12060c',
+      '--ink-soft': '#2a0f1a',
+      '--ember': '#ff3d7f',
+      '--brass': '#ffb0c8',
+      '--brass-dim': '#c47890',
+      '--parchment': '#ffe6ee',
+      '--parchment-dim': '#d9a8b8',
+      '--board-light': '#f2c4d4',
+      '--board-dark': '#5a1f38',
+      '--blood': '#ff1f6b',
+      '--frame': '#3a1024',
+      '--last-move': 'rgba(255, 61, 127, 0.32)',
+      '--page-grad':
+        'radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255,61,127,0.28), transparent 55%), radial-gradient(ellipse 70% 50% at 100% 100%, rgba(90,31,56,0.5), transparent 45%), linear-gradient(165deg, #12060c, #1a0810 55%, #2a0f1a)',
+    },
+    combat: {
+      duration: 1700,
+      fx: 'heat',
+      fxGlyph: '♥',
+      attacker: {
+        x: [0, 18, 36, 28],
+        y: [0, -10, 4, 2],
+        rotate: [0, -6, 8, -2],
+        scale: [1, 1.08, 1.18, 1.12],
+      },
+      defender: {
+        x: [0, -14, -28, -22],
+        y: [0, 6, 2, 8],
+        rotate: [0, 8, -6, 4],
+        scale: [1, 1.05, 0.95, 0.7],
+        opacity: [1, 1, 0.75, 0],
+      },
+    },
+    openers: [
+      '벨벳 커튼 뒤의 아레나야. 19세 미만은 나가… 알았지?',
+      '말들이 싸우는 방식이 조금… 야해. 그래도 규칙은 체스야.',
+      '미드나잇 모드 입장. 숨소리까지 체크에 실리지 않게.',
+    ],
+    taunts: [
+      '그 수… 자극적이네.',
+      '천천히 압박할게. 도망은 사치야.',
+      '퀸이 너를 빤히 보고 있어.',
+      '한 수 더 두면 밤이 길어진다.',
+    ],
+    combatLines: {
+      p: ['가까이… 더.', '숨 막히게 전진.'],
+      n: ['옆구리로 스며들어.', '예상 못 한 손길.'],
+      b: ['비스듬히 훑어.', '시선이 길어져.'],
+      r: ['직선으로 밀어붙여.', '도망갈 칸이 없네.'],
+      q: ['여왕의 입맞춤.', '전부 내 거야.'],
+      k: ['왕좌에서도 숨이 차.', '최후의 포옹.'],
+    },
+    quickReplies: ['더 세게', '천천히…', '야해', '한 판 더♥'],
+    mateWin: [
+      '흑이 승리… 커튼이 다시 내려앉는다.',
+      '백이 승리… 밤이 아직 끝나지 않았다.',
     ],
   },
 }

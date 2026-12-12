@@ -58,6 +58,7 @@ export function PieceGlyph({ type, color, skinId, className = '', fighting }: Pr
   if (style === 'geo') return <GeoPiece type={type} color={color} className={common} />
   if (style === 'classic') return <ClassicPiece type={type} color={color} className={common} />
   if (style === 'chibi') return <ChibiPiece type={type} color={color} className={common} />
+  if (style === 'velvet') return <VelvetPiece type={type} color={color} className={common} />
   return <SculptedPiece type={type} color={color} className={common} />
 }
 
@@ -343,6 +344,80 @@ function ChibiPiece({
         <circle cx="46" cy="40" r="4" fill={fill.accent} opacity="0.85" />
       )}
       <text x="32" y="54" textAnchor="middle" fontSize="7" fill={fill.edge} opacity="0.8">
+        {ROLE_MARK[type]}
+      </text>
+    </svg>
+  )
+}
+
+function velvetFill(color: PieceColor) {
+  return color === 'w'
+    ? { skin: '#ffd0c4', silk: '#ffe6ee', edge: '#c47890', accent: '#ff3d7f', hair: '#3a1020' }
+    : { skin: '#e8b4a8', silk: '#2a0f1a', edge: '#ffb0c8', accent: '#ff3d7f', hair: '#1a0810' }
+}
+
+/** Soft-NSFW silhouette: suggestive pose, no explicit anatomy */
+function VelvetPiece({
+  type,
+  color,
+  className,
+}: {
+  type: PieceType
+  color: PieceColor
+  className: string
+}) {
+  const fill = velvetFill(color)
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <ellipse cx="32" cy="57" rx="14" ry="3" fill={fill.edge} opacity="0.28" />
+      <path
+        d="M24 42c-2 8 2 14 8 14s10-6 8-14c4-2 6-8 4-12-4 2-8 2-12 0-2 4 0 10 4 12z"
+        fill={fill.skin}
+        stroke={fill.edge}
+        strokeWidth="1.2"
+      />
+      <path
+        d="M22 40c2-4 6-6 10-6s8 2 10 6c-2 3-6 4-10 4s-8-1-10-4z"
+        fill={fill.silk}
+        stroke={fill.edge}
+        opacity="0.9"
+      />
+      <path
+        d="M26 34c2 3 10 3 12 0"
+        stroke={fill.accent}
+        strokeWidth="1.4"
+        fill="none"
+        opacity="0.75"
+      />
+      <circle cx="32" cy="22" r="10" fill={fill.skin} stroke={fill.edge} />
+      <path
+        d="M20 24c2-12 22-12 24 0-4-4-8-6-12-6s-8 2-12 6z"
+        fill={fill.hair}
+        stroke={fill.edge}
+      />
+      <circle cx="28" cy="23" r="1.4" fill="#402030" />
+      <circle cx="36" cy="23" r="1.4" fill="#402030" />
+      <path
+        d="M29 28c1.5 2 4.5 2 6 0"
+        stroke={fill.accent}
+        strokeWidth="1.3"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {(type === 'q' || type === 'k') && (
+        <path d="M26 10h12l-2 5H28z" fill={fill.accent} stroke={fill.edge} />
+      )}
+      {type === 'n' && (
+        <path d="M42 18c5 2 7 8 4 12" stroke={fill.accent} strokeWidth="2" fill="none" />
+      )}
+      {type === 'r' && (
+        <path d="M24 38h16v3H24z" fill={fill.accent} opacity="0.65" />
+      )}
+      {type === 'b' && <path d="M32 8l3 6h-6z" fill={fill.accent} />}
+      {type === 'p' && (
+        <circle cx="44" cy="36" r="3.5" fill={fill.accent} opacity="0.8" />
+      )}
+      <text x="32" y="62" textAnchor="middle" fontSize="6" fill={fill.edge} opacity="0.7">
         {ROLE_MARK[type]}
       </text>
     </svg>
