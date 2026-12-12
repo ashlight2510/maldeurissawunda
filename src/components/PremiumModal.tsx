@@ -25,19 +25,21 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
         <h2 className="font-display mt-2 text-2xl text-[var(--parchment)]">{t.premiumHeadline}</h2>
         <p className="mt-2 text-sm text-[var(--parchment-dim)]">{t.premiumBody}</p>
         <ul className="mt-4 space-y-2 text-sm text-[var(--parchment)]">
-          <li>{t.premiumBullet1}</li>
-          <li>{t.premiumBullet2}</li>
-          <li>{t.premiumBullet3}</li>
+          {[t.premiumBullet1, t.premiumBullet2, t.premiumBullet3]
+            .filter(Boolean)
+            .map((line) => (
+              <li key={line}>· {line}</li>
+            ))}
         </ul>
         {isPremium ? (
-          <p className="mt-5 rounded-sm border border-[var(--brass)]/40 bg-[var(--brass)]/10 px-3 py-2 text-sm text-[var(--brass)]">
+          <p className="mt-5 border border-[var(--brass)]/40 bg-[var(--brass)]/10 px-3 py-2 text-sm text-[var(--brass)]">
             {t.premiumOwned}
           </p>
         ) : (
           <button
             type="button"
             onClick={onPurchase}
-            className="mt-5 w-full bg-[var(--ember)] py-3 font-display text-sm tracking-wide text-[#1a0e08]"
+            className="btn-arena btn-arena-primary mt-5 w-full py-3 font-display text-sm tracking-wide"
           >
             {t.premiumBuy}
           </button>
@@ -45,7 +47,7 @@ export function PremiumModal({ open, onClose, onPurchase, isPremium }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 w-full border border-[var(--brass-dim)]/50 py-2.5 text-sm text-[var(--parchment-dim)]"
+          className="btn-arena btn-arena-ghost mt-3 w-full py-2.5 text-sm text-[var(--parchment-dim)]"
         >
           {t.close}
         </button>

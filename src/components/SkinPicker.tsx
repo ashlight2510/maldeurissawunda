@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronRight, X } from 'lucide-react'
 import { PieceGlyph } from './PieceGlyph'
 import { AgeGateModal } from './AgeGateModal'
-import { COMING_SOON, SKIN_LIST, getSkin, type SkinId } from '../lib/skins'
+import { SKIN_LIST, getSkin, type SkinId } from '../lib/skins'
 import { isAgeVerified, setAgeVerified } from '../lib/storage'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap } from '../lib/sound'
@@ -155,24 +155,6 @@ export function SkinPicker({ value, onChange }: Props) {
                   )
                 })}
 
-                {COMING_SOON.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col justify-between border border-dashed border-[var(--brass-dim)]/40 bg-[#000]/15 p-3 opacity-75"
-                  >
-                    <p className="text-[9px] tracking-wide text-[var(--brass-dim)] uppercase">
-                      {t.soon}
-                    </p>
-                    <div>
-                      <p className="font-display mt-2 text-[13px] text-[var(--parchment)]">
-                        {item.nameKo}
-                      </p>
-                      <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--parchment-dim)]">
-                        {item.tagline}
-                      </p>
-                    </div>
-                  </div>
-                ))}
               </div>
             </motion.div>
           </motion.div>

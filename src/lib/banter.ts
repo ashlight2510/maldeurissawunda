@@ -25,13 +25,7 @@ export function quickReplies(skinId: SkinId) {
 export function rivalReplyTo(skinId: SkinId, text: string) {
   const lower = text.toLowerCase()
   if (lower.includes('광고') || lower.includes('premium') || lower.includes('프리미엄')) {
-    return skinId === 'anime'
-      ? '프리미엄이면 광고 없이 스테이지가 더 반짝여☆'
-      : skinId === 'slime'
-        ? '프리미엄이면 광고 없이 보잉보잉만!'
-        : skinId === 'adult'
-          ? '프리미엄이면 광고 없이… 둘만 남는다.'
-          : '프리미엄이면 광고 없이 판만 남아요.'
+    return '광고 끄면 하단 배너만 사라져.'
   }
   if (skinId === 'adult' && (lower.includes('야') || lower.includes('♥') || lower.includes('세게'))) {
     return '호흡 맞춰. 다음 수는 더 깊게.'

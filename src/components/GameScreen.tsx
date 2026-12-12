@@ -154,10 +154,15 @@ export function GameScreen({
       setArenaGames(games + 1)
       onRatingChange?.(next)
       const sign = delta >= 0 ? `+${delta}` : `${delta}`
-      setRatingBanner(`아레나 점수 ${before} → ${next} (${sign})`)
-      pushChat('herald', `아레나 점수 ${sign} · 현재 ${next}`)
+      setRatingBanner(
+        tf(t.arenaScoreLine, { before, after: next, delta: sign }),
+      )
+      pushChat(
+        'herald',
+        tf(t.arenaScoreLine, { before, after: next, delta: sign }),
+      )
     },
-    [isRanked, ranked, onRatingChange, pushChat],
+    [isRanked, ranked, onRatingChange, pushChat, t, tf],
   )
 
   const finishMoveSideEffects = useCallback(
@@ -442,7 +447,13 @@ export function GameScreen({
             {mode === 'ranked'
               ? `${t.ranked} · ${ranked?.opponent.name ?? ''}`
               : mode === 'ai'
-                ? `AI · ${difficulty}`
+                ? `AI · ${
+                    difficulty === 'casual'
+                      ? t.casual
+                      : difficulty === 'warlord'
+                        ? t.warlord
+                        : t.duelist
+                  }`
                 : t.local}
           </p>
           <p className="truncate text-sm text-[var(--parchment)]">{statusText}</p>
