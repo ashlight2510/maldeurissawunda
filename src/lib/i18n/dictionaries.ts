@@ -110,6 +110,9 @@ export type Dict = {
   googleSignOut: string
   googleSignedIn: string
   googleNeedRedirect: string
+  googleNeedRedirectDetail: string
+  googleCopyCallback: string
+  googleCopied: string
   googleBusy: string
 }
 
@@ -222,7 +225,11 @@ export const DICT: Record<UiLocale, Dict> = {
     googleSignOut: '로그아웃',
     googleSignedIn: 'Google 로그인됨',
     googleNeedRedirect:
-      'Google Cloud → AhaPop Web OAuth에 콜백 추가: https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback',
+      '이미 로그인해서가 아님 · Google Error 400: redirect_uri_mismatch',
+    googleNeedRedirectDetail:
+      'GCP → AhaPop Web OAuth Authorized redirect URIs에 아래 콜백을 추가하세요 (기존 URI는 지우지 마세요).',
+    googleCopyCallback: '콜백 URI 복사',
+    googleCopied: '복사됨',
     googleBusy: '로그인 중…',
   },
   en: {
@@ -333,7 +340,11 @@ export const DICT: Record<UiLocale, Dict> = {
     googleSignOut: 'Sign out',
     googleSignedIn: 'Signed in with Google',
     googleNeedRedirect:
-      'Add this Google Cloud OAuth callback: https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback',
+      'Not “already signed in” — Google Error 400: redirect_uri_mismatch',
+    googleNeedRedirectDetail:
+      'In GCP → AhaPop Web OAuth, add this Authorized redirect URI (keep existing ones):',
+    googleCopyCallback: 'Copy callback URI',
+    googleCopied: 'Copied',
     googleBusy: 'Signing in…',
   },
 }

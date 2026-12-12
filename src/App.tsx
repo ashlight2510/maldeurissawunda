@@ -112,6 +112,18 @@ export default function App() {
       setScreen('friend')
     }
 
+    const oauthErr = new URLSearchParams(window.location.search)
+    const errCode = oauthErr.get('error')
+    const errDesc = oauthErr.get('error_description') ?? ''
+    if (errCode || /redirect_uri|mismatch/i.test(errDesc)) {
+      setGoogleHint(/redirect|mismatch/i.test(`${errCode} ${errDesc}`) ? 'redirect' : errDesc || errCode)
+      const clean = new URL(window.location.href)
+      clean.searchParams.delete('error')
+      clean.searchParams.delete('error_description')
+      clean.searchParams.delete('error_code')
+      window.history.replaceState({}, '', clean.pathname + clean.search)
+    }
+
     let unsub = () => {}
     void (async () => {
       if (!isSupabaseConfigured()) return

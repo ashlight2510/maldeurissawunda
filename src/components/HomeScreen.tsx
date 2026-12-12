@@ -13,6 +13,10 @@ import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap, unlockAudio } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
+import {
+  GOOGLE_OAUTH_CALLBACK_URI,
+  GOOGLE_REDIRECT_URI_PENDING,
+} from '../lib/supabase/publicDefaults'
 
 type Props = {
   premium: boolean
@@ -49,8 +53,12 @@ export function HomeScreen({
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [copiedCallback, setCopiedCallback] = useState(false)
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
+  const showGoogleRedirectHint =
+    !googleUserEmail &&
+    (GOOGLE_REDIRECT_URI_PENDING || googleHint === 'redirect' || Boolean(googleHint))
 
   const tap = (fn: () => void) => {
     unlockAudio()
@@ -160,10 +168,34 @@ export function HomeScreen({
                 {googleUserEmail && (
                   <p className="text-center text-[10px] text-[var(--brass)]">{t.googleSignedIn}</p>
                 )}
-                {googleHint && (
-                  <p className="text-center text-[10px] leading-snug text-[var(--ember)]">
-                    {googleHint === 'redirect' ? t.googleNeedRedirect : googleHint}
-                  </p>
+                {showGoogleRedirectHint && (
+                  <div className="rounded-md border border-[var(--ember)]/40 bg-[var(--ember)]/10 px-3 py-2 text-left">
+                    <p className="text-[11px] leading-snug text-[var(--ember)]">
+                      {googleHint && googleHint !== 'redirect'
+                        ? googleHint
+                        : t.googleNeedRedirect}
+                    </p>
+                    <p className="mt-1 text-[10px] leading-snug text-[var(--parchment-dim)]">
+                      {t.googleNeedRedirectDetail}
+                    </p>
+                    <code className="mt-1 block break-all text-[9px] text-[var(--brass)]">
+                      {GOOGLE_OAUTH_CALLBACK_URI}
+                    </code>
+                    <button
+                      type="button"
+                      className="mt-2 text-[10px] text-[var(--brass)] underline"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(GOOGLE_OAUTH_CALLBACK_URI)
+                          .then(() => {
+                            setCopiedCallback(true)
+                            window.setTimeout(() => setCopiedCallback(false), 1600)
+                          })
+                      }}
+                    >
+                      {copiedCallback ? t.googleCopied : t.googleCopyCallback}
+                    </button>
+                  </div>
                 )}
               </div>
             )}
