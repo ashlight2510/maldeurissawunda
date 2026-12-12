@@ -6,10 +6,10 @@
  *
  * Usage:
  *   node scripts/supabase-ship.mjs
- *   node scripts/supabase-ship.mjs --project-ref wvxkamahwyfsyigrpkiv
+ *   node scripts/supabase-ship.mjs --project-ref aepbywgzftihtnnyybeh
  *
- * Note: shared ahapop remotes already have unrelated migration history, so this
- * script applies our SQL files with `db query --remote` instead of `db push`.
+ * Dedicated chess project: apply with `db push --remote` (clean migration history).
+ * For legacy ahapop, pass that ref explicitly; it may need `db query --remote` instead.
  */
 import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
@@ -19,7 +19,7 @@ const root = new URL('..', import.meta.url).pathname
 const args = process.argv.slice(2)
 const refIdx = args.indexOf('--project-ref')
 const projectRef =
-  refIdx >= 0 ? args[refIdx + 1] : process.env.SUPABASE_PROJECT_REF || 'wvxkamahwyfsyigrpkiv'
+  refIdx >= 0 ? args[refIdx + 1] : process.env.SUPABASE_PROJECT_REF || 'aepbywgzftihtnnyybeh'
 
 function run(cmd, cmdArgs) {
   console.log(`\n> ${cmd} ${cmdArgs.join(' ')}`)

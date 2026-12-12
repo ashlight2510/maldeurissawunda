@@ -27,15 +27,15 @@ git push github main   # Actions → Pages
 
 ## Online DB (Supabase)
 
-Matchmaking, rooms, moves, chat: [docs/supabase.md](docs/supabase.md)
+Dedicated project (not AhaPop): [docs/supabase.md](docs/supabase.md)
 
 ```bash
-# .env
-SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+# .env (optional — anon defaults ship in publicDefaults)
+SUPABASE_URL=https://aepbywgzftihtnnyybeh.supabase.co
 SUPABASE_ANON_KEY=your_anon_key
 ```
 
-Without secrets the app still runs (AI / local / ghost).
+Without Supabase the app still runs (AI / local / ghost).
 
 ## Android (after web is stable)
 

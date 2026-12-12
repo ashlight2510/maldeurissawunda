@@ -1,7 +1,8 @@
 /**
- * Public client defaults for the shared ahapop Supabase project.
+ * Public client defaults for the dedicated maldeurissawunda Supabase project.
  * These are the browser anon credentials (RLS / RPC-only) — not the service role.
  * Env vars still win when set (local .env, App Secrets, host build).
  */
-export const PUBLIC_SUPABASE_URL = 'https://wvxkamahwyfsyigrpkiv.supabase.co'
-export const PUBLIC_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2eGthbWFod3lmc3lpZ3Jwa2l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjA5NDksImV4cCI6MjExMjAzNjk0OX0.zyS8Rgbog0imBeSl56789UA6eCCpPlvPjBemUQDYC5s'
+export const PUBLIC_SUPABASE_URL = 'https://aepbywgzftihtnnyybeh.supabase.co'
+export const PUBLIC_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlcGJ5d2d6ZnRpaHRubnl5YmVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjE5NjUsImV4cCI6MjExMjYzNzk2NX0.YqIBRdiceUnRYvgIy1uTeLn5tTjzsa4HXet0t8n-qJw'

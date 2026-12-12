@@ -1,63 +1,66 @@
 # 말들이싸운다 × Supabase
 
-Currently linked to the shared **ahapop** project (`wvxkamahwyfsyigrpkiv`, Tokyo).  
-`battle_*` tables/RPCs are isolated from AhaPop/FunKorean schema.
+Dedicated project: **maldeurissawunda** (`aepbywgzftihtnnyybeh`, Tokyo).  
+Separate Auth + DB from AhaPop / FunKorean (`ahapop`). Site URL is `https://chess.funnyfunny.cloud` so Google login returns to chess, not AhaPop.
 
-Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret.
+Match tables are not exposed to the anon key; the client only calls RPCs / the move Edge Function with a device-bound player secret (or a signed-in JWT).
 
-**Applied on remote (2026-12-12):** migrations `001`–`003` + Edge Function `battle-push-move`.
+**Applied on remote:** migrations `001`–`004` + Edge Function `battle-push-move`.
+
+Dashboard: https://supabase.com/dashboard/project/aepbywgzftihtnnyybeh
 
 ## 1. Secrets
 
 | Name | Source |
 |------|--------|
-| `SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
-| `SUPABASE_ANON_KEY` | Same screen → `anon` `public` |
+| `SUPABASE_URL` | `https://aepbywgzftihtnnyybeh.supabase.co` |
+| `SUPABASE_ANON_KEY` | Project Settings → API → `anon` `public` |
 
-Set them in the chat secure form, [Apps → App Secrets](https://cursor.com/dashboard/apps/security/secrets), or local `.env`.
+Browser builds also ship the same anon defaults in `src/lib/supabase/publicDefaults.ts`. Env / App Secrets still win when set.
 
 ## 2. SQL
 
-Run `supabase/migrations/001_battleboard_match.sql` in the Supabase SQL Editor.
+Migrations live in `supabase/migrations/`:
 
-That script turns on RLS, revokes table grants from API roles, and exposes only queue/match read RPCs (no client FEN writes).
+1. `001_battleboard_match.sql` — ranked queue / matches / move RPC surface  
+2. `002_friend_rooms.sql` — private room codes (`battle_join_room`)  
+3. `003_chat_and_profiles.sql` — in-match chat + profile sync  
+4. `004_auth_jwt_player.sql` — signed-in users authorize as `auth.uid()`
+
+```bash
+npx supabase link --project-ref aepbywgzftihtnnyybeh
+npx supabase db push --remote --yes
+```
 
 ## 3. Move Edge Function
 
-Ranked moves go through `supabase/functions/battle-push-move`, which applies `from`/`to` with **chess.js** and updates the row via the service role.
-
 ```bash
-supabase functions deploy battle-push-move
+npx supabase functions deploy battle-push-move --remote --yes
 ```
 
-`supabase/config.toml` sets `verify_jwt = false` for that function; auth is the device secret hash in `battle_player_secrets`.
+`supabase/config.toml` sets `verify_jwt = false` for that function; auth is the device secret hash and/or JWT path from migration `004`.
 
-## 4. Friend rooms
+## 4. Google login (one-time Auth setup)
 
-Also run `supabase/migrations/002_friend_rooms.sql` for private room codes (`battle_join_room`). Share links use `?room=ABCD`.
+Auth Site URL + redirect allow-list are already set on this project to chess:
 
-## 5. Chat + profiles
+- Site URL: `https://chess.funnyfunny.cloud`
+- Redirects: `https://chess.funnyfunny.cloud/`, `http://chess.funnyfunny.cloud/`, local Vite `3847`
 
-Run `supabase/migrations/003_chat_and_profiles.sql`.
+Google provider is enabled with the same OAuth **Client ID** as AhaPop. Finish these two steps once:
 
-- Online matches poll `battle_list_chat` / send via `battle_send_chat` (real opponent trash talk).
-- Local AI / ghost matches still use on-device banter replies.
-- `battle_sync_profile` stores display name, rating, and games for matchmaking continuity.
+1. **Supabase → Authentication → Providers → Google**  
+   Paste the same **Client Secret** used on ahapop (CLI cannot copy secrets). Save.
 
-## 6. Google login
+2. **Google Cloud Console → Credentials → that OAuth client**  
+   Add authorized redirect URI:  
+   `https://aepbywgzftihtnnyybeh.supabase.co/auth/v1/callback`  
+   (keep the existing ahapop callback URI so FunKorean still works)
 
-Google provider is already enabled on the shared ahapop Auth project. Migration `004_auth_jwt_player.sql` lets signed-in users authorize RPCs / move pushes as `auth.uid()` (device secret still works for guests).
+Until those two are done, Google login will fail after the consent screen; guest / device-secret play still works.
 
-In Supabase → Authentication → URL configuration, allow:
+## 5. Behavior
 
-- `https://chess.funnyfunny.cloud/`
-- `http://chess.funnyfunny.cloud/` (until HTTPS cert is ready)
-- local Vite origin if you test on localhost
-
-Site URL can stay the FunKorean / AhaPop apex; add chess as an additional Redirect URL.
-
-## 7. Behavior
-
-With secrets + SQL + the Edge Function, ranked matchmaking, move sync, and in-match chat use Supabase. Friend rooms need migration `002`; chat/profiles need `003`; Google login needs `004`. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
+With this project + migrations + Edge Function, ranked matchmaking, move sync, friend rooms, chat, and Google login stay on chess Auth. Without them, the app falls back to local `/api/match` (dev) or a ghost opponent.
 
 See also [release-checklist.md](./release-checklist.md).

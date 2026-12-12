@@ -1,2 +1,37 @@
 [functions.battle-push-move]
 verify_jwt = false
+
+[auth]
+additional_redirect_urls = [
+  "https://chess.funnyfunny.cloud/",
+  "http://chess.funnyfunny.cloud/",
+  "https://chess.funnyfunny.cloud",
+  "http://chess.funnyfunny.cloud",
+  "http://127.0.0.1:3847/",
+  "http://localhost:3847/",
+]
+site_url = "https://chess.funnyfunny.cloud"
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[auth.sms]
+enable_confirmations = true
+
+
+[auth.external.google]
+enabled = true
+client_id = "330759479350-1746378kgigr1g75mos2eoqlbd0s0c8s.apps.googleusercontent.com"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false
