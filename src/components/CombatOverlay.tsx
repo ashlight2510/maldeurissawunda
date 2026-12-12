@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Download, Share2 } from 'lucide-react'
 import { PieceGlyph } from './PieceGlyph'
@@ -37,6 +37,7 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
   const [clipBusy, setClipBusy] = useState(false)
   const [clipHint, setClipHint] = useState<string | null>(null)
   const [holdDone, setHoldDone] = useState(false)
+  const autoCloseRef = useRef<number | null>(null)
 
   const flavor = resolved?.flavor ?? null
   const combat = resolved
@@ -57,18 +58,23 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
     const t2 = window.setTimeout(() => setPhase('finish'), d * (isHeat ? 0.68 : 0.62))
     // Hold a beat at the end so players can save a clip
     const hold = window.setTimeout(() => setHoldDone(true), d)
-    const done = window.setTimeout(onDone, d + 2600)
+    autoCloseRef.current = window.setTimeout(onDone, d + 4200)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       window.clearTimeout(hold)
-      window.clearTimeout(done)
+      if (autoCloseRef.current) window.clearTimeout(autoCloseRef.current)
+      autoCloseRef.current = null
     }
   }, [event, onDone, combat, isSword, isHeat, weapon])
 
   const makeClip = async (share: boolean) => {
     if (!event || clipBusy) return
     playUiTap()
+    if (autoCloseRef.current) {
+      window.clearTimeout(autoCloseRef.current)
+      autoCloseRef.current = null
+    }
     setClipBusy(true)
     setClipHint(t.clipWorking)
     try {
@@ -96,6 +102,7 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
       setClipHint(t.clipFail)
     } finally {
       setClipBusy(false)
+      autoCloseRef.current = window.setTimeout(onDone, 1800)
     }
   }
 
