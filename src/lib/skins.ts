@@ -1,4 +1,11 @@
-export type SkinId = 'mac1988' | 'slime' | 'default' | 'classic' | 'anime' | 'adult'
+export type SkinId =
+  | 'mac1988'
+  | 'pixel'
+  | 'slime'
+  | 'default'
+  | 'classic'
+  | 'anime'
+  | 'adult'
 
 export type CombatMotion = {
   attacker: {
@@ -29,7 +36,7 @@ export type SkinTheme = {
   combatJoiner: string
   combatVerb: string
   boardClass: string
-  pieceStyle: 'sculpted' | 'slime' | 'geo' | 'classic' | 'chibi' | 'velvet'
+  pieceStyle: 'sculpted' | 'pixel' | 'slime' | 'geo' | 'classic' | 'chibi' | 'velvet'
   mature?: boolean
   vars: Record<string, string>
   combat: CombatMotion
@@ -126,6 +133,75 @@ export const SKINS: Record<SkinId, SkinTheme> = {
       '흑이 왕을 쓰러뜨렸다. 아레나가 침묵한다.',
       '백이 왕을 쓰러뜨렸다. 횃불이 환호한다.',
     ],
+  },
+
+  pixel: {
+    id: 'pixel',
+    name: 'Pixel Grid',
+    nameKo: '도트 격자',
+    tagline: '16×16 격자 · nearest 확대 · 제한 팔레트 (pixelcore 원칙)',
+    accentLabel: '16×16',
+    combatTitle: 'PIXEL DUEL',
+    combatJoiner: ' ■ ',
+    combatVerb: '삭제!',
+    boardClass: 'board-frame-pixel',
+    pieceStyle: 'pixel',
+    vars: {
+      '--ink': '#1a1c2c',
+      '--ink-soft': '#262b44',
+      '--ember': '#ef7d57',
+      '--brass': '#a7f070',
+      '--brass-dim': '#38b764',
+      '--parchment': '#f4f4f4',
+      '--parchment-dim': '#94b0c2',
+      '--board-light': '#e4a672',
+      '--board-dark': '#3e8948',
+      '--blood': '#e43b44',
+      '--frame': '#181425',
+      '--crt-glow': 'rgba(167, 240, 112, 0.4)',
+      '--last-move': 'rgba(167, 240, 112, 0.35)',
+      '--page-grad':
+        'linear-gradient(180deg, #262b44 0%, #1a1c2c 40%, #181425 100%)',
+    },
+    combat: {
+      duration: 1100,
+      fx: 'bounce',
+      fxGlyph: '■',
+      attacker: {
+        x: [0, 0, 24, 40, 40],
+        y: [0, -12, -4, 0, 0],
+        rotate: [0, 0, 0, 0, 0],
+        scale: [1, 1, 1, 1.05, 1],
+      },
+      defender: {
+        x: [0, 0, -8, 12, 20],
+        y: [0, 0, 0, 16, 40],
+        rotate: [0, 0, 0, 0, 0],
+        scale: [1, 1, 1, 0.9, 0.5],
+        opacity: [1, 1, 1, 0.8, 0],
+      },
+    },
+    openers: [
+      '격자 고정. 팔레트 고정. 흐릿한 픽셀은 허용하지 않는다.',
+      '16×16 말이 정수 배로만 커진다. 믹셀 금지!',
+      '도트 아레나 입장. 한 칸 한 칸이 선명한 사각형이다.',
+    ],
+    taunts: [
+      '그 수, 팔레트 밖이야.',
+      '부드러운 보간은 여기 없다.',
+      '체크도 픽셀 단위로.',
+      '안티에일리어싱? 거절한다.',
+    ],
+    combatLines: {
+      p: ['한 칸 전진!', '도트 스텝!'],
+      n: ['L자 점프!', '격자 킥!'],
+      b: ['대각선 타일!', '비스듬히 삭제!'],
+      r: ['파일 스윕!', '성벽 픽셀!'],
+      q: ['퀸 스프라이트!', '전장 클리어!'],
+      k: ['킹 히트박스!', '최종 프레임!'],
+    },
+    quickReplies: ['선명해!', '믹셀 금지', '한 판 더', 'GG'],
+    mateWin: ['흑 클리어! STAGE CLEAR', '백 클리어! STAGE CLEAR'],
   },
 
   slime: {

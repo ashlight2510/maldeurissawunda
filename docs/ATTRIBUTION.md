@@ -7,15 +7,18 @@ Open piece sets vendored from [Lichess lila](https://github.com/lichess-org/lila
 | Folder | Set | Used for |
 |--------|-----|----------|
 | `public/pieces/fantasy/` | Fantasy | Default / 1988 sculpted arena look |
+| `public/pieces/pixel/` | Pixel (16×16, crispEdges) | Dot / pixel-grid skin |
 | `public/pieces/cburnett/` | CBurnett | Classic skin |
 | `public/pieces/wikipedia/` | Wikipedia PNGs (via chessboard.js) | Fallback / reference |
+
+Pixel theme follows [pixelcore](https://news.hada.io/topic?id=38818)-style rules: fixed grid, limited palette, nearest-neighbor scale (no soft blur).
 
 Slime / anime / velvet glyphs remain original SVG in `PieceGlyph.tsx`.
 
 ## Fonts (OFL)
 
 - Cinzel, Spectral — `@fontsource`
-- Press Start 2P — `@fontsource/press-start-2p` (CRT / 1988 chrome)
+- Press Start 2P — `@fontsource/press-start-2p` (CRT / pixel chrome)
 
 ## Sound (CC0)
 

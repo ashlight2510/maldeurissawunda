@@ -42,6 +42,16 @@ export function PieceGlyph({ type, color, skinId, className = '', fighting }: Pr
   const shake = fighting ? 'animate-pulse' : ''
   const common = `drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] ${shake} ${className}`
 
+  if (style === 'pixel') {
+    return (
+      <OpenPieceImg
+        set="pixel"
+        type={type}
+        color={color}
+        className={common.replace('drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]', '')}
+      />
+    )
+  }
   if (style === 'slime') return <SlimePiece type={type} color={color} className={common} />
   if (style === 'geo') return <GeoPiece type={type} color={color} className={common} />
   if (style === 'classic') return <ClassicPiece type={type} color={color} className={common} />
@@ -176,18 +186,19 @@ function OpenPieceImg({
   color,
   className,
 }: {
-  set: 'fantasy' | 'cburnett'
+  set: 'fantasy' | 'cburnett' | 'pixel'
   type: PieceType
   color: PieceColor
   className: string
 }) {
   const src = `/pieces/${set}/${color}${PIECE_FILE[type]}.svg`
+  const pixel = set === 'pixel' ? 'piece-pixel' : ''
   return (
     <img
       src={src}
       alt=""
       draggable={false}
-      className={`object-contain select-none ${className}`}
+      className={`object-contain select-none ${pixel} ${className}`}
     />
   )
 }

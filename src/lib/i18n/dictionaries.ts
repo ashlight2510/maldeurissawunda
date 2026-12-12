@@ -37,6 +37,8 @@ export type Dict = {
   matching: string
   skinTheme: string
   skinOn: string
+  skinChange: string
+  skinPickHint: string
   soon: string
   lobby: string
   chat: string
@@ -135,6 +137,8 @@ export const DICT: Record<UiLocale, Dict> = {
     matching: '매칭',
     skinTheme: '스킨 / 테마',
     skinOn: 'ON',
+    skinChange: '바꾸기',
+    skinPickHint: '미리보기를 탭해서 바로 적용',
     soon: 'Soon',
     lobby: '로비',
     chat: '채팅',
@@ -234,6 +238,8 @@ export const DICT: Record<UiLocale, Dict> = {
     matching: 'Matchmaking',
     skinTheme: 'Skins / themes',
     skinOn: 'ON',
+    skinChange: 'Change',
+    skinPickHint: 'Tap a preview to apply instantly',
     soon: 'Soon',
     lobby: 'Lobby',
     chat: 'Chat',

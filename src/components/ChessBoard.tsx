@@ -86,10 +86,19 @@ export function ChessBoard({
                 {piece && (
                   <motion.div
                     layoutId={`${skinId}-${piece.color}${piece.type}-${square}`}
-                    className="relative z-[1] h-[78%] w-[78%]"
+                    className={[
+                      'relative z-[1] h-[78%] w-[78%]',
+                      skinId === 'pixel' ? 'piece-pixel' : '',
+                    ].join(' ')}
                     initial={false}
-                    animate={{ scale: isSelected ? 1.08 : 1 }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                    animate={{
+                      scale: isSelected ? (skinId === 'pixel' ? 1 : 1.08) : 1,
+                    }}
+                    transition={
+                      skinId === 'pixel'
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 380, damping: 24 }
+                    }
                   >
                     <PieceGlyph
                       type={piece.type}
@@ -101,14 +110,18 @@ export function ChessBoard({
                 )}
                 {fi === 0 && (
                   <span
-                    className={`pointer-events-none absolute top-0.5 left-1 text-[10px] ${coordMuted}`}
+                    className={`pointer-events-none absolute top-0.5 left-1 text-[10px] ${
+                      skinId === 'pixel' ? 'font-pixel text-[8px] text-black/50' : coordMuted
+                    }`}
                   >
                     {rank}
                   </span>
                 )}
                 {ri === 7 && (
                   <span
-                    className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] ${coordMuted}`}
+                    className={`pointer-events-none absolute right-1 bottom-0.5 text-[10px] ${
+                      skinId === 'pixel' ? 'font-pixel text-[8px] text-black/50' : coordMuted
+                    }`}
                   >
                     {file}
                   </span>
