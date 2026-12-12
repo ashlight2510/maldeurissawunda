@@ -13,6 +13,7 @@ import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playMatchFound, playUiTap, unlockAudio } from '../lib/sound'
 import { Swords, X } from 'lucide-react'
+import { AdBanner } from './AdBanner'
 
 export type RankedMatchInfo = {
   match: RemoteMatch
@@ -27,16 +28,20 @@ type Props = {
   playerId: string
   playerName: string
   rating: number
+  premium?: boolean
   onMatched: (info: RankedMatchInfo) => void
   onCancel: () => void
+  onOpenPremium?: () => void
 }
 
 export function MatchmakingScreen({
   playerId,
   playerName,
   rating,
+  premium = false,
   onMatched,
   onCancel,
+  onOpenPremium,
 }: Props) {
   const { t, tf } = useI18n()
   const backend = matchBackend()
@@ -120,49 +125,52 @@ export function MatchmakingScreen({
   }, [playerId, playerName, rating, onMatched, backend, t])
 
   return (
-    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col items-center justify-center px-5">
-      <motion.div
-        className="panel-slab w-full max-w-md p-6 text-center"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col">
+      <div className="flex flex-1 flex-col items-center justify-center px-5">
         <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center text-[var(--ember)]"
+          className="panel-slab w-full max-w-md p-6 text-center"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
         >
-          <Swords size={28} />
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center text-[var(--ember)]"
+          >
+            <Swords size={28} />
+          </motion.div>
+          <p className="font-pixel text-[9px] text-[var(--brass)] uppercase">{t.randomMatch}</p>
+          <h2 className="font-display mt-3 text-2xl text-[var(--parchment)]">
+            {status}
+            {'.'.repeat(dots)}
+          </h2>
+          <p className="mt-3 text-sm text-[var(--parchment-dim)]">
+            {t.arenaScore}{' '}
+            <span className="text-[var(--brass)]">
+              {rating} · {rankTitle(rating)}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-[var(--parchment-dim)]">
+            {tf(
+              backend === 'supabase' ? t.matchHintSupabase : t.matchHintLocal,
+              { elapsed },
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              playUiTap()
+              void leaveMatchmaking(playerId)
+              onCancel()
+            }}
+            className="btn-arena btn-arena-ghost mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
+          >
+            <X size={14} />
+            {t.cancel}
+          </button>
         </motion.div>
-        <p className="font-pixel text-[9px] text-[var(--brass)] uppercase">{t.randomMatch}</p>
-        <h2 className="font-display mt-3 text-2xl text-[var(--parchment)]">
-          {status}
-          {'.'.repeat(dots)}
-        </h2>
-        <p className="mt-3 text-sm text-[var(--parchment-dim)]">
-          {t.arenaScore}{' '}
-          <span className="text-[var(--brass)]">
-            {rating} · {rankTitle(rating)}
-          </span>
-        </p>
-        <p className="mt-1 text-xs text-[var(--parchment-dim)]">
-          {tf(
-            backend === 'supabase' ? t.matchHintSupabase : t.matchHintLocal,
-            { elapsed },
-          )}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            playUiTap()
-            void leaveMatchmaking(playerId)
-            onCancel()
-          }}
-          className="btn-arena btn-arena-ghost mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm text-[var(--parchment-dim)]"
-        >
-          <X size={14} />
-          {t.cancel}
-        </button>
-      </motion.div>
+      </div>
+      {!premium && onOpenPremium && <AdBanner onUpgrade={onOpenPremium} slotKey="matchmaking" />}
     </div>
   )
 }

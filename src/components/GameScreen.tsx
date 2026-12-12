@@ -557,7 +557,7 @@ export function GameScreen({
         )}
       </div>
 
-      {!premium && <AdBanner onUpgrade={onOpenPremium} />}
+      {!premium && <AdBanner onUpgrade={onOpenPremium} slotKey="game-below-board" />}
     </div>
   )
 }

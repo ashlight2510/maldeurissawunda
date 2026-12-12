@@ -10,24 +10,29 @@ import {
 } from '../lib/matchClient'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playMatchFound, playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
+import { AdBanner } from './AdBanner'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 
 type Props = {
   playerId: string
   playerName: string
   rating: number
+  premium?: boolean
   initialRoom?: string
   onMatched: (info: RankedMatchInfo) => void
   onCancel: () => void
+  onOpenPremium?: () => void
 }
 
 export function FriendRoomScreen({
   playerId,
   playerName,
   rating,
+  premium = false,
   initialRoom,
   onMatched,
   onCancel,
+  onOpenPremium,
 }: Props) {
   const { t } = useI18n()
   const [roomCode, setRoomCode] = useState(
@@ -153,7 +158,8 @@ export function FriendRoomScreen({
   }
 
   return (
-    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col items-center justify-center px-5">
+    <div className="arena-root grain scanlines relative flex min-h-dvh flex-col">
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-6">
       <motion.div
         className="panel-slab w-full max-w-md p-6"
         initial={{ opacity: 0, y: 16 }}
@@ -246,6 +252,8 @@ export function FriendRoomScreen({
           {t.cancel}
         </button>
       </motion.div>
+      </div>
+      {!premium && onOpenPremium && <AdBanner onUpgrade={onOpenPremium} slotKey="friend-room" />}
     </div>
   )
 }

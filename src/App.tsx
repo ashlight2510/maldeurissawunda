@@ -131,8 +131,10 @@ export default function App() {
           playerId={playerId}
           playerName={playerName}
           rating={arenaRating}
+          premium={premium}
           onMatched={onMatched}
           onCancel={() => setScreen('home')}
+          onOpenPremium={() => setPremiumOpen(true)}
         />
       )}
       {screen === 'friend' && playerId && (
@@ -140,6 +142,7 @@ export default function App() {
           playerId={playerId}
           playerName={playerName}
           rating={arenaRating}
+          premium={premium}
           initialRoom={friendRoomCode}
           onMatched={onMatched}
           onCancel={() => {
@@ -149,6 +152,7 @@ export default function App() {
             window.history.replaceState({}, '', url.pathname + url.search)
             setScreen('home')
           }}
+          onOpenPremium={() => setPremiumOpen(true)}
         />
       )}
       {screen === 'game' && (

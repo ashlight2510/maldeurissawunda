@@ -3,6 +3,7 @@ import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
 import { ChevronDown, Swords, Users, Zap } from 'lucide-react'
+import { AdBanner } from './AdBanner'
 import { SkinPicker } from './SkinPicker'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
@@ -213,6 +214,8 @@ export function HomeScreen({
           </button>
         </div>
       </section>
+
+      {!premium && <AdBanner onUpgrade={onOpenPremium} slotKey="lobby" />}
     </div>
   )
 }
