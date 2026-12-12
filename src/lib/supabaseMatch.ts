@@ -136,7 +136,6 @@ export async function sbPushMove(input: {
     p_from: input.from,
     p_to: input.to,
     p_fen: input.fen,
-    p_status: input.status ?? null,
   })
   if (error || !data) return null
   const payload = data as { match?: DbMatch; error?: string }
