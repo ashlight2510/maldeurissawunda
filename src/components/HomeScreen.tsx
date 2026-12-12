@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { ChevronDown, Swords, Users, Zap } from 'lucide-react'
+import { Settings2, Swords, Users, Zap } from 'lucide-react'
 import { AdBanner } from './AdBanner'
-import { SkinPicker } from './SkinPicker'
+import { LobbySettingsSheet } from './LobbySettingsSheet'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArenaIdleStage } from './ArenaIdleStage'
 import { getSkin, type SkinId } from '../lib/skins'
@@ -47,6 +47,7 @@ export function HomeScreen({
   const { t, locale } = useI18n()
   const [name, setName] = useState(getPlayerName())
   const [difficulty, setDifficulty] = useState<Difficulty>('duelist')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
 
@@ -56,17 +57,11 @@ export function HomeScreen({
     fn()
   }
 
-  const scrollToSetup = () => {
-    playUiTap()
-    document.getElementById('lobby-setup')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
     <div className="arena-root grain scanlines crt-vignette relative flex min-h-dvh flex-col">
       <div className="torch-flicker pointer-events-none absolute top-10 left-[8%] h-48 w-48 rounded-full bg-[var(--ember)]/25" />
       <div className="torch-flicker pointer-events-none absolute top-28 right-[6%] h-36 w-36 rounded-full bg-[var(--brass)]/14 [animation-delay:1.2s]" />
 
-      {/* —— First viewport: arena stage —— */}
       <section
         className="relative z-10 flex min-h-dvh flex-col px-5"
         style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}
@@ -77,6 +72,18 @@ export function HomeScreen({
             <p className="text-[11px] text-[var(--brass)]">
               {arenaRating} · {rankTitle(arenaRating)}
             </p>
+            <button
+              type="button"
+              onClick={() => tap(() => setSettingsOpen(true))}
+              className="btn-arena border border-[var(--brass)]/45 px-2.5 py-1 text-[11px] text-[var(--brass)]"
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+            >
+              <span className="inline-flex items-center gap-1">
+                <Settings2 size={12} aria-hidden />
+                {t.settingsTitle}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => tap(onOpenPremium)}
@@ -109,6 +116,7 @@ export function HomeScreen({
             <ArenaIdleStage skinId={skinId} />
             <p className="mt-2 text-center font-pixel text-[8px] text-[var(--brass-dim)]">
               {skinLabel}
+              {name.trim() ? ` · ${name.trim()}` : ''}
             </p>
           </motion.div>
 
@@ -175,70 +183,23 @@ export function HomeScreen({
 
           <button
             type="button"
-            onClick={scrollToSetup}
-            className="mb-1 inline-flex items-center justify-center gap-1 self-center text-[11px] text-[var(--parchment-dim)]"
+            onClick={() => tap(() => setSettingsOpen(true))}
+            className="btn-arena btn-arena-ghost mb-1 inline-flex items-center justify-center gap-2 self-center px-4 py-2 text-[12px] text-[var(--parchment-dim)]"
+            aria-haspopup="dialog"
+            aria-expanded={settingsOpen}
           >
+            <Settings2 size={14} aria-hidden />
             {t.setupScroll}
-            <ChevronDown size={14} className="lobby-scroll-chevron" />
           </button>
         </div>
       </section>
 
-      {/* —— Below fold: theme + setup —— */}
       <section
         id="lobby-setup"
         className="relative z-10 mx-auto w-full max-w-lg scroll-mt-4 px-5 pb-12"
         style={{ paddingBottom: 'calc(3rem + var(--safe-bottom))' }}
       >
-        <p className="font-pixel text-[9px] text-[var(--brass-dim)] uppercase">{t.setupLabel}</p>
-
-        <div className="mt-4">
-          <SkinPicker value={skinId} onChange={onSkinChange} />
-        </div>
-
-        <label className="mt-6 block text-xs tracking-wide text-[var(--brass-dim)] uppercase">
-          {t.playerName}
-          <input
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              setPlayerName(e.target.value)
-            }}
-            className="panel-slab mt-2 w-full px-3 py-2.5 text-[var(--parchment)] outline-none focus:border-[var(--brass)]"
-          />
-        </label>
-
-        <div className="mt-5">
-          <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">{t.aiDifficulty}</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {(
-              [
-                ['casual', t.casual],
-                ['duelist', t.duelist],
-                ['warlord', t.warlord],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  playUiTap()
-                  setDifficulty(id)
-                }}
-                className={[
-                  'btn-arena border py-2 text-sm',
-                  difficulty === id
-                    ? 'border-[var(--brass)] bg-[var(--brass)]/15 text-[var(--brass)]'
-                    : 'border-[var(--brass-dim)]/35 text-[var(--parchment-dim)]',
-                ].join(' ')}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-3">
+        <div className="grid gap-3">
           <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">{t.moreModes}</p>
           <button
             type="button"
@@ -260,6 +221,20 @@ export function HomeScreen({
       </section>
 
       {!premium && <AdBanner onUpgrade={onOpenPremium} slotKey="lobby" />}
+
+      <LobbySettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        skinId={skinId}
+        onSkinChange={onSkinChange}
+        playerName={name}
+        onPlayerNameChange={(next) => {
+          setName(next)
+          setPlayerName(next)
+        }}
+        difficulty={difficulty}
+        onDifficultyChange={setDifficulty}
+      />
     </div>
   )
 }

@@ -12,7 +12,7 @@ export function AgeGateModal({ open, onConfirm, onCancel }: Props) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 sm:items-center">
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-4 sm:items-center">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}

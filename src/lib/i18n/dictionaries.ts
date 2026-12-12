@@ -8,6 +8,9 @@ export type Dict = {
   taglineHero: string
   setupLabel: string
   setupScroll: string
+  settingsTitle: string
+  settingsHint: string
+  settingsDone: string
   moreModes: string
   accentFallback: string
   lang: string
@@ -115,6 +118,9 @@ export const DICT: Record<UiLocale, Dict> = {
     taglineHero: '잡으면 한판 쇼가 난다.',
     setupLabel: '준비',
     setupScroll: '테마·이름 설정',
+    settingsTitle: '설정',
+    settingsHint: '테마·이름·AI 세기를 바꾼 뒤 완료를 누르면 닫힙니다.',
+    settingsDone: '완료',
     moreModes: '다른 방식',
     accentFallback: '아레나',
     lang: '언어',
@@ -221,6 +227,9 @@ export const DICT: Record<UiLocale, Dict> = {
     taglineHero: 'Capture starts a fight.',
     setupLabel: 'Setup',
     setupScroll: 'Theme & name',
+    settingsTitle: 'Settings',
+    settingsHint: 'Change theme, name, and AI strength — then tap Done to close.',
+    settingsDone: 'Done',
     moreModes: 'More ways to play',
     accentFallback: 'Arena',
     lang: 'Language',
