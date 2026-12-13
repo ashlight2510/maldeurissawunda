@@ -585,19 +585,41 @@ export function resolveAttackStyle(attacker: PieceType, defender: PieceType): At
 }
 
 /** Merge skin base combat with pair motion override */
+/** Hotter copy for 19+ skins — same silhouettes, spicier labels. */
+export function heatUpFlavor(flavor: PairFlavor): PairFlavor {
+  return {
+    ...flavor,
+    approachLabel: flavor.approachLabel.replace(/접근|겨눔|등장|도약/, (m) =>
+      m === '도약' ? '덮치기' : m === '등장' ? '밀착 등장' : '바짝 붙기',
+    ),
+    hitLabel: `${flavor.hitLabel} · 밀착`,
+    finishLabel: flavor.finishLabel.includes('종결')
+      ? flavor.finishLabel.replace('종결', '여운')
+      : `${flavor.finishLabel} · 여운`,
+  }
+}
+
 export function resolveCombatMotion(
   base: CombatMotion,
   attacker: PieceType,
   defender: PieceType,
+  opts?: { mature?: boolean },
 ): CombatMotion & { flavor: PairFlavor; style: AttackStyle } {
-  const flavor = resolvePairDuel(attacker, defender)
+  let flavor = resolvePairDuel(attacker, defender)
+  if (opts?.mature) flavor = heatUpFlavor(flavor)
   const style = flavor.style ?? STYLE_FOR[WEAPON_FOR[attacker]]
+  const durationBoost = opts?.mature ? 1.08 : 1
   if (!flavor.motion) {
-    return { ...base, flavor, style }
+    return {
+      ...base,
+      duration: Math.round(base.duration * durationBoost),
+      flavor,
+      style,
+    }
   }
   return {
     ...base,
-    duration: flavor.motion.duration ?? base.duration,
+    duration: Math.round((flavor.motion.duration ?? base.duration) * durationBoost),
     attacker: flavor.motion.attacker,
     defender: flavor.motion.defender,
     flavor,

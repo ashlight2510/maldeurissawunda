@@ -36,6 +36,9 @@ import { sbSettleRanked, sbSyncProfile } from '../lib/supabaseProfile'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import { pushMatchHistory } from '../lib/matchHistory'
 import { applyArenaResult, ratingDelta, type ArenaResult } from '../lib/rating'
+import { markDailyDone } from '../lib/dailyDuel'
+import { hapticCombat } from '../lib/haptics'
+import { rememberRival } from '../lib/rivals'
 import { notePlayDay } from '../lib/streak'
 import { GameOverSheet } from './GameOverSheet'
 import {
@@ -211,16 +214,26 @@ export function GameScreen({
         : mode === 'local'
           ? 'local'
           : 'ai'
+      const opponent = isRanked
+        ? ranked!.opponent.name
+        : mode === 'ai'
+          ? resume?.fen
+            ? `Daily · AI`
+            : `AI · ${difficulty}`
+          : t.local
       pushMatchHistory({
         mode: modeLabel,
-        opponent: isRanked ? ranked!.opponent.name : mode === 'ai' ? `AI · ${difficulty}` : t.local,
+        opponent,
         result,
         ratingBefore: opts?.ratingBefore,
         ratingAfter: opts?.ratingAfter,
         difficulty: mode === 'ai' ? difficulty : undefined,
+        moves: chess.history(),
       })
+      if (isRanked) rememberRival(ranked!.opponent.name)
+      if (resume?.fen && mode === 'ai') markDailyDone()
     },
-    [isRanked, ranked, mode, difficulty, t.local],
+    [isRanked, ranked, mode, difficulty, t.local, chess, resume?.fen],
   )
 
   const finalizeResult = useCallback((result: ArenaResult) => {
@@ -288,8 +301,10 @@ export function GameScreen({
 
   const finishMoveSideEffects = useCallback(
     (wasCapture: boolean, attackerType?: PieceType, defenderType?: PieceType) => {
-      if (wasCapture) playCapture()
-      else playMove()
+      if (wasCapture) {
+        playCapture()
+        void hapticCombat()
+      } else playMove()
       if (chess.isCheckmate()) {
         playWin()
         pushChat('herald', mateLine(skinId, chess.turn() === 'w'))

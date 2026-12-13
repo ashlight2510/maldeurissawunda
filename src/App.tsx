@@ -19,6 +19,7 @@ import {
   setSkinId as persistSkin,
 } from './lib/storage'
 import { premiumReturnUnlocked, purchasePremium } from './lib/billing'
+import { dailyDuelFen } from './lib/dailyDuel'
 import { InstallHint } from './components/InstallHint'
 import { OfflineBanner } from './components/OfflineBanner'
 import { unlockAudio } from './lib/sound'
@@ -250,6 +251,22 @@ export default function App() {
     setScreen('game')
   }, [])
 
+  const startDailyDuel = useCallback(() => {
+    unlockAudio()
+    setMode('ai')
+    setDifficulty('duelist')
+    setPlayerNameState(getPlayerName())
+    setRanked(null)
+    setGameResume({
+      fen: dailyDuelFen(),
+      lastMove: null,
+      messages: [],
+      chatOpen: true,
+    })
+    setGameId((id) => id + 1)
+    setScreen('game')
+  }, [])
+
   const onRematch = useCallback(() => {
     unlockAudio()
     if (mode === 'ranked') {
@@ -350,6 +367,7 @@ export default function App() {
           googleHint={googleHint}
           onSkinChange={onSkinChange}
           onStart={startGame}
+          onDailyDuel={startDailyDuel}
           onRanked={startRankedSearch}
           onFriendRoom={() => startFriendRoom()}
           onOpenPremium={() => setPremiumOpen(true)}

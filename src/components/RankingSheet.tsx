@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Crown, Loader2, Medal, Trophy, X } from 'lucide-react'
 import { rankTitle } from '../lib/rating'
 import { loadMatchHistory, type MatchHistoryEntry } from '../lib/matchHistory'
+import { loadRivals, type Rival } from '../lib/rivals'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
@@ -41,11 +42,13 @@ export function RankingSheet({
   const titleId = useId()
   const [rows, setRows] = useState<LeaderboardRow[]>([])
   const [history, setHistory] = useState<MatchHistoryEntry[]>([])
+  const [rivals, setRivals] = useState<Rival[]>([])
   const [loading, setLoading] = useState(false)
   const [source, setSource] = useState<'live' | 'local' | 'empty'>('empty')
 
   useEffect(() => {
     if (!open) return
+    setRivals(loadRivals())
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -232,6 +235,27 @@ export function RankingSheet({
 
               <section className="mt-5 border-t border-[var(--brass-dim)]/20 pt-4">
                 <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
+                  {t.rivalsTitle}
+                </p>
+                {rivals.length === 0 ? (
+                  <p className="mt-2 text-[12px] text-[var(--parchment-dim)]">{t.rivalsEmpty}</p>
+                ) : (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {rivals.slice(0, 8).map((r) => (
+                      <li
+                        key={r.name}
+                        className="rounded-[var(--radius)] border border-[var(--brass-dim)]/25 px-2.5 py-1 text-[11px] text-[var(--parchment)]"
+                      >
+                        {r.name}
+                        <span className="ml-1 text-[var(--parchment-dim)]">×{r.games}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className="mt-5 border-t border-[var(--brass-dim)]/20 pt-4">
+                <p className="text-xs tracking-wide text-[var(--brass-dim)] uppercase">
                   {t.historyTitle}
                 </p>
                 {history.length === 0 ? (
@@ -254,26 +278,34 @@ export function RankingSheet({
                       return (
                         <li
                           key={h.id}
-                          className="flex items-center gap-2 rounded-[var(--radius)] border border-[var(--brass-dim)]/20 px-2.5 py-2 text-[12px]"
+                          className="rounded-[var(--radius)] border border-[var(--brass-dim)]/20 px-2.5 py-2 text-[12px]"
                         >
-                          <span
-                            className={[
-                              'w-6 shrink-0 text-center font-semibold',
-                              h.result === 'win'
-                                ? 'text-[var(--brass)]'
-                                : h.result === 'loss'
-                                  ? 'text-[var(--ember)]'
-                                  : 'text-[var(--parchment-dim)]',
-                            ].join(' ')}
-                          >
-                            {label}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-[var(--parchment)]">
-                            {h.opponent}
-                          </span>
-                          <span className="shrink-0 text-[10px] text-[var(--parchment-dim)]">
-                            {when}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={[
+                                'w-6 shrink-0 text-center font-semibold',
+                                h.result === 'win'
+                                  ? 'text-[var(--brass)]'
+                                  : h.result === 'loss'
+                                    ? 'text-[var(--ember)]'
+                                    : 'text-[var(--parchment-dim)]',
+                              ].join(' ')}
+                            >
+                              {label}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-[var(--parchment)]">
+                              {h.opponent}
+                            </span>
+                            <span className="shrink-0 text-[10px] text-[var(--parchment-dim)]">
+                              {when}
+                            </span>
+                          </div>
+                          {h.moves && h.moves.length > 0 && (
+                            <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-[var(--parchment-dim)]">
+                              {t.replayMoves}: {h.moves.slice(0, 24).join(' ')}
+                              {h.moves.length > 24 ? ' …' : ''}
+                            </p>
+                          )}
                         </li>
                       )
                     })}

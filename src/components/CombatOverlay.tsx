@@ -29,8 +29,10 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
   const skin = getSkin(skinId)
   const resolved = useMemo(() => {
     if (!event) return null
-    return resolveCombatMotion(skin.combat, event.attacker.type, event.defender.type)
-  }, [event, skin.combat])
+    return resolveCombatMotion(skin.combat, event.attacker.type, event.defender.type, {
+      mature: skin.mature,
+    })
+  }, [event, skin.combat, skin.mature])
   const isSword = skin.combat.fx === 'clash'
   const isHeat = skin.mature || skin.combat.fx === 'heat'
   const [phase, setPhase] = useState<'approach' | 'clash' | 'finish'>('approach')

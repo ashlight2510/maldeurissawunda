@@ -172,6 +172,12 @@ export type Dict = {
   recentRooms: string
   recentRoomsEmpty: string
   lastResult: string
+  dailyDuel: string
+  dailyDuelDone: string
+  dailyDuelHint: string
+  rivalsTitle: string
+  rivalsEmpty: string
+  replayMoves: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -350,6 +356,12 @@ export const DICT: Record<UiLocale, Dict> = {
     recentRooms: '최근 방',
     recentRoomsEmpty: '아직 들어간 방이 없어요.',
     lastResult: '최근',
+    dailyDuel: '오늘의 한판',
+    dailyDuelDone: '오늘 완료',
+    dailyDuelHint: '매일 바뀌는 중반 포지션 · AI',
+    rivalsTitle: '최근 상대',
+    rivalsEmpty: '아직 만난 상대가 없어요.',
+    replayMoves: '수순',
   },
   en: {
     brand: 'Pieces Fight',
@@ -526,6 +538,12 @@ export const DICT: Record<UiLocale, Dict> = {
     recentRooms: 'Recent rooms',
     recentRoomsEmpty: 'No rooms yet.',
     lastResult: 'Last',
+    dailyDuel: 'Daily duel',
+    dailyDuelDone: 'Done today',
+    dailyDuelHint: 'A fresh midgame vs AI each day',
+    rivalsTitle: 'Recent rivals',
+    rivalsEmpty: 'No rivals yet.',
+    replayMoves: 'Moves',
   },
 }
 

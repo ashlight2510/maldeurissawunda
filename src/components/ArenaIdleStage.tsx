@@ -70,6 +70,29 @@ export function ArenaIdleStage({ skinId }: Props) {
             bob={3.4}
             delay={0.2}
           />
+          <IdlePiece
+            skinId={skinId}
+            type="b"
+            color="w"
+            className="left-[58%] bottom-[30%]"
+            bob={2.8}
+            delay={1.1}
+          />
+
+          {/* Clash spark — presence without UI clutter */}
+          <motion.div
+            className="pointer-events-none absolute left-1/2 top-[42%] z-[3] h-3 w-3 -translate-x-1/2 rounded-full bg-[var(--ember)]"
+            animate={{
+              scale: [0.4, 1.8, 0.6, 2.2, 0.4],
+              opacity: [0.15, 0.55, 0.2, 0.7, 0.15],
+            }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.div
+            className="pointer-events-none absolute inset-x-[18%] top-[40%] z-[1] h-px bg-gradient-to-r from-transparent via-[var(--brass)]/50 to-transparent"
+            animate={{ opacity: [0.15, 0.55, 0.15], scaleX: [0.85, 1.05, 0.85] }}
+            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+          />
 
           <div className="lobby-stage-glow pointer-events-none absolute inset-0" />
         </motion.div>

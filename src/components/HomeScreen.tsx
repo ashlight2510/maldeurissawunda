@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getArenaGames, getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { Flame, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { CalendarDays, Flame, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { isDailyDoneToday } from '../lib/dailyDuel'
 import { loadMatchHistory } from '../lib/matchHistory'
 import { loadStreak, streakLabel } from '../lib/streak'
 import { LobbySettingsSheet } from './LobbySettingsSheet'
@@ -30,6 +31,7 @@ type Props = {
   googleHint?: string | null
   onSkinChange: (id: SkinId) => void
   onStart: (mode: GameMode, difficulty: Difficulty) => void
+  onDailyDuel: () => void
   onRanked: () => void
   onFriendRoom: () => void
   onOpenPremium: () => void
@@ -47,6 +49,7 @@ export function HomeScreen({
   googleHint,
   onSkinChange,
   onStart,
+  onDailyDuel,
   onRanked,
   onFriendRoom,
   onOpenPremium,
@@ -61,6 +64,7 @@ export function HomeScreen({
   const [copiedCallback, setCopiedCallback] = useState(false)
   const [shareHint, setShareHint] = useState<string | null>(null)
   const streak = streakLabel(loadStreak())
+  const dailyDone = isDailyDoneToday()
   const lastMatch = loadMatchHistory()[0]
   const skin = getSkin(skinId)
   const skinLabel = locale === 'en' ? skin.name : skin.nameKo
@@ -232,6 +236,20 @@ export function HomeScreen({
             >
               <Swords size={18} />
               {t.vsAi}
+            </button>
+            <button
+              type="button"
+              disabled={dailyDone}
+              onClick={() => tap(onDailyDuel)}
+              className="btn-arena btn-arena-ghost flex flex-col items-center justify-center gap-0.5 py-2.5 font-display tracking-wide disabled:opacity-55"
+            >
+              <span className="inline-flex items-center gap-2">
+                <CalendarDays size={18} />
+                {dailyDone ? t.dailyDuelDone : t.dailyDuel}
+              </span>
+              <span className="text-[10px] font-sans font-normal tracking-normal text-[var(--parchment-dim)]">
+                {t.dailyDuelHint}
+              </span>
             </button>
             {isSupabaseConfigured() && (
               <div className="grid gap-1.5">

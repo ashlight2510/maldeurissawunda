@@ -37,3 +37,5 @@ Android Studio에서 Run / Generate Signed Bundle.
 - `google-services.json`
 
 웹에서 카피·연출·매칭을 먼저 다듬고, 같은 `dist`를 `cap sync`로 감싸면 된다.
+
+리스팅 초안·개인정보 URL: [play-listing.md](./play-listing.md) · https://chess.funnyfunny.cloud/privacy.html

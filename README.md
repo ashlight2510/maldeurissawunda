@@ -49,6 +49,10 @@ Without it, Premium unlocks locally as a sample purchase.
 
 After a capture fight animation, share or save a short vertical clip (WebM / PNG fallback).
 
+## Daily duel
+
+Home → **오늘의 한판** loads a date-seeded midgame vs AI (once per local day).
+
 ## Android (after web is stable)
 
 [docs/android-prep.md](docs/android-prep.md)

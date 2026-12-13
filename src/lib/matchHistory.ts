@@ -9,6 +9,8 @@ export type MatchHistoryEntry = {
   ratingBefore?: number
   ratingAfter?: number
   difficulty?: string
+  /** SAN move list for light local replay */
+  moves?: string[]
 }
 
 const KEY = 'maldeurissawunda.matchHistory.v1'
@@ -36,6 +38,7 @@ export function pushMatchHistory(entry: Omit<MatchHistoryEntry, 'id' | 'at'> & {
       ratingBefore: entry.ratingBefore,
       ratingAfter: entry.ratingAfter,
       difficulty: entry.difficulty,
+      moves: entry.moves?.slice(0, 200),
     }
     const prev = loadMatchHistory().filter((e) => e.id !== next.id)
     localStorage.setItem(KEY, JSON.stringify([next, ...prev].slice(0, MAX)))

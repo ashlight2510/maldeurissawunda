@@ -37,6 +37,7 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 - [x] (온라인) 랜덤 매칭 · 채팅 · 랭킹
 - [x] 대국 종료 시트 · 연속 플레이 · 개인정보 페이지
 - [x] PWA 오프라인 셸 · 설치 힌트 · 에러 바운더리 · 최근 방
+- [x] 오늘의 한판 · 수순 기록 · 햅틱 · Play 리스팅 초안 · robots/sitemap
 
 ## Phase 2 — 손질 루프
 
