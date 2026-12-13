@@ -100,9 +100,11 @@ export function GameScreen({
   const skin = getSkin(skinId)
   const myColor: MatchColor = ranked?.color ?? 'w'
   const isRanked = mode === 'ranked' && !!ranked
-  const isGhost = isRanked && (ranked.ghost || isGhostMatch(ranked.match.id))
+  const isNearby = Boolean(ranked?.nearby)
+  const isGhost =
+    isRanked && !isNearby && (ranked.ghost || isGhostMatch(ranked.match.id))
   const onlineMatch =
-    isRanked && !!ranked && !isGhost && isSupabaseConfigured()
+    isRanked && !!ranked && !isGhost && !isNearby && isSupabaseConfigured()
 
   const [chess] = useState(() => {
     const c = new Chess()
@@ -401,7 +403,7 @@ export function GameScreen({
         finishMoveSideEffects(false)
       }
 
-      if (isRanked && ranked && !opts?.silentRemote && !isGhost) {
+      if (isRanked && ranked && !opts?.silentRemote && !isGhost && !isNearby) {
         void pushMove({
           matchId: ranked.match.id,
           playerId: ranked.playerId,
@@ -411,10 +413,29 @@ export function GameScreen({
           status: statusFromChess(chess),
         })
       }
+      if (ranked?.nearby && !opts?.silentRemote) {
+        ranked.nearby.sendMove(from, to)
+      }
       return true
     },
-    [chess, finishMoveSideEffects, isRanked, ranked, isGhost],
+    [chess, finishMoveSideEffects, isRanked, ranked, isGhost, isNearby],
   )
+
+  // Nearby WebRTC moves / chat (after applyMove exists)
+  useEffect(() => {
+    if (!ranked?.nearby) return
+    const session = ranked.nearby
+    session.setHandlers({
+      onMove: (from, to) => {
+        applyMove(from as Square, to as Square, { silentRemote: true })
+      },
+      onChat: (text) => pushChat('rival', text),
+      onResign: () => {
+        pushChat('herald', t.nearbyPeerLeft)
+        finalizeResult('win')
+      },
+    })
+  }, [ranked?.nearby, applyMove, pushChat, finalizeResult, t])
 
   const canControlTurn = () => {
     if (busy || inputLocked || chess.isGameOver()) return false
@@ -649,6 +670,10 @@ export function GameScreen({
 
   const onSendChat = (text: string) => {
     pushChat('you', text)
+    if (ranked?.nearby) {
+      ranked.nearby.sendChat(text)
+      return
+    }
     if (onlineMatch && ranked) {
       void sbSendChat({
         matchId: ranked.match.id,
@@ -665,7 +690,11 @@ export function GameScreen({
   }
 
   const leave = () => {
-    if (isRanked && ranked && !isGhost) void abortRemoteMatch(ranked.playerId)
+    if (ranked?.nearby) {
+      ranked.nearby.resign()
+      void ranked.nearby.close()
+    }
+    if (isRanked && ranked && !isGhost && !isNearby) void abortRemoteMatch(ranked.playerId)
     onExit()
   }
 

@@ -178,6 +178,21 @@ export type Dict = {
   rivalsTitle: string
   rivalsEmpty: string
   replayMoves: string
+  nearbyTitle: string
+  nearbyHeadline: string
+  nearbyBody: string
+  nearbyHint: string
+  nearbyYourCode: string
+  nearbyHost: string
+  nearbyJoinLabel: string
+  nearbyJoin: string
+  nearbyHosting: string
+  nearbyJoining: string
+  nearbyConnected: string
+  nearbyNeedOnline: string
+  nearbyFail: string
+  nearbyPeerLeft: string
+  nearbyOpen: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -362,6 +377,21 @@ export const DICT: Record<UiLocale, Dict> = {
     rivalsTitle: '최근 상대',
     rivalsEmpty: '아직 만난 상대가 없어요.',
     replayMoves: '수순',
+    nearbyTitle: '옆자리 대전',
+    nearbyHeadline: '근처에서 바로 두기',
+    nearbyBody: '같은 Wi‑Fi·인터넷에서 코드로 붙습니다. 블루투스 칩 없이 WebRTC로 수를 주고받아요.',
+    nearbyHint: '방을 열거나 코드를 입력하세요.',
+    nearbyYourCode: '내 코드',
+    nearbyHost: '이 코드로 대기',
+    nearbyJoinLabel: '상대 코드',
+    nearbyJoin: '코드로 참가',
+    nearbyHosting: '상대 기다리는 중…',
+    nearbyJoining: '연결 중…',
+    nearbyConnected: '연결됨!',
+    nearbyNeedOnline: '옆자리 대전은 온라인(Supabase) 신호가 필요해요.',
+    nearbyFail: '연결에 실패했어요.',
+    nearbyPeerLeft: '상대가 나갔습니다.',
+    nearbyOpen: '옆자리 대전',
   },
   en: {
     brand: 'Pieces Fight',
@@ -544,6 +574,21 @@ export const DICT: Record<UiLocale, Dict> = {
     rivalsTitle: 'Recent rivals',
     rivalsEmpty: 'No rivals yet.',
     replayMoves: 'Moves',
+    nearbyTitle: 'Nearby',
+    nearbyHeadline: 'Play next to each other',
+    nearbyBody: 'Join with a code over Wi‑Fi/internet. Moves sync over WebRTC — no Bluetooth chip required.',
+    nearbyHint: 'Host a code or join one.',
+    nearbyYourCode: 'Your code',
+    nearbyHost: 'Wait on this code',
+    nearbyJoinLabel: 'Their code',
+    nearbyJoin: 'Join with code',
+    nearbyHosting: 'Waiting for opponent…',
+    nearbyJoining: 'Connecting…',
+    nearbyConnected: 'Connected!',
+    nearbyNeedOnline: 'Nearby duel needs online signaling (Supabase).',
+    nearbyFail: 'Could not connect.',
+    nearbyPeerLeft: 'Opponent left.',
+    nearbyOpen: 'Nearby duel',
   },
 }
 

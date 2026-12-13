@@ -7,6 +7,7 @@ import {
   type RankedMatchInfo,
 } from './components/MatchmakingScreen'
 import { FriendRoomScreen } from './components/FriendRoomScreen'
+import { NearbyScreen } from './components/NearbyScreen'
 import {
   getArenaGames,
   getArenaRating,
@@ -18,7 +19,10 @@ import {
   setPremium,
   setSkinId as persistSkin,
 } from './lib/storage'
-import { premiumReturnUnlocked, purchasePremium } from './lib/billing'
+import { premiumReturnUnlocked } from './lib/billing'
+import { purchasePremiumNative } from './lib/nativeBilling'
+import { initNativeAds, hideNativeBanner, showNativeBanner } from './lib/nativeAds'
+import { initNativePush } from './lib/nativePush'
 import { dailyDuelFen } from './lib/dailyDuel'
 import { InstallHint } from './components/InstallHint'
 import { OfflineBanner } from './components/OfflineBanner'
@@ -311,16 +315,28 @@ export default function App() {
 
   const onPurchasePremium = () => {
     setPremiumBusy(true)
-    void purchasePremium().then((result) => {
+    void purchasePremiumNative().then((result) => {
       if (result === 'local_unlocked' || result === 'already') {
         setPremium(true)
         setPremiumState(true)
         setPremiumOpen(false)
+        void hideNativeBanner()
       }
       // opened_checkout navigates away
       setPremiumBusy(false)
     })
   }
+
+  useEffect(() => {
+    void initNativePush()
+    if (!premium) {
+      void initNativeAds().then((ok) => {
+        if (ok) void showNativeBanner()
+      })
+    } else {
+      void hideNativeBanner()
+    }
+  }, [premium])
 
   const onGoogleSignIn = async () => {
     setGoogleBusy(true)
@@ -370,6 +386,10 @@ export default function App() {
           onDailyDuel={startDailyDuel}
           onRanked={startRankedSearch}
           onFriendRoom={() => startFriendRoom()}
+          onNearby={() => {
+            unlockAudio()
+            setScreen('nearby')
+          }}
           onOpenPremium={() => setPremiumOpen(true)}
           onGoogleSignIn={() => void onGoogleSignIn()}
           onGoogleSignOut={() => void onGoogleSignOut()}
@@ -402,6 +422,21 @@ export default function App() {
             goHome()
           }}
           onOpenPremium={() => setPremiumOpen(true)}
+        />
+      )}
+      {screen === 'nearby' && playerId && (
+        <NearbyScreen
+          playerId={playerId}
+          playerName={playerName}
+          rating={arenaRating}
+          onMatched={(info) => {
+            setRanked({ ...info, playerId: playerId || getPlayerId() })
+            setMode('ranked')
+            setGameResume(null)
+            setGameId((id) => id + 1)
+            setScreen('game')
+          }}
+          onCancel={goHome}
         />
       )}
       {screen === 'game' && (

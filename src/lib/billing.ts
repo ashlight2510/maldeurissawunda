@@ -2,9 +2,9 @@ import { isPremium, setPremium } from './storage'
 
 /** Optional hosted checkout (Lemon Squeezy / Stripe Payment Link / Toss). */
 export function premiumCheckoutUrl() {
+  const env = (import.meta as ImportMeta & { env?: Record<string, string> }).env
   const fromEnv =
-    (import.meta as ImportMeta & { env?: Record<string, string> }).env
-      ?.VITE_PREMIUM_CHECKOUT_URL || ''
+    env?.PREMIUM_CHECKOUT_URL || env?.VITE_PREMIUM_CHECKOUT_URL || ''
   return fromEnv.trim()
 }
 

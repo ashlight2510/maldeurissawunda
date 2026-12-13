@@ -7,6 +7,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL || ''
   const supabaseAnon = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY || ''
+  const checkout =
+    env.PREMIUM_CHECKOUT_URL || env.VITE_PREMIUM_CHECKOUT_URL || ''
 
   return {
     plugins: [react(), tailwindcss(), matchmakingPlugin()],
@@ -19,6 +21,15 @@ export default defineConfig(({ mode }) => {
       ),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(
         env.VITE_SUPABASE_ANON_KEY || supabaseAnon,
+      ),
+      'import.meta.env.VITE_PREMIUM_CHECKOUT_URL': JSON.stringify(checkout),
+      'import.meta.env.PREMIUM_CHECKOUT_URL': JSON.stringify(checkout),
+      'import.meta.env.ADMOB_ANDROID_APP_ID': JSON.stringify(
+        env.ADMOB_ANDROID_APP_ID || '',
+      ),
+      'import.meta.env.ADMOB_BANNER_ID': JSON.stringify(env.ADMOB_BANNER_ID || ''),
+      'import.meta.env.REVENUECAT_API_KEY': JSON.stringify(
+        env.REVENUECAT_API_KEY || '',
       ),
     },
     server: {

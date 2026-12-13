@@ -21,6 +21,8 @@ export type RankedMatchInfo = {
   ghost: boolean
   /** Friend-room games sync moves but skip Arena Score changes */
   friendly?: boolean
+  /** WebRTC nearby session (옆자리 대전) */
+  nearby?: import('../lib/nearbyPeer').NearbySession
 }
 
 type Props = {

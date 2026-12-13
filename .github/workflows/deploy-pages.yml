@@ -32,15 +32,17 @@ jobs:
 
       - name: Build
         env:
-          # Optional Lemon/Stripe/Toss link; success URL should end with ?premium=1
+          PREMIUM_CHECKOUT_URL: ${{ secrets.PREMIUM_CHECKOUT_URL }}
           VITE_PREMIUM_CHECKOUT_URL: ${{ secrets.PREMIUM_CHECKOUT_URL }}
+          ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
         run: npm run build
 
       - name: SPA fallback for GitHub Pages
         run: |
           cp dist/index.html dist/404.html
-          # Temporarily clear custom domain to re-trigger TLS cert
-          rm -f dist/CNAME public/CNAME
+          echo 'chess.funnyfunny.cloud' > dist/CNAME
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -62,3 +64,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          cname: chess.funnyfunny.cloud

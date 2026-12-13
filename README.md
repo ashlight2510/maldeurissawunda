@@ -53,6 +53,14 @@ After a capture fight animation, share or save a short vertical clip (WebM / PNG
 
 Home → **오늘의 한판** loads a date-seeded midgame vs AI (once per local day).
 
+## Nearby duel
+
+Home → **옆자리 대전** — WebRTC peer play with a short code (Supabase signaling). No BLE chip required.
+
+## Native (Android)
+
+AdMob / Push / RevenueCat hooks ship with test-ID fallbacks. Set GitHub Actions secrets `ADMOB_*`, `REVENUECAT_API_KEY`, `PREMIUM_CHECKOUT_URL` when ready.
+
 ## Android (after web is stable)
 
 [docs/android-prep.md](docs/android-prep.md)

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import type { Difficulty, GameMode } from '../lib/types'
 import { getArenaGames, getPlayerName, setPlayerName } from '../lib/storage'
 import { useState } from 'react'
-import { CalendarDays, Flame, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
+import { CalendarDays, Flame, Radio, Settings2, Share2, Swords, Trophy, Users, Zap } from 'lucide-react'
 import { isDailyDoneToday } from '../lib/dailyDuel'
 import { loadMatchHistory } from '../lib/matchHistory'
 import { loadStreak, streakLabel } from '../lib/streak'
@@ -34,6 +34,7 @@ type Props = {
   onDailyDuel: () => void
   onRanked: () => void
   onFriendRoom: () => void
+  onNearby: () => void
   onOpenPremium: () => void
   onGoogleSignIn: () => void
   onGoogleSignOut: () => void
@@ -52,6 +53,7 @@ export function HomeScreen({
   onDailyDuel,
   onRanked,
   onFriendRoom,
+  onNearby,
   onOpenPremium,
   onGoogleSignIn,
   onGoogleSignOut,
@@ -361,6 +363,14 @@ export function HomeScreen({
           >
             <Users size={18} />
             {t.friendRoom}
+          </button>
+          <button
+            type="button"
+            onClick={() => tap(onNearby)}
+            className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-3 font-display tracking-wide"
+          >
+            <Radio size={18} />
+            {t.nearbyOpen}
           </button>
           <a
             href="/privacy.html"

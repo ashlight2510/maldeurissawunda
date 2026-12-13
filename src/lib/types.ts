@@ -2,7 +2,7 @@ export type PieceColor = 'w' | 'b'
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
 export type GameMode = 'ai' | 'local' | 'ranked'
 export type Difficulty = 'casual' | 'duelist' | 'warlord'
-export type Screen = 'home' | 'game' | 'premium' | 'matchmaking' | 'friend'
+export type Screen = 'home' | 'game' | 'premium' | 'matchmaking' | 'friend' | 'nearby'
 export type { SkinId } from './skins'
 
 export type BoardPiece = {

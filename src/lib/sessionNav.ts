@@ -21,7 +21,14 @@ export type SessionNav = {
 }
 
 function isScreen(v: unknown): v is Screen {
-  return v === 'home' || v === 'game' || v === 'matchmaking' || v === 'friend' || v === 'premium'
+  return (
+    v === 'home' ||
+    v === 'game' ||
+    v === 'matchmaking' ||
+    v === 'friend' ||
+    v === 'nearby' ||
+    v === 'premium'
+  )
 }
 
 function isMode(v: unknown): v is GameMode {
