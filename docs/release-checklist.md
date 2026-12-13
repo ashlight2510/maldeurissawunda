@@ -48,16 +48,18 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 
 ## Phase 3 — Android
 
-- [android-prep.md](./android-prep.md)
-- Play 리스팅 · 서명 · `versionCode` 증가
-- 웹과 같은 Supabase 키로 빌드
-- Play Console **제출 클릭**만 남음
+- [x] 스토어 패키지 `store/` (아이콘·특집·스크린샷·문구·Data safety)
+- [x] 업로드 키스토어 스크립트 · release signingConfig
+- [x] App Links 템플릿 `/.well-known/assetlinks.json`
+- [x] 개인정보 방침 (앱·광고·결제·푸시 반영)
+- [ ] 로컬 `npm run android:keystore` + `android:bundle` (SDK 필요)
+- [ ] Play Console **제출 클릭**
 
 ## 사람/콘솔만 남은 것
 
-- Pages **Enforce HTTPS** (또는 `PAGES_ADMIN_TOKEN`) — 커스텀 도메인 인증서가 아직 `*.github.io`
+- Pages **Enforce HTTPS** (또는 `PAGES_ADMIN_TOKEN`)
 - App Secrets 값 입력 (Supabase / 결제 / AdMob / RevenueCat)
-- Play 제출 · 실 AdMob/IAP/FCM 키 · Google OAuth 콘솔
+- Play 제출 · 실 AdMob/IAP/FCM 키 · Google OAuth · assetlinks SHA-256 채우기
 
 ### 웹에 이미 있는 것
 

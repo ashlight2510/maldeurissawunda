@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.battleboard.arena",
+      "sha256_cert_fingerprints": [
+        "F812CD95086429B80CE834D9057174B2FB4EB88D1DAC2EA67F2487692AE08190"
+      ]
+    }
+  }
+]

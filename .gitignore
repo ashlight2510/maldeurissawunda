@@ -7,4 +7,10 @@ dist
 !.env.example
 android/app/build
 android/.gradle
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.aab
+*.apk
 supabase/.temp/
+android/local.properties

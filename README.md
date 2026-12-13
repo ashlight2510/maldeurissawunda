@@ -66,6 +66,9 @@ Ranking sheet → tap a past game with move history → board replay (step / aut
 
 AdMob / Push / RevenueCat hooks ship with test-ID fallbacks. Set GitHub Actions secrets `ADMOB_*`, `REVENUECAT_API_KEY`, `PREMIUM_CHECKOUT_URL` when ready.
 
+Play Store kit: **`store/`** (icons, screenshots, listing copy, Data safety).  
+Build AAB: `npm run android:keystore` then `npm run android:bundle`.
+
 ## Android (after web is stable)
 
 [docs/android-prep.md](docs/android-prep.md)
