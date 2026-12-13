@@ -401,6 +401,7 @@ export function HomeScreen({
         playerName={name}
         arenaRating={arenaRating}
         arenaGames={getArenaGames()}
+        skinId={skinId}
       />
     </div>
   )

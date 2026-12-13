@@ -178,6 +178,15 @@ export type Dict = {
   rivalsTitle: string
   rivalsEmpty: string
   replayMoves: string
+  replayTitle: string
+  replayEmpty: string
+  replayPlay: string
+  replayPause: string
+  replayPrev: string
+  replayNext: string
+  replayStart: string
+  replayEnd: string
+  replayOpen: string
   nearbyTitle: string
   nearbyHeadline: string
   nearbyBody: string
@@ -193,6 +202,9 @@ export type Dict = {
   nearbyFail: string
   nearbyPeerLeft: string
   nearbyOpen: string
+  nearbyShare: string
+  nearbyShareCopied: string
+  nearbyQrHint: string
 }
 
 export const DICT: Record<UiLocale, Dict> = {
@@ -377,6 +389,15 @@ export const DICT: Record<UiLocale, Dict> = {
     rivalsTitle: '최근 상대',
     rivalsEmpty: '아직 만난 상대가 없어요.',
     replayMoves: '수순',
+    replayTitle: '대국 다시보기',
+    replayEmpty: '이 대국은 수순이 없어요.',
+    replayPlay: '재생',
+    replayPause: '일시정지',
+    replayPrev: '이전 수',
+    replayNext: '다음 수',
+    replayStart: '처음',
+    replayEnd: '끝',
+    replayOpen: '다시보기',
     nearbyTitle: '옆자리 대전',
     nearbyHeadline: '근처에서 바로 두기',
     nearbyBody: '같은 Wi‑Fi·인터넷에서 코드로 붙습니다. 블루투스 칩 없이 WebRTC로 수를 주고받아요.',
@@ -392,6 +413,9 @@ export const DICT: Record<UiLocale, Dict> = {
     nearbyFail: '연결에 실패했어요.',
     nearbyPeerLeft: '상대가 나갔습니다.',
     nearbyOpen: '옆자리 대전',
+    nearbyShare: '초대 공유',
+    nearbyShareCopied: '초대 링크를 복사했어요',
+    nearbyQrHint: '상대가 QR을 찍거나 링크로 들어오면 됩니다',
   },
   en: {
     brand: 'Pieces Fight',
@@ -574,6 +598,15 @@ export const DICT: Record<UiLocale, Dict> = {
     rivalsTitle: 'Recent rivals',
     rivalsEmpty: 'No rivals yet.',
     replayMoves: 'Moves',
+    replayTitle: 'Replay',
+    replayEmpty: 'No move list for this game.',
+    replayPlay: 'Play',
+    replayPause: 'Pause',
+    replayPrev: 'Previous',
+    replayNext: 'Next',
+    replayStart: 'Start',
+    replayEnd: 'End',
+    replayOpen: 'Replay',
     nearbyTitle: 'Nearby',
     nearbyHeadline: 'Play next to each other',
     nearbyBody: 'Join with a code over Wi‑Fi/internet. Moves sync over WebRTC — no Bluetooth chip required.',
@@ -589,6 +622,9 @@ export const DICT: Record<UiLocale, Dict> = {
     nearbyFail: 'Could not connect.',
     nearbyPeerLeft: 'Opponent left.',
     nearbyOpen: 'Nearby duel',
+    nearbyShare: 'Share invite',
+    nearbyShareCopied: 'Invite link copied',
+    nearbyQrHint: 'Opponent scans the QR or opens the link',
   },
 }
 

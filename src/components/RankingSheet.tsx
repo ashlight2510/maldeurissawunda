@@ -9,6 +9,8 @@ import { useI18n } from '../lib/i18n/I18nProvider'
 import { playUiTap } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import { sbGetLeaderboard, type LeaderboardRow } from '../lib/supabaseProfile'
+import { ReplaySheet } from './ReplaySheet'
+import type { SkinId } from '../lib/skins'
 
 type Props = {
   open: boolean
@@ -17,6 +19,7 @@ type Props = {
   playerName: string
   arenaRating: number
   arenaGames: number
+  skinId: SkinId
 }
 
 function medalFor(rank: number) {
@@ -37,6 +40,7 @@ export function RankingSheet({
   playerName,
   arenaRating,
   arenaGames,
+  skinId,
 }: Props) {
   const { t } = useI18n()
   const titleId = useId()
@@ -45,6 +49,7 @@ export function RankingSheet({
   const [rivals, setRivals] = useState<Rival[]>([])
   const [loading, setLoading] = useState(false)
   const [source, setSource] = useState<'live' | 'local' | 'empty'>('empty')
+  const [replay, setReplay] = useState<MatchHistoryEntry | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -276,36 +281,43 @@ export function RankingSheet({
                         minute: '2-digit',
                       })
                       return (
-                        <li
-                          key={h.id}
-                          className="rounded-[var(--radius)] border border-[var(--brass-dim)]/20 px-2.5 py-2 text-[12px]"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={[
-                                'w-6 shrink-0 text-center font-semibold',
-                                h.result === 'win'
-                                  ? 'text-[var(--brass)]'
-                                  : h.result === 'loss'
-                                    ? 'text-[var(--ember)]'
-                                    : 'text-[var(--parchment-dim)]',
-                              ].join(' ')}
-                            >
-                              {label}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-[var(--parchment)]">
-                              {h.opponent}
-                            </span>
-                            <span className="shrink-0 text-[10px] text-[var(--parchment-dim)]">
-                              {when}
-                            </span>
-                          </div>
-                          {h.moves && h.moves.length > 0 && (
-                            <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-[var(--parchment-dim)]">
-                              {t.replayMoves}: {h.moves.slice(0, 24).join(' ')}
-                              {h.moves.length > 24 ? ' …' : ''}
-                            </p>
-                          )}
+                        <li key={h.id}>
+                          <button
+                            type="button"
+                            className="w-full rounded-[var(--radius)] border border-[var(--brass-dim)]/20 px-2.5 py-2 text-left text-[12px] transition hover:border-[var(--brass)]/40"
+                            onClick={() => {
+                              playUiTap()
+                              if (h.moves && h.moves.length > 0) setReplay(h)
+                            }}
+                            disabled={!h.moves?.length}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={[
+                                  'w-6 shrink-0 text-center font-semibold',
+                                  h.result === 'win'
+                                    ? 'text-[var(--brass)]'
+                                    : h.result === 'loss'
+                                      ? 'text-[var(--ember)]'
+                                      : 'text-[var(--parchment-dim)]',
+                                ].join(' ')}
+                              >
+                                {label}
+                              </span>
+                              <span className="min-w-0 flex-1 truncate text-[var(--parchment)]">
+                                {h.opponent}
+                              </span>
+                              <span className="shrink-0 text-[10px] text-[var(--parchment-dim)]">
+                                {when}
+                              </span>
+                            </div>
+                            {h.moves && h.moves.length > 0 && (
+                              <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-[var(--parchment-dim)]">
+                                {t.replayOpen} · {h.moves.slice(0, 16).join(' ')}
+                                {h.moves.length > 16 ? ' …' : ''}
+                              </p>
+                            )}
+                          </button>
                         </li>
                       )
                     })}
@@ -314,6 +326,12 @@ export function RankingSheet({
               </section>
             </div>
           </motion.div>
+          <ReplaySheet
+            entry={replay}
+            skinId={skinId}
+            open={Boolean(replay)}
+            onClose={() => setReplay(null)}
+          />
         </motion.div>
       )}
     </AnimatePresence>

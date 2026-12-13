@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Loader2, Radio, X } from 'lucide-react'
+import QRCode from 'qrcode'
+import { Copy, Loader2, Radio, Share2, X } from 'lucide-react'
 import { makeRoomCode } from '../lib/matchClient'
 import { startNearbyGuest, startNearbyHost, type NearbySession } from '../lib/nearbyPeer'
 import { useI18n } from '../lib/i18n/I18nProvider'
-import { playMatchFound, playUiTap, unlockAudio } from '../lib/sound'
+import { playMatchFound, playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import type { RankedMatchInfo } from './MatchmakingScreen'
 import { createGhostMatch } from '../lib/matchClient'
+import { appShareUrl } from '../lib/shareApp'
 
 type Props = {
   playerId: string
   playerName: string
   rating: number
+  initialJoinCode?: string
   onMatched: (info: RankedMatchInfo & { nearby?: NearbySession }) => void
   onCancel: () => void
 }
@@ -21,21 +24,59 @@ type Props = {
  * Nearby local duel — WebRTC over Supabase signaling (same Wi‑Fi / internet).
  * No BLE stack required; works as “옆자리 대전”.
  */
-export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel }: Props) {
+export function NearbyScreen({
+  playerId,
+  playerName,
+  rating,
+  initialJoinCode,
+  onMatched,
+  onCancel,
+}: Props) {
   const { t } = useI18n()
   const [code] = useState(() => makeRoomCode())
-  const [join, setJoin] = useState('')
+  const [join, setJoin] = useState(() => (initialJoinCode ?? '').toUpperCase())
   const [status, setStatus] = useState(t.nearbyHint)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [shareHint, setShareHint] = useState<string | null>(null)
+  const [qrDataUrl, setQrDataUrl] = useState('')
   const sessionRef = useRef<NearbySession | null>(null)
   const matchedRef = useRef(false)
+  const autoJoinRef = useRef(false)
+
+  const inviteUrl = `${appShareUrl()}?nearby=${code}`
+
+  useEffect(() => {
+    let cancelled = false
+    void QRCode.toDataURL(inviteUrl, {
+      margin: 1,
+      width: 180,
+      color: { dark: '#1a140c', light: '#f3e6c8' },
+    }).then((url) => {
+      if (!cancelled) setQrDataUrl(url)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [inviteUrl])
 
   useEffect(() => {
     return () => {
       void sessionRef.current?.close()
     }
   }, [])
+
+  useEffect(() => {
+    if (autoJoinRef.current) return
+    const c = (initialJoinCode ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+    if (c.length < 4) return
+    autoJoinRef.current = true
+    setJoin(c)
+    window.setTimeout(() => {
+      void guestWithCode(c)
+    }, 120)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot deep link join
+  }, [initialJoinCode])
 
   const finish = (peerName: string, peerRating: number, session: NearbySession, color: 'w' | 'b') => {
     if (matchedRef.current) return
@@ -47,7 +88,6 @@ export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel
       name: playerName,
       rating,
     })
-    // Re-label ghost match as a nearby peer shell; moves go through WebRTC in GameScreen.
     onMatched({
       ...ghost,
       ghost: true,
@@ -88,12 +128,12 @@ export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel
     }
   }
 
-  const guest = async () => {
+  const guestWithCode = async (raw: string) => {
     if (!isSupabaseConfigured()) {
       setError(t.nearbyNeedOnline)
       return
     }
-    const c = join.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
+    const c = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
     if (c.length < 4) {
       setError(t.roomBadCode)
       return
@@ -120,6 +160,41 @@ export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel
     } catch (e) {
       setError(e instanceof Error ? e.message : t.nearbyFail)
       setBusy(false)
+    }
+  }
+
+  const guest = async () => guestWithCode(join)
+
+  const onShareInvite = async () => {
+    unlockAudio()
+    playRoomShare()
+    const text = `${t.nearbyShare} ${code}\n${inviteUrl}`
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title: t.nearbyTitle, text, url: inviteUrl })
+        return
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(text)
+      setShareHint(t.nearbyShareCopied)
+    } catch {
+      setShareHint(t.shareAppFail)
+    }
+    window.setTimeout(() => setShareHint(null), 1800)
+  }
+
+  const onCopyCode = async () => {
+    playUiTap()
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setShareHint(t.nearbyShareCopied)
+      window.setTimeout(() => setShareHint(null), 1800)
+    } catch {
+      setShareHint(t.shareAppFail)
+      window.setTimeout(() => setShareHint(null), 1800)
     }
   }
 
@@ -152,6 +227,34 @@ export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel
             <div className="rounded-[var(--radius)] border border-[var(--brass)]/30 bg-[var(--ink)]/40 px-3 py-3 text-center">
               <p className="text-[10px] tracking-wide text-[var(--brass-dim)] uppercase">{t.nearbyYourCode}</p>
               <p className="mt-1 font-mono text-2xl tracking-[0.3em] text-[var(--brass)]">{code}</p>
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt=""
+                  width={180}
+                  height={180}
+                  className="mx-auto mt-3 rounded-md border border-[var(--brass-dim)]/25"
+                />
+              ) : null}
+              <p className="mt-2 text-[11px] text-[var(--parchment-dim)]">{t.nearbyQrHint}</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void onShareInvite()}
+                  className="btn-arena btn-arena-ghost inline-flex items-center justify-center gap-1.5 py-2 text-xs"
+                >
+                  <Share2 size={14} />
+                  {t.nearbyShare}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void onCopyCode()}
+                  className="btn-arena btn-arena-ghost inline-flex items-center justify-center gap-1.5 py-2 text-xs"
+                >
+                  <Copy size={14} />
+                  URL
+                </button>
+              </div>
               <button
                 type="button"
                 disabled={busy}
@@ -187,6 +290,11 @@ export function NearbyScreen({ playerId, playerName, rating, onMatched, onCancel
           <p className="mt-4 text-center text-[12px] text-[var(--brass)]" role="status">
             {status}
           </p>
+          {shareHint && (
+            <p className="mt-1 text-center text-[12px] text-[var(--brass)]" role="status">
+              {shareHint}
+            </p>
+          )}
           {error && (
             <p className="mt-2 text-center text-[12px] text-[var(--ember)]" role="alert">
               {error}

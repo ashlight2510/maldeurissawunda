@@ -38,6 +38,8 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 - [x] 대국 종료 시트 · 연속 플레이 · 개인정보 페이지
 - [x] PWA 오프라인 셸 · 설치 힌트 · 에러 바운더리 · 최근 방
 - [x] 오늘의 한판 · 수순 기록 · 햅틱 · Play 리스팅 초안 · robots/sitemap
+- [x] 옆자리 대전 (WebRTC) · QR/딥링크 `?nearby=`
+- [x] 전적 다시보기(리플레이) · AdMob/Push/Billing 훅 · 서버 Elo RPC
 
 ## Phase 2 — 손질 루프
 
@@ -49,16 +51,17 @@ Supabase 시크릿/SQL  →  웹 배포(chess.funnyfunny.cloud)  →  손질 루
 - [android-prep.md](./android-prep.md)
 - Play 리스팅 · 서명 · `versionCode` 증가
 - 웹과 같은 Supabase 키로 빌드
+- Play Console **제출 클릭**만 남음
 
-## 나중
+## 사람/콘솔만 남은 것
 
-- `VITE_PREMIUM_CHECKOUT_URL` (Lemon/Stripe/Toss) — 성공 URL에 `?premium=1`
-- Play Billing IAP (Android)
-- 서버 권위 Elo
-- 푸시 · 크래시 리포트
+- Pages **Enforce HTTPS** (또는 `PAGES_ADMIN_TOKEN`) — 커스텀 도메인 인증서가 아직 `*.github.io`
+- App Secrets 값 입력 (Supabase / 결제 / AdMob / RevenueCat)
+- Play 제출 · 실 AdMob/IAP/FCM 키 · Google OAuth 콘솔
 
 ### 웹에 이미 있는 것
 
 - 전투 클립 공유/저장 (전투 연출 끝)
 - 프리미엄 체크아웃 URL 또는 로컬 샘플 해금
-- Pages HTTPS enforce 워크플로 (`enable-pages-https`)
+- Pages HTTPS enforce / remount 워크플로
+- 옆자리 QR 초대 · 대국 리플레이

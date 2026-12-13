@@ -55,7 +55,12 @@ Home → **오늘의 한판** loads a date-seeded midgame vs AI (once per local 
 
 ## Nearby duel
 
-Home → **옆자리 대전** — WebRTC peer play with a short code (Supabase signaling). No BLE chip required.
+Home → **옆자리 대전** — WebRTC peer play with a short code (Supabase signaling). No BLE chip required.  
+Share the QR / `?nearby=CODE` link so the other phone joins automatically.
+
+## Replay
+
+Ranking sheet → tap a past game with move history → board replay (step / autoplay).
 
 ## Native (Android)
 

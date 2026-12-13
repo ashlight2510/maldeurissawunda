@@ -50,8 +50,11 @@ import type { Difficulty, GameMode, Screen } from './lib/types'
 export default function App() {
   const restored = useRef(loadSessionNav())
   const [screen, setScreen] = useState<Screen>(() => {
-    const room = new URLSearchParams(window.location.search).get('room')
+    const params = new URLSearchParams(window.location.search)
+    const room = params.get('room')
     if (room && room.trim().length >= 4) return 'friend'
+    const nearby = params.get('nearby')
+    if (nearby && nearby.trim().length >= 4) return 'nearby'
     return restored.current?.screen === 'premium'
       ? 'home'
       : (restored.current?.screen ?? 'home')
@@ -75,6 +78,11 @@ export default function App() {
     const room = new URLSearchParams(window.location.search).get('room')
     if (room && room.trim().length >= 4) return room.trim().toUpperCase()
     return restored.current?.friendRoomCode
+  })
+  const [nearbyJoinCode, setNearbyJoinCode] = useState<string | undefined>(() => {
+    const nearby = new URLSearchParams(window.location.search).get('nearby')
+    if (nearby && nearby.trim().length >= 4) return nearby.trim().toUpperCase()
+    return undefined
   })
   const [gameResume, setGameResume] = useState<GameResume | null>(
     () => restored.current?.game ?? null,
@@ -177,10 +185,16 @@ export default function App() {
     setSkinIdState(saved)
     applySkinVars(saved)
 
-    const room = new URLSearchParams(window.location.search).get('room')
+    const bootParams = new URLSearchParams(window.location.search)
+    const room = bootParams.get('room')
     if (room && room.trim().length >= 4) {
       setFriendRoomCode(room.trim().toUpperCase())
       setScreen('friend')
+    }
+    const nearby = bootParams.get('nearby')
+    if (nearby && nearby.trim().length >= 4) {
+      setNearbyJoinCode(nearby.trim().toUpperCase())
+      setScreen('nearby')
     }
 
     const oauthErr = new URLSearchParams(window.location.search)
@@ -429,14 +443,25 @@ export default function App() {
           playerId={playerId}
           playerName={playerName}
           rating={arenaRating}
+          initialJoinCode={nearbyJoinCode}
           onMatched={(info) => {
+            setNearbyJoinCode(undefined)
+            const url = new URL(window.location.href)
+            url.searchParams.delete('nearby')
+            window.history.replaceState({}, '', url.pathname + url.search)
             setRanked({ ...info, playerId: playerId || getPlayerId() })
             setMode('ranked')
             setGameResume(null)
             setGameId((id) => id + 1)
             setScreen('game')
           }}
-          onCancel={goHome}
+          onCancel={() => {
+            setNearbyJoinCode(undefined)
+            const url = new URL(window.location.href)
+            url.searchParams.delete('nearby')
+            window.history.replaceState({}, '', url.pathname + url.search)
+            goHome()
+          }}
         />
       )}
       {screen === 'game' && (
