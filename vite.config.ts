@@ -11,7 +11,7 @@ function offlineApp(): Plugin {
     name: 'offline-app',
     transformIndexHtml: (html) => html.replace(/<!-- web-only -->[\s\S]*?<!-- \/web-only -->/g, ''),
     closeBundle() {
-      const siteFiles = ['CNAME', '_headers', '_redirects', 'ads.txt', 'brand']
+      const siteFiles = ['CNAME', '_headers', '_redirects', 'ads.txt', 'brand', 'ff-share.js']
       siteFiles.push('manifest.webmanifest', 'privacy.html', 'robots.txt', 'sitemap.xml', 'sw.js')
       for (const f of siteFiles) rmSync(`dist-app/${f}`, { recursive: true, force: true })
     },

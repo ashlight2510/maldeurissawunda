@@ -16,6 +16,7 @@ import { hapticCombat } from '../lib/haptics'
 import { useText } from '../lib/i18n/useText'
 import { pushMatchHistory } from '../lib/matchHistory'
 import { useSettings } from '../lib/settings'
+import { movesPlayed, renderResultCard } from '../lib/resultCard'
 import { shareApp } from '../lib/shareApp'
 import { playCapture, playCheck, playMove, playWin, unlockAudio } from '../lib/sound'
 import type { CombatEvent, LastMove, PieceColor, PieceType } from '../lib/types'
@@ -376,6 +377,8 @@ export function PlayScreen({ game, onExit, onRematch, onNext }: Props) {
       {result && !combat && (
         <ResultSheet
           result={result}
+          fen={chess.fen()}
+          lastMove={lastMove}
           game={game}
           helps={helps}
           onExit={onExit}
@@ -389,6 +392,8 @@ export function PlayScreen({ game, onExit, onRematch, onNext }: Props) {
 
 function ResultSheet({
   result,
+  fen,
+  lastMove,
   game,
   helps,
   onExit,
@@ -396,6 +401,8 @@ function ResultSheet({
   onNext,
 }: {
   result: Result
+  fen: string
+  lastMove: LastMove | null
   game: SavedGame
   helps: number
   onExit: () => void
@@ -403,6 +410,7 @@ function ResultSheet({
   onNext: (id: string) => void
 }) {
   const tx = useText()
+  const { skin } = useSettings()
   const ai = game.kind === 'ai'
   const foe = getOpponent(game.opponentId)
   const won = result.winner === game.you
@@ -461,6 +469,16 @@ function ResultSheet({
                   `말들이싸운다에서 ${foe.name.ko}에게 이겼어요!`,
                   `I beat ${foe.name.en} in Pieces Fight!`,
                 ),
+                card: () =>
+                  renderResultCard({
+                    fen,
+                    lastMove,
+                    orientation: game.you,
+                    skinId: skin,
+                    brand: tx('말들이싸운다', 'Pieces Fight'),
+                    headline: title,
+                    sub: tx(`${movesPlayed(fen)}수 만에 끝`, `in ${movesPlayed(fen)} moves`),
+                  }),
               }).then((r) => {
                 if (r === 'copied') setNote(tx('복사했어요', 'Copied'))
               })

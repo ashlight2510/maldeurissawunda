@@ -67,6 +67,8 @@ export type Dict = {
   gameOverLoss: string
   gameOverDraw: string
   shareResult: string
+  cardMoves: string
+  cardInvite: string
   shareResultWin: string
   shareResultLoss: string
   shareResultDraw: string
@@ -158,10 +160,12 @@ export const DICT: Record<UiLocale, Dict> = {
     gameOverWin: '승리!',
     gameOverLoss: '패배',
     gameOverDraw: '무승부',
-    shareResult: '결과 공유',
-    shareResultWin: '말들이싸운다에서 이겼어요! chess.funnyfunny.cloud',
-    shareResultLoss: '말들이싸운다에서 한 판 했어요. chess.funnyfunny.cloud',
-    shareResultDraw: '말들이싸운다에서 무승부! chess.funnyfunny.cloud',
+    shareResult: '결과 자랑하기',
+    cardMoves: '{n}수 만에 끝',
+    cardInvite: '한 판 붙자!',
+    shareResultWin: '말들이싸운다에서 이겼어요!',
+    shareResultLoss: '말들이싸운다에서 한 판 했어요.',
+    shareResultDraw: '말들이싸운다에서 무승부!',
     installHint: '홈 화면에 두면 앱처럼 바로 열 수 있어요.',
     installAction: '설치',
     recentRooms: '최근 방',
@@ -249,9 +253,11 @@ export const DICT: Record<UiLocale, Dict> = {
     gameOverLoss: 'Defeat',
     gameOverDraw: 'Draw',
     shareResult: 'Share result',
-    shareResultWin: 'I won on Pieces Fight! chess.funnyfunny.cloud',
-    shareResultLoss: 'Just played Pieces Fight. chess.funnyfunny.cloud',
-    shareResultDraw: 'Draw on Pieces Fight! chess.funnyfunny.cloud',
+    cardMoves: 'in {n} moves',
+    cardInvite: 'Play me!',
+    shareResultWin: 'I won on Pieces Fight!',
+    shareResultLoss: 'Just played Pieces Fight.',
+    shareResultDraw: 'Draw on Pieces Fight!',
     installHint: 'Add to your home screen for a quick launch.',
     installAction: 'Install',
     recentRooms: 'Recent rooms',

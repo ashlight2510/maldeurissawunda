@@ -72,7 +72,10 @@ const feature = (a, b, sub) => `<div style="${split};width:1024px;height:500px;p
 jobs.push(
   shot('store/graphics/feature-ko.png', 1024, 500, feature('말들이', '싸운다', '잡으면 한판!')),
   shot('store/graphics/feature-en.png', 1024, 500, feature('Pieces', 'Fight', 'Chess with punches')),
-  shot('public/brand/feature.png', 1024, 500, feature('말들이', '싸운다', '잡으면 한판!')),
+  shot(
+    'public/brand/share.jpg', 1200, 630,
+    `<div style="${split};height:630px;padding-top:28px"><div style="zoom:1.147;margin-left:11px">${feature('말들이', '싸운다', 'chess.funnyfunny.cloud').replace(split, '')}</div></div>`,
+  ),
 )
 await Promise.all(jobs)
 await browser.close()

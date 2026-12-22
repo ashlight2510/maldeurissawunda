@@ -6,6 +6,8 @@ import { saveGame } from '../game/savedGame'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { useText } from '../lib/i18n/useText'
 import { clearMatchHistory } from '../lib/matchHistory'
+import { renderResultCard } from '../lib/resultCard'
+import { shareApp } from '../lib/shareApp'
 import { SKIN_LIST } from '../lib/skins'
 import { updateSettings, useSettings, type ShowMode } from '../lib/settings'
 import { playUiTap, unlockAudio } from '../lib/sound'
@@ -55,7 +57,8 @@ function Toggle({
 export function SettingsScreen() {
   const tx = useText()
   const s = useSettings()
-  const { locale, setLocale } = useI18n()
+  const { locale, setLocale, t } = useI18n()
+  const [copied, setCopied] = useState(false)
   const [doc, setDoc] = useState<{ title: string; text: string } | null>(null)
   const [wiping, setWiping] = useState(false)
 
@@ -132,6 +135,26 @@ export function SettingsScreen() {
 
       <section className="panel">
         <h2>{tx('정보', 'About')}</h2>
+        <button
+          type="button"
+          className="setting"
+          onClick={() =>
+            void shareApp({
+              title: t.brand,
+              text: tx('말들이싸운다에서 한 판 붙자!', 'Take me on in Pieces Fight!'),
+              card: () =>
+                renderResultCard({
+                  fen: 'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4',
+                  orientation: 'w',
+                  skinId: s.skin,
+                  brand: t.brand,
+                  headline: t.cardInvite,
+                }),
+            }).then((r) => setCopied(r === 'copied'))
+          }
+        >
+          {copied ? tx('링크를 복사했어요', 'Link copied') : tx('친구에게 알리기', 'Tell a friend')}
+        </button>
         <button
           type="button"
           className="setting"

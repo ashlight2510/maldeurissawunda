@@ -336,7 +336,13 @@ export function OnlineGame({ info, playerName, onExit, onRematch }: Props) {
         </Sheet>
       )}
       {result && !combat && (
-        <GameOverSheet result={result} note={banner ?? notice} onRematch={onRematch} onHome={leave} />
+        <GameOverSheet
+          result={result}
+          note={banner ?? notice}
+          board={{ fen: chess.fen(), orientation: you, skinId: settings.skin, lastMove }}
+          onRematch={onRematch}
+          onHome={leave}
+        />
       )}
     </main>
   )

@@ -1,5 +1,11 @@
 import { Capacitor } from '@capacitor/core'
 
+declare global {
+  interface Window {
+    ffShare?: (o: { text: string; url: string; file?: Blob }) => Promise<void>
+  }
+}
+
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.battleboard.arena'
 const SITE_URL = 'https://chess.funnyfunny.cloud'
 
@@ -8,9 +14,14 @@ export function appShareUrl() {
   return /127\.0\.0\.1|localhost/.test(location.hostname) ? SITE_URL : location.origin
 }
 
-export async function shareApp(input: {
+export async function shareApp({
+  card,
+  ...input
+}: {
   title: string
   text: string
+  /** Picture for the website's share window (public/ff-share.js). */
+  card?: () => Promise<Blob>
 }): Promise<'shared' | 'copied' | 'failed'> {
   const url = appShareUrl()
   if (Capacitor.isNativePlatform()) {
@@ -20,6 +31,14 @@ export async function shareApp(input: {
       () => 'shared' as const,
       () => 'failed' as const,
     )
+  }
+  if (window.ffShare && card) {
+    try {
+      await window.ffShare({ text: input.text, url, file: await card() })
+      return 'shared'
+    } catch {
+      /* no picture: use the plain share below */
+    }
   }
   if (typeof navigator.share === 'function') {
     try {
