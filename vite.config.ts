@@ -1,46 +1,42 @@
+import { rmSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, loadEnv } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 import { matchmakingPlugin } from './server/matchmakingPlugin.ts'
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-  const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL || ''
-  const supabaseAnon = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY || ''
-  const checkout =
-    env.PREMIUM_CHECKOUT_URL || env.VITE_PREMIUM_CHECKOUT_URL || ''
-
+/** The Android build is offline: no ads, analytics, service worker or site files. */
+function offlineApp(): Plugin {
   return {
-    plugins: [react(), tailwindcss(), matchmakingPlugin()],
+    name: 'offline-app',
+    transformIndexHtml: (html) => html.replace(/<!-- web-only -->[\s\S]*?<!-- \/web-only -->/g, ''),
+    closeBundle() {
+      const siteFiles = ['CNAME', '_headers', '_redirects', 'ads.txt', 'brand']
+      siteFiles.push('manifest.webmanifest', 'privacy.html', 'robots.txt', 'sitemap.xml', 'sw.js')
+      for (const f of siteFiles) rmSync(`dist-app/${f}`, { recursive: true, force: true })
+    },
+  }
+}
+
+// `vite build` makes the website, `vite build --mode app` the bundle for Android.
+export default defineConfig(({ mode }) => {
+  const app = mode === 'app'
+  const env = loadEnv(mode, process.cwd(), '')
+  const url = env.VITE_SUPABASE_URL || env.SUPABASE_URL || ''
+  const key = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY || ''
+  const local = { host: '127.0.0.1', port: 4731, strictPort: true }
+  return {
+    plugins: [react(), tailwindcss(), app ? offlineApp() : matchmakingPlugin()],
+    build: { outDir: app ? 'dist-app' : 'dist' },
     define: {
-      // Cursor App Secrets use SUPABASE_* (VITE_ names are reserved for bind-app-secrets).
-      'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl),
-      'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseAnon),
-      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(
-        env.VITE_SUPABASE_URL || supabaseUrl,
-      ),
-      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(
-        env.VITE_SUPABASE_ANON_KEY || supabaseAnon,
-      ),
-      'import.meta.env.VITE_PREMIUM_CHECKOUT_URL': JSON.stringify(checkout),
-      'import.meta.env.PREMIUM_CHECKOUT_URL': JSON.stringify(checkout),
-      'import.meta.env.ADMOB_ANDROID_APP_ID': JSON.stringify(
-        env.ADMOB_ANDROID_APP_ID || '',
-      ),
-      'import.meta.env.ADMOB_BANNER_ID': JSON.stringify(env.ADMOB_BANNER_ID || ''),
-      'import.meta.env.REVENUECAT_API_KEY': JSON.stringify(
-        env.REVENUECAT_API_KEY || '',
-      ),
+      __ONLINE__: JSON.stringify(!app),
+      'import.meta.env.SUPABASE_URL': JSON.stringify(url),
+      'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(key),
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(url),
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(key),
     },
-    server: {
-      host: '127.0.0.1',
-      port: 4731,
-      strictPort: true,
-    },
-    preview: {
-      host: '127.0.0.1',
-      port: 4731,
-      strictPort: true,
-    },
+    server: local,
+    preview: local,
+    test: { testTimeout: 30_000 },
   }
 })

@@ -9,6 +9,8 @@ export type MatchHistoryEntry = {
   ratingBefore?: number
   ratingAfter?: number
   difficulty?: string
+  /** side the recorded player had; replays face this way */
+  color?: 'w' | 'b'
   /** SAN move list for light local replay */
   moves?: string[]
 }
@@ -38,10 +40,19 @@ export function pushMatchHistory(entry: Omit<MatchHistoryEntry, 'id' | 'at'> & {
       ratingBefore: entry.ratingBefore,
       ratingAfter: entry.ratingAfter,
       difficulty: entry.difficulty,
-      moves: entry.moves?.slice(0, 200),
+      color: entry.color,
+      moves: entry.moves?.slice(0, 600),
     }
     const prev = loadMatchHistory().filter((e) => e.id !== next.id)
     localStorage.setItem(KEY, JSON.stringify([next, ...prev].slice(0, MAX)))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearMatchHistory() {
+  try {
+    localStorage.removeItem(KEY)
   } catch {
     /* ignore */
   }

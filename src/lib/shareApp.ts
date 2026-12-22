@@ -1,14 +1,11 @@
-/** Canonical public site for share sheets / clipboard. */
-export const APP_SHARE_URL = 'https://chess.funnyfunny.cloud'
+import { Capacitor } from '@capacitor/core'
+
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.battleboard.arena'
+const SITE_URL = 'https://chess.funnyfunny.cloud'
 
 export function appShareUrl() {
-  try {
-    const origin = window.location.origin
-    if (origin && !/127\.0\.0\.1|localhost/i.test(origin)) return origin
-  } catch {
-    /* ignore */
-  }
-  return APP_SHARE_URL
+  if (Capacitor.isNativePlatform()) return PLAY_URL
+  return /127\.0\.0\.1|localhost/.test(location.hostname) ? SITE_URL : location.origin
 }
 
 export async function shareApp(input: {
@@ -16,18 +13,24 @@ export async function shareApp(input: {
   text: string
 }): Promise<'shared' | 'copied' | 'failed'> {
   const url = appShareUrl()
-  const text = `${input.text}\n${url}`
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      await navigator.share({ title: input.title, text: input.text, url })
+  if (Capacitor.isNativePlatform()) {
+    const { Share } = await import('@capacitor/share')
+    // Rejects when the user closes the share sheet, which needs no message.
+    return Share.share({ ...input, url }).then(
+      () => 'shared' as const,
+      () => 'failed' as const,
+    )
+  }
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ ...input, url })
       return 'shared'
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return 'failed'
     }
-  } catch (err) {
-    // User cancel — treat as done without error toast
-    if (err instanceof DOMException && err.name === 'AbortError') return 'failed'
   }
   try {
-    await navigator.clipboard.writeText(text)
+    await navigator.clipboard.writeText(`${input.text}\n${url}`)
     return 'copied'
   } catch {
     return 'failed'

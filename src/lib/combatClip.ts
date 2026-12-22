@@ -1,24 +1,6 @@
 import type { PieceColor, PieceType } from './types'
 import type { SkinId } from './skins'
-import { getSkin } from './skins'
-
-const PIECE_FILE: Record<PieceType, string> = {
-  p: 'P',
-  n: 'N',
-  b: 'B',
-  r: 'R',
-  q: 'Q',
-  k: 'K',
-}
-
-const OPEN_SET: Partial<Record<SkinId, string>> = {
-  mac1988: 'fantasy',
-  pixel: 'pixel',
-  classic: 'merida',
-  default: 'california',
-  anime: 'spatial',
-  slime: 'horsey',
-}
+import { pieceSrc } from '../components/PieceGlyph'
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -28,12 +10,6 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
     img.onerror = () => resolve(null)
     img.src = src
   })
-}
-
-function pieceSrc(skinId: SkinId, color: PieceColor, type: PieceType) {
-  if (skinId === 'adult') return null
-  const set = OPEN_SET[skinId] ?? 'fantasy'
-  return `/pieces/${set}/${color}${PIECE_FILE[type]}.svg`
 }
 
 function roundRect(
@@ -90,7 +66,6 @@ export type CombatClipInput = {
 
 /** Vertical 9:16 combat teaser as WebM (or downloadable fallback). */
 export async function renderCombatClip(input: CombatClipInput): Promise<Blob> {
-  const skin = getSkin(input.skinId)
   const W = 720
   const H = 1280
   const canvas = document.createElement('canvas')
@@ -118,7 +93,6 @@ export async function renderCombatClip(input: CombatClipInput): Promise<Blob> {
       t: 1,
       W,
       H,
-      skin,
       input,
       atkImg,
       defImg,
@@ -143,7 +117,7 @@ export async function renderCombatClip(input: CombatClipInput): Promise<Blob> {
   await new Promise<void>((resolve) => {
     const tick = (now: number) => {
       const t = Math.min(1, (now - started) / durationMs)
-      paintFrame(ctx, { t, W, H, skin, input, atkImg, defImg })
+      paintFrame(ctx, { t, W, H, input, atkImg, defImg })
       if (t < 1) requestAnimationFrame(tick)
       else resolve()
     }
@@ -164,21 +138,20 @@ function paintFrame(
     t: number
     W: number
     H: number
-    skin: ReturnType<typeof getSkin>
     input: CombatClipInput
     atkImg: HTMLImageElement | null
     defImg: HTMLImageElement | null
   },
 ) {
-  const { t, W, H, skin, input, atkImg, defImg } = args
-  const ink = skin.vars['--ink'] || '#0a0c08'
-  const ember = skin.vars['--ember'] || '#ff7a18'
-  const brass = skin.vars['--brass'] || '#c8f06a'
-  const parchment = skin.vars['--parchment'] || '#e8f5c8'
+  const { t, W, H, input, atkImg, defImg } = args
+  const ink = '#1b1721'
+  const ember = '#e4412f'
+  const brass = '#ffcb3d'
+  const parchment = '#ffffff'
 
   const g = ctx.createLinearGradient(0, 0, 0, H)
   g.addColorStop(0, ink)
-  g.addColorStop(0.45, skin.vars['--ink-soft'] || ink)
+  g.addColorStop(0.45, '#22306e')
   g.addColorStop(1, ink)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, W, H)
@@ -216,7 +189,7 @@ function paintFrame(
   ctx.fillText(input.brand.slice(0, 18), W / 2, 150)
   ctx.fillStyle = parchment
   ctx.font = '500 28px Outfit, sans-serif'
-  ctx.fillText(skin.combatTitle, W / 2, 200)
+  ctx.fillText('FIGHT', W / 2, 200)
   ctx.fillStyle = 'rgba(255,255,255,0.7)'
   ctx.font = '400 22px Outfit, sans-serif'
   ctx.fillText(input.subtitle.slice(0, 36), W / 2, 245)
@@ -261,7 +234,7 @@ function paintFrame(
     ctx.globalAlpha = 1
     ctx.fillStyle = parchment
     ctx.font = '800 48px Cinzel, serif'
-    ctx.fillText(skin.combat.fxGlyph || '⚔', W / 2, midY + size / 2 + 16)
+    ctx.fillText('⚔', W / 2, midY + size / 2 + 16)
   }
 
   ctx.fillStyle = 'rgba(255,255,255,0.55)'

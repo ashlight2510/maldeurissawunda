@@ -1,7 +1,7 @@
 /* Offline shell for 말들이싸운다 — network-first HTML, cache-first static assets. */
-const CACHE = 'pieces-fight-v1'
+const CACHE = 'pieces-fight-v2'
 
-const PRECACHE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest', '/favicon.svg', '/brand/mark.svg']
+const PRECACHE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest', '/favicon.svg', '/licenses.txt', '/privacy-ko.txt', '/privacy-en.txt']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

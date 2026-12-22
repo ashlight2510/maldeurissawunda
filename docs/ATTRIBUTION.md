@@ -1,33 +1,26 @@
 # Attribution
 
+Full licence texts ship in the game as `public/licenses.txt` (made by `npm run licenses`).
+
 ## Chess pieces
 
-Open piece sets vendored from [Lichess lila](https://github.com/lichess-org/lila) (`public/piece/…`), GPL-3.0:
+| Folder in `public/pieces/` | Author | Licence |
+|---|---|---|
+| `rhosgfx` (also the fighter portraits) | [RhosGFX](https://rhosgfx.itch.io/) | CC0 1.0 |
+| `chessnut` | [Alexis Luengas](https://github.com/LexLuengas/chessnut-pieces) | Apache 2.0 |
+| `fantasy`, `spatial`, `celtic` | [Maurizio Monge](https://github.com/maurimo/chess-art) | MIT |
+| `pixel` | drawn for this game | — |
 
-| Folder | Set | Used for |
-|--------|-----|----------|
-| `public/pieces/fantasy/` | Fantasy | Default Arena Theater sculpted look |
-| `public/pieces/pixel/` | Pixel (16×16, crispEdges) | Dot / pixel-grid skin |
-| `public/pieces/cburnett/` | CBurnett | Classic skin |
-| `public/pieces/wikipedia/` | Wikipedia PNGs (via chessboard.js) | Fallback / reference |
-
-Pixel theme follows [pixelcore](https://news.hada.io/topic?id=38818)-style rules: fixed grid, limited palette, nearest-neighbor scale (no soft blur).
-
-Slime / anime / velvet glyphs remain original SVG in `PieceGlyph.tsx`.
-
-## Fonts (OFL)
-
-- Cinzel, Spectral — `@fontsource`
-- Press Start 2P — `@fontsource/press-start-2p` (CRT / pixel chrome)
+Do not add the Lichess sets `horsey` and `california` (non-commercial licence), or `merida`, `cburnett` and Lichess `pixel` (GPL/AGPL).
 
 ## Sound (CC0)
 
-Curated MP3 samples in `public/sfx/`, converted from OGG originals:
+| Files in `public/sfx/` | Source |
+|---|---|
+| `move*`, `capture*`, `metal` | [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) |
+| `ui`, `check`, `win`, `match`, `share` | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) |
+| `clash*`, `draw` | [StarNinjas, 20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) |
 
-| Files | Source | License | Used for |
-|-------|--------|---------|----------|
-| `move*.mp3`, `capture*.mp3`, `metal.mp3` | [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) via [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects) | CC0 | piece place / capture |
-| `ui.mp3`, `check.mp3`, `win.mp3`, `match.mp3`, `share.mp3` | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) via [OpenGameArt](https://opengameart.org/content/interface-sounds) | CC0 | UI / check / win / match / share |
-| `clash*.mp3`, `draw.mp3` | [StarNinjas — 20 sword SFX](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) | CC0 | combat clash |
+## Font
 
-Credit: Kenney.nl, StarNinjas (optional under CC0). Procedural Web Audio in `src/lib/sound.ts` remains as offline fallback.
+Black Han Sans, SIL Open Font License.

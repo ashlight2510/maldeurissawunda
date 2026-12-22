@@ -1,33 +1,30 @@
-# Play Store listing (English) — paste-ready
+# Store listing (English, en-US)
 
-## App name (max 30)
+## App name (30 characters max)
 
-Pieces Fight
+Pieces Fight: Chess Brawl
 
-## Short description (max 80)
+## Short description (80 characters max)
 
-Chess with combat flair — AI, ranked, friend rooms, nearby duel.
+Every capture starts a fight! 10 odd rivals, 139 mate puzzles, fully offline.
 
 ## Full description
 
-Pieces Fight (말들이싸운다) is arena chess: every capture triggers a combat show.
+Take a piece, start a fight.
 
-• AI / local 2P / ranked matchmaking / friend room codes / nearby (WebRTC) duel  
-• Themed piece skins and combat choreography (mature theme gated in-app)  
-• Arena Score ranking, recent results, board replay  
-• Combat clip share/save, daily duel  
-• Korean / English  
+Pieces Fight is real chess with one twist: whenever a piece is captured, the two of them settle it in the ring.
 
-Privacy policy: https://chess.funnyfunny.cloud/privacy.html  
-Also on the web: https://chess.funnyfunny.cloud
+■ A ten-bout fight card
+Start with Lil Pawn on his very first day and work your way up to The Champ. Each rival has a different strength, face and mouth. Go easy on hints and undos to earn three stars.
 
-## What's new (1.3.0)
+■ Daily training
+139 puzzles: mate in one, two and three. Solve three a day to keep your streak going, with hints when you are stuck.
 
-• Nearby duel with QR / invite link  
-• Match replay from history  
-• AdMob / push / billing hooks ready  
-• Store icon polish
+■ Two players, one device
+Pass the phone or tablet back and forth. The board can turn around for each player.
 
-## Category
+■ Your board, your way
+Six board and piece styles. Watch the fights in full, keep them quick or switch them off. Replay finished games move by move.
 
-Games → Board / Casual
+■ No internet, no ads
+Works on a plane. No ads, no purchases, no sign-up, and no personal data collected.

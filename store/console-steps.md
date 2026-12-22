@@ -1,39 +1,50 @@
-# Play Console 클릭 순서 (사람만 가능)
+# Play Console 등록 순서
 
-1. [Play Console](https://play.google.com/console) → 앱 만들기  
-   - 이름: 말들이싸운다  
-   - 기본 언어: 한국어  
-   - 앱/게임: 게임 · 무료
-2. **대시보드 → 앱 액세스 권한 / 패키지**  
-   - 패키지명 고정: `com.battleboard.arena` (이미 코드에 있음)
-3. **테스트 → 내부 테스트**  
-   - `npm run android:bundle`로 만든 AAB 업로드  
-   - 테스터 이메일 추가 → 링크 공유
-4. **스토어 설정**  
-   - `store/listing-ko.md` / `listing-en.md` 붙여넣기  
-   - 아이콘·특집·스크린샷: `store/graphics`, `store/screenshots`  
-   - 카테고리: 보드/캐주얼  
-   - 연락처 이메일·개인정보 URL: `https://chess.funnyfunny.cloud/privacy.html`
-5. **앱 콘텐츠**  
-   - 개인정보 정책 URL  
-   - Data safety ← `store/data-safety.md`  
-   - 콘텐츠 등급 ← `store/content-rating.md`  
-   - 광고 포함 여부 (AdMob 실키 쓰면 예)  
-   - 타겟 연령: 13+ 권장
-6. **출시 → 프로덕션** (내부 테스트 통과 후)  
-   - 국가/지역 선택 → 검토 제출
+**계정 폐쇄 기한: 2026-12-28.** 하루이틀 여유를 두고 1~5번을 먼저 끝내세요.
 
-## 시크릿 (빌드/런타임)
+올릴 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 
-| 이름 | 어디서 |
-|------|--------|
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | App Secrets / CI |
-| `PREMIUM_CHECKOUT_URL` | 결제 링크 (선택) |
-| `ADMOB_ANDROID_APP_ID` / `ADMOB_BANNER_ID` | AdMob (선택) |
-| `REVENUECAT_API_KEY` | IAP (선택) |
-| `google-services.json` | Firebase → `android/app/` (푸시 시) |
+## 1. 계정 정보 확인
 
-## App Links
+Play Console > 설정 > 개발자 계정 > 계정 세부정보에서 **이메일과 전화번호를 둘 다 인증**합니다. 앱을 올려도 이걸 빼먹으면 계정이 닫힙니다.
 
-`public/.well-known/assetlinks.json`의 `sha256_cert_fingerprints`에  
-업로드 키 SHA-256을 넣은 뒤 웹 배포하세요. (`npm run android:keystore` 출력 참고)
+## 2. 앱 만들기
+
+홈 > 앱 만들기
+
+- 앱 이름: `말들이싸운다: 한판 붙는 체스`
+- 기본 언어: 한국어 · 게임 · 무료
+- 선언 항목 동의
+
+## 3. 내부 테스트에 올리기 (심사 없이 바로)
+
+테스트 및 출시 > 테스트 > 내부 테스트 > 새 버전 만들기
+
+- Play 앱 서명은 기본값(Google이 관리) 그대로
+- AAB 파일 올리기, 출시 노트는 `listing-ko.md`에서 복사
+- 테스터 탭에서 본인 이메일을 목록에 넣고 저장 > 출시
+- 나온 링크로 내 휴대폰에 설치해 확인
+
+## 4. 앱 콘텐츠와 스토어 등록정보
+
+- 대시보드의 "앱 설정" 목록을 위에서부터 채웁니다. 답은 [data-safety.md](data-safety.md)에 있습니다.
+- 스토어 등록정보: [listing-ko.md](listing-ko.md). 번역 추가 > 영어(미국): [listing-en.md](listing-en.md)
+- 아이콘 `graphics/icon-512.png`, 그래픽 이미지 `graphics/feature-ko.png` / `feature-en.png`
+- 휴대전화 스크린샷 `screenshots/ko/`, `screenshots/en/`
+- 카테고리: 보드 · 연락처 이메일 입력 (방침의 문의처로 쓰이므로 꼭 필요)
+
+## 5. 정식 출시 또는 비공개 테스트
+
+왼쪽 메뉴의 **프로덕션**에 들어가 봅니다.
+
+**새 버전을 만들 수 있으면:** 국가/지역(대한민국 등)을 고르고, 같은 AAB로 버전을 만들어 검토를 위해 제출합니다.
+
+**"프로덕션 액세스 신청"이 나오면** (2023-11-13 이후 만든 개인 계정):
+
+1. 비공개 테스트에 같은 AAB를 올려 제출합니다. 12월 28일 전에 할 일은 여기까지입니다.
+2. 테스터 12명 이상이 14일 연속 참여해야 합니다. 내부 테스트 인원은 세지 않습니다.
+3. 14일 뒤 대시보드에서 프로덕션 액세스를 신청합니다.
+
+## 다음 버전을 올릴 때
+
+`android/app/build.gradle`의 `versionCode`를 1 올리고 `npm run android:bundle`을 실행합니다.

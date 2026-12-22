@@ -1,229 +1,145 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Download, Share2 } from 'lucide-react'
+import { Share2 } from 'lucide-react'
 import { PieceGlyph } from './PieceGlyph'
 import type { CombatEvent } from '../lib/types'
-import { PIECE_KO } from '../lib/pieces'
-import { getSkin, type SkinId } from '../lib/skins'
+import { PIECE_KO, PIECE_LABEL } from '../lib/pieces'
+import type { SkinId } from '../lib/skins'
 import {
   STYLE_FOR,
-  STYLE_LABEL,
   WEAPON_FOR,
-  WEAPON_LABEL,
   resolveCombatMotion,
   type AttackStyle,
   type WeaponKind,
 } from '../lib/combatChoreography'
-import { renderCombatClip, shareOrDownloadClip } from '../lib/combatClip'
-import { playCombatHit, playUiTap } from '../lib/sound'
+import { playCombatHit } from '../lib/sound'
+import { hapticCombat } from '../lib/haptics'
 import { useI18n } from '../lib/i18n/I18nProvider'
 
 type Props = {
   event: CombatEvent | null
   skinId: SkinId
+  quick?: boolean
   onDone: () => void
 }
 
-export function CombatOverlay({ event, skinId, onDone }: Props) {
-  const { t } = useI18n()
-  const skin = getSkin(skinId)
-  const resolved = useMemo(() => {
+const EN_STYLE: Record<AttackStyle, string> = {
+  slash: 'Slash',
+  thrust: 'Thrust',
+  charge: 'Charge',
+  smash: 'Smash',
+  ram: 'Ram',
+  overhead: 'Overhead',
+}
+
+/** Plays one capture as a short bout. Tap anywhere to skip. */
+export function CombatOverlay({ event, skinId, quick = false, onDone }: Props) {
+  const { t, locale } = useI18n()
+  const combat = useMemo(() => {
     if (!event) return null
-    return resolveCombatMotion(skin.combat, event.attacker.type, event.defender.type, {
-      mature: skin.mature,
-    })
-  }, [event, skin.combat, skin.mature])
-  const isSword = skin.combat.fx === 'clash'
-  const isHeat = skin.mature || skin.combat.fx === 'heat'
+    const motion = resolveCombatMotion(event.attacker.type, event.defender.type)
+    return quick ? { ...motion, duration: Math.round(motion.duration * 0.45) } : motion
+  }, [event, quick])
   const [phase, setPhase] = useState<'approach' | 'clash' | 'finish'>('approach')
   const [clipBusy, setClipBusy] = useState(false)
   const [clipHint, setClipHint] = useState<string | null>(null)
-  const [holdDone, setHoldDone] = useState(false)
-  const autoCloseRef = useRef<number | null>(null)
-
-  const flavor = resolved?.flavor ?? null
-  const combat = resolved
+  const closeTimer = useRef<number | undefined>(undefined)
   const weapon = event ? WEAPON_FOR[event.attacker.type] : 'sword'
-  const style = resolved?.style ?? 'slash'
 
   useEffect(() => {
     if (!event || !combat) return
     setPhase('approach')
     setClipHint(null)
-    setHoldDone(false)
     setClipBusy(false)
     const d = combat.duration
-    const t1 = window.setTimeout(() => {
+    const clash = window.setTimeout(() => {
       setPhase('clash')
-      if (isSword) playCombatHit(weapon)
-    }, d * (isHeat ? 0.32 : 0.38))
-    const t2 = window.setTimeout(() => setPhase('finish'), d * (isHeat ? 0.68 : 0.62))
-    // Hold a beat at the end so players can save a clip
-    const hold = window.setTimeout(() => setHoldDone(true), d)
-    autoCloseRef.current = window.setTimeout(onDone, d + 4200)
+      playCombatHit(weapon)
+      void hapticCombat()
+    }, d * 0.38)
+    const finish = window.setTimeout(() => setPhase('finish'), d * 0.62)
+    closeTimer.current = window.setTimeout(onDone, d + 200)
     return () => {
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
-      window.clearTimeout(hold)
-      if (autoCloseRef.current) window.clearTimeout(autoCloseRef.current)
-      autoCloseRef.current = null
+      window.clearTimeout(clash)
+      window.clearTimeout(finish)
+      window.clearTimeout(closeTimer.current)
     }
-  }, [event, onDone, combat, isSword, isHeat, weapon])
+  }, [event, onDone, combat, weapon])
 
-  const makeClip = async (share: boolean) => {
+  const makeClip = async () => {
     if (!event || clipBusy) return
-    playUiTap()
-    if (autoCloseRef.current) {
-      window.clearTimeout(autoCloseRef.current)
-      autoCloseRef.current = null
-    }
+    window.clearTimeout(closeTimer.current)
     setClipBusy(true)
     setClipHint(t.clipWorking)
     try {
+      const { renderCombatClip, shareOrDownloadClip } = await import('../lib/combatClip')
       const blob = await renderCombatClip({
         skinId,
         attacker: event.attacker,
         defender: event.defender,
         brand: t.brand,
-        subtitle: `${PIECE_KO[event.attacker.type]} ${skin.combatJoiner} ${PIECE_KO[event.defender.type]}`,
+        subtitle: `${PIECE_KO[event.attacker.type]} vs ${PIECE_KO[event.defender.type]}`,
       })
       const ext = blob.type.includes('png') ? 'png' : 'webm'
-      const result = await shareOrDownloadClip(
-        blob,
-        `pieces-fight-${Date.now()}.${ext}`,
-        share ? 'share' : 'download',
-      )
+      const result = await shareOrDownloadClip(blob, `pieces-fight-${Date.now()}.${ext}`, 'share')
       setClipHint(
-        result === 'shared'
-          ? t.clipShared
-          : result === 'downloaded'
-            ? t.clipSaved
-            : t.clipFail,
+        result === 'shared' ? t.clipShared : result === 'downloaded' ? t.clipSaved : t.clipFail,
       )
     } catch {
       setClipHint(t.clipFail)
     } finally {
       setClipBusy(false)
-      autoCloseRef.current = window.setTimeout(onDone, 1800)
+      closeTimer.current = window.setTimeout(onDone, 1500)
     }
   }
 
+  const names = locale === 'ko' ? PIECE_KO : PIECE_LABEL
   return (
     <AnimatePresence>
-      {event && flavor && combat && (
+      {event && combat && (
         <motion.div
-          className="absolute inset-0 z-30 flex items-center justify-center bg-[color-mix(in_srgb,var(--ink)_72%,transparent)]"
+          className="fight"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          onClick={() => {
+            if (!clipBusy) onDone()
+          }}
         >
           <motion.div
-            className="relative flex w-[min(94vw,440px)] flex-col items-center gap-2 px-3"
-            initial={{ scale: 0.92, y: 16 }}
-            animate={
-              isSword && phase === 'clash'
-                ? screenShakeFor(style)
-                : { scale: 1, y: 0, x: 0 }
-            }
-            exit={{ scale: 0.94, opacity: 0 }}
-            transition={{
-              duration: phase === 'clash' ? 0.42 : 0.4,
-              times: phase === 'clash' ? [0, 0.35, 0.55, 0.75, 1] : undefined,
-            }}
+            className="fight__card"
+            initial={{ scale: 0.85, rotate: -2 }}
+            animate={phase === 'clash' ? screenShakeFor(combat.style) : { scale: 1, x: 0, y: 0, rotate: 0 }}
+            transition={{ duration: phase === 'clash' ? 0.42 : 0.25 }}
           >
-            <p
-              className={[
-                'text-center text-[10px] tracking-[0.28em] uppercase',
-                isHeat ? 'font-display text-[var(--ember)]' : 'font-pixel text-[var(--brass)]',
-              ].join(' ')}
-            >
-              {skin.combatTitle}
+            <p className="fight__title">
+              <span>{names[event.attacker.type]}</span>
+              <b>VS</b>
+              <span>{names[event.defender.type]}</span>
             </p>
-            <p className="text-center text-[11px] text-[var(--parchment-dim)]">
-              {isHeat && phase === 'approach' && '가까이… 숨이 닿는다'}
-              {isHeat && phase === 'clash' && '밀착 · 포옹 · 숨결'}
-              {isHeat && phase === 'finish' && '남는 건 체온뿐'}
-              {!isHeat && phase === 'approach' && flavor.approachLabel}
-              {!isHeat &&
-                phase === 'clash' &&
-                `${WEAPON_LABEL[weapon]} · ${STYLE_LABEL[style]} · ${flavor.hitLabel}`}
-              {!isHeat && phase === 'finish' && flavor.finishLabel}
-            </p>
-
-            <div
-              className={[
-                'relative flex h-52 w-full items-center justify-center overflow-hidden',
-                isSword ? 'combat-stage-mac' : '',
-                isHeat ? 'combat-stage-velvet' : '',
-              ].join(' ')}
-            >
-              {isSword && <MacStageFloor />}
-              {isHeat && <VelvetHeatStage active={phase !== 'approach'} />}
-
+            <div className="fight__stage">
               <motion.div
-                className="absolute left-[6%] z-[2] w-28"
+                className="fight__piece fight__piece--left"
                 animate={{
                   x: combat.attacker.x,
                   y: combat.attacker.y,
                   rotate: combat.attacker.rotate,
                   scale: combat.attacker.scale ?? 1,
                 }}
-                transition={{
-                  duration: combat.duration / 1000,
-                  times: isSword
-                    ? combat.attacker.x.length >= 6
-                      ? [0, 0.28, 0.45, 0.58, 0.78, 1]
-                      : [0, 0.3, 0.5, 0.72, 1]
-                    : undefined,
-                  ease: 'easeInOut',
-                }}
+                transition={{ duration: combat.duration / 1000, ease: 'easeInOut' }}
               >
-                <PieceGlyph
-                  type={event.attacker.type}
-                  color={event.attacker.color}
-                  skinId={skinId}
-                  fighting
-                  className="h-28 w-28"
-                />
-                {isSword && (
-                  <WeaponProp kind={weapon} style={style} side="left" duration={combat.duration} />
-                )}
+                <PieceGlyph type={event.attacker.type} color={event.attacker.color} skinId={skinId} />
+                <WeaponProp kind={weapon} style={combat.style} side="left" duration={combat.duration} />
               </motion.div>
-
-              {isSword ? (
-                <ImpactBursts
-                  style={style}
-                  duration={combat.duration / 1000}
-                  active={phase !== 'approach'}
-                  clang={flavor.clang}
-                />
-              ) : isHeat ? (
-                <HeatBurst duration={combat.duration / 1000} active={phase !== 'approach'} />
-              ) : (
-                <motion.div
-                  className="pointer-events-none absolute z-[3] text-4xl text-[var(--ember)]"
-                  initial={{ opacity: 0, scale: 0.4 }}
-                  animate={{
-                    opacity:
-                      combat.fx === 'fade'
-                        ? [0, 1, 0]
-                        : [0, 1, 1, 0],
-                    scale:
-                      combat.fx === 'sparkle'
-                        ? [0.4, 1.4, 1.1, 1.8]
-                        : combat.fx === 'bounce'
-                          ? [0.5, 1.5, 1.1, 1.3]
-                          : [0.4, 1.3, 1.1, 1.6],
-                    rotate: combat.fx === 'sparkle' ? [0, 20, -10, 8, 0] : 0,
-                  }}
-                  transition={{ duration: combat.duration / 1000 }}
-                >
-                  {combat.fxGlyph}
-                </motion.div>
-              )}
-
+              <ImpactBursts
+                style={combat.style}
+                duration={combat.duration / 1000}
+                active={phase !== 'approach'}
+                clang={combat.flavor.clang}
+              />
               <motion.div
-                className="absolute right-[6%] z-[2] w-28"
+                className="fight__piece fight__piece--right"
                 animate={{
                   x: combat.defender.x,
                   y: combat.defender.y,
@@ -231,180 +147,46 @@ export function CombatOverlay({ event, skinId, onDone }: Props) {
                   scale: combat.defender.scale ?? 1,
                   opacity: combat.defender.opacity,
                 }}
-                transition={{
-                  duration: combat.duration / 1000,
-                  times: isSword
-                    ? combat.defender.x.length >= 6
-                      ? [0, 0.28, 0.48, 0.68, 0.85, 1]
-                      : [0, 0.32, 0.55, 0.78, 1]
-                    : undefined,
-                  ease: 'easeInOut',
+                transition={{ duration: combat.duration / 1000, ease: 'easeInOut' }}
+              >
+                <PieceGlyph type={event.defender.type} color={event.defender.color} skinId={skinId} />
+                <WeaponProp
+                  kind={WEAPON_FOR[event.defender.type]}
+                  style={STYLE_FOR[WEAPON_FOR[event.defender.type]]}
+                  side="right"
+                  duration={combat.duration}
+                  reactive
+                />
+              </motion.div>
+              {phase === 'finish' && <DustCloud style={combat.style} />}
+            </div>
+            <p className="fight__call" role="status">
+              {clipHint ??
+                (locale === 'en'
+                  ? EN_STYLE[combat.style]
+                  : phase === 'approach'
+                    ? combat.flavor.approachLabel
+                    : phase === 'clash'
+                      ? combat.flavor.hitLabel
+                      : combat.flavor.finishLabel)}
+            </p>
+            {__ONLINE__ && !quick && (
+              <button
+                type="button"
+                className="fight__clip"
+                disabled={clipBusy}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  void makeClip()
                 }}
               >
-                <PieceGlyph
-                  type={event.defender.type}
-                  color={event.defender.color}
-                  skinId={skinId}
-                  fighting
-                  className="h-28 w-28"
-                />
-                {isSword && (
-                  <WeaponProp
-                    kind={WEAPON_FOR[event.defender.type]}
-                    style={STYLE_FOR[WEAPON_FOR[event.defender.type]]}
-                    side="right"
-                    duration={combat.duration}
-                    reactive
-                  />
-                )}
-              </motion.div>
-
-              {isSword && phase === 'finish' && <DustCloud style={style} />}
-            </div>
-
-            <p className="text-center text-[var(--parchment)]">
-              <span className="font-display text-[var(--brass)]">
-                {PIECE_KO[event.attacker.type]}
-              </span>
-              {skin.combatJoiner}
-              <span className="font-display text-[var(--ember)]">
-                {PIECE_KO[event.defender.type]}
-              </span>
-              {skin.combatVerb ? ` ${skin.combatVerb}` : ''}
-            </p>
-            {isSword && (
-              <p className="text-center text-[11px] text-[var(--parchment-dim)]">
-                {t.combatBattleChess}
-              </p>
-            )}
-            {skin.mature && (
-              <p className="text-center text-[11px] tracking-wide text-[var(--ember)]">
-                {t.softAdult} · {PIECE_KO[event.attacker.type]} → {PIECE_KO[event.defender.type]}
-              </p>
-            )}
-
-            {(phase === 'finish' || holdDone) && (
-              <div className="mt-2 flex w-full flex-col items-center gap-2">
-                <div className="flex flex-wrap justify-center gap-2">
-                  <button
-                    type="button"
-                    disabled={clipBusy}
-                    onClick={() => void makeClip(true)}
-                    className="btn-arena btn-arena-primary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-                  >
-                    <Share2 size={14} />
-                    {clipBusy ? t.clipWorking : t.clipShare}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={clipBusy}
-                    onClick={() => void makeClip(false)}
-                    className="btn-arena btn-arena-ghost inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-                  >
-                    <Download size={14} />
-                    {t.clipSave}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playUiTap()
-                      onDone()
-                    }}
-                    className="btn-arena btn-arena-ghost px-3 py-2 text-xs text-[var(--parchment-dim)]"
-                  >
-                    {t.clipSkip}
-                  </button>
-                </div>
-                {clipHint && (
-                  <p className="text-center text-[11px] text-[var(--brass)]" role="status">
-                    {clipHint}
-                  </p>
-                )}
-              </div>
+                <Share2 size={14} /> {t.clipShare}
+              </button>
             )}
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
-  )
-}
-
-function VelvetHeatStage({ active }: { active: boolean }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-sm">
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 60% at 50% 70%, rgba(255,61,127,0.35), transparent 65%), linear-gradient(180deg, rgba(40,10,24,0.2), rgba(10,4,8,0.85))',
-        }}
-      />
-      <div className="absolute inset-x-4 bottom-2 h-10 rounded-full bg-[var(--ember)]/20 blur-md" />
-      {active &&
-        [0, 1, 2, 3, 4, 5].map((i) => (
-          <motion.span
-            key={i}
-            className="absolute text-lg text-[var(--ember)]"
-            style={{ left: `${12 + i * 14}%`, bottom: '18%' }}
-            initial={{ opacity: 0, y: 8, scale: 0.6 }}
-            animate={{
-              opacity: [0, 1, 0.8, 0],
-              y: [8, -28 - i * 6, -48 - i * 8],
-              scale: [0.6, 1.1, 0.9],
-              rotate: [-10 + i * 8, 12, -6],
-            }}
-            transition={{ duration: 1.4, delay: i * 0.08, repeat: 1 }}
-          >
-            ♥
-          </motion.span>
-        ))}
-    </div>
-  )
-}
-
-function HeatBurst({ duration, active }: { duration: number; active: boolean }) {
-  if (!active) return null
-  return (
-    <>
-      <motion.div
-        className="pointer-events-none absolute z-[4] h-24 w-24 rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,61,127,0.55) 0%, rgba(255,176,200,0.2) 45%, transparent 70%)',
-        }}
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: [0, 1, 0.7, 0], scale: [0.3, 1.4, 1.9, 2.2] }}
-        transition={{ duration: duration * 0.55 }}
-      />
-      <motion.div
-        className="pointer-events-none absolute z-[5] text-5xl text-[var(--ember)]"
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{
-          opacity: [0, 1, 1, 0.5, 0],
-          scale: [0.4, 1.3, 1.6, 1.4, 1.9],
-          rotate: [0, -12, 10, -6, 0],
-        }}
-        transition={{ duration }}
-      >
-        ♥
-      </motion.div>
-      {[0, 1, 2].map((i) => (
-        <motion.div
-          key={i}
-          className="pointer-events-none absolute z-[4] text-2xl text-[var(--brass)]"
-          initial={{ opacity: 0, x: 0, y: 0 }}
-          animate={{
-            opacity: [0, 1, 0],
-            x: [(i - 1) * 12, (i - 1) * 36],
-            y: [0, -24 - i * 10],
-            scale: [0.5, 1.2, 0.8],
-          }}
-          transition={{ duration: duration * 0.5, delay: 0.12 + i * 0.05 }}
-        >
-          ♥
-        </motion.div>
-      ))}
-    </>
   )
 }
 
@@ -422,27 +204,6 @@ function screenShakeFor(style: AttackStyle) {
     default:
       return { scale: [1, 1.04, 0.99, 1], x: [0, -5, 4, -2, 0], y: 0 }
   }
-}
-
-function MacStageFloor() {
-  return (
-    <div className="pointer-events-none absolute inset-x-3 bottom-1 top-6 overflow-hidden rounded-sm border border-[var(--brass-dim)]/40">
-      <div
-        className="absolute inset-0 opacity-90"
-        style={{
-          backgroundImage: `
-            linear-gradient(45deg, #5c3d28 25%, transparent 25%),
-            linear-gradient(-45deg, #5c3d28 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, #5c3d28 75%),
-            linear-gradient(-45deg, transparent 75%, #5c3d28 75%)`,
-          backgroundSize: '28px 28px',
-          backgroundPosition: '0 0, 0 14px, 14px -14px, -14px 0',
-          backgroundColor: '#b8956a',
-        }}
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]" />
-    </div>
-  )
 }
 
 function weaponMotion(

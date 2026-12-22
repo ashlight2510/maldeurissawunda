@@ -1,0 +1,20 @@
+Effective 23 December 2026
+
+The Pieces Fight Android app (com.battleboard.arena) does not collect personal data. It has no accounts, ads, purchases or analytics, and it runs entirely on your device without an internet connection.
+
+What stays on your device
+Your fight card progress, stars, solved puzzles, match history, unfinished game and settings are saved on the device only. The developer cannot see them. If Google backup is turned on, your device may back them up to your own Google account.
+
+How to delete it
+Tap "Erase all records" in Settings, clear the app's data, or uninstall the app.
+
+Sharing
+The Share button opens your phone's share sheet. You choose what to send and to whom.
+
+Children
+We do not collect personal data from anyone, whatever their age.
+
+Contact
+Use the developer contact on the app's Google Play page.
+
+The web version (chess.funnyfunny.cloud) has online play and ads, so its policy differs. Please read the policy on the website.

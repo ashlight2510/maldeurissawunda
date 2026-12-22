@@ -3,6 +3,8 @@
  * Samples live in /public/sfx — see docs/ATTRIBUTION.md.
  */
 
+import { getSettings } from './settings'
+
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let loadPromise: Promise<void> | null = null
@@ -41,6 +43,7 @@ function getCtx() {
 
 function out() {
   getCtx()
+  master!.gain.value = getSettings().sound ? 0.9 : 0
   return master!
 }
 

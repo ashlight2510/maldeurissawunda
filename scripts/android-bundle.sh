@@ -1,20 +1,13 @@
 #!/usr/bin/env bash
-# Build a signed Play App Bundle when keystore.properties exists.
+# Builds the signed Play bundle and a matching APK for testing on a device.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+cd "$(dirname "$0")/.."
+export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 
-npm run build
-npx cap sync android
-
-cd android
-if [[ ! -f keystore.properties ]]; then
-  echo "Missing android/keystore.properties — run: npm run android:keystore"
-  echo "Building unsigned/debug-friendly release check with assembleRelease may still need SDK."
-  exit 1
-fi
-
-./gradlew bundleRelease
-AAB="app/build/outputs/bundle/release/app-release.aab"
-echo "AAB ready: android/$AAB"
-ls -lh "$AAB"
+[[ -e android/keystore.properties ]] || { echo "Run first: npm run android:keystore"; exit 1; }
+npm run build:app
+# Capacitor needs Node 22+, whatever version this machine uses by default.
+npx -y -p node@22 -c 'node node_modules/@capacitor/cli/bin/capacitor sync android'
+(cd android && ./gradlew bundleRelease assembleRelease)
+ls -lh android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/apk/release/app-release.apk

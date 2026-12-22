@@ -1,5 +1,27 @@
 import type { PieceType } from './types'
-import type { CombatMotion } from './skins'
+
+export type CombatMotion = {
+  attacker: { x: number[]; y: number[]; rotate: number[]; scale?: number[] }
+  defender: { x: number[]; y: number[]; rotate: number[]; scale?: number[]; opacity: number[] }
+  duration: number
+}
+
+const BASE_MOTION: CombatMotion = {
+  duration: 2000,
+  attacker: {
+    x: [-40, 8, 34, 48, 42, 40],
+    y: [0, -4, -10, 6, -2, 0],
+    rotate: [0, -4, -18, 22, -8, 0],
+    scale: [1, 1, 1.05, 1.12, 1.05, 1],
+  },
+  defender: {
+    x: [20, 0, -8, -18, 8],
+    y: [0, 0, 4, 18, 46],
+    rotate: [0, -6, 12, 28, 70],
+    scale: [1, 1, 1.05, 0.95, 0.75],
+    opacity: [1, 1, 1, 0.85, 0],
+  },
+}
 
 export type WeaponKind = 'sword' | 'spear' | 'lance' | 'staff' | 'tower' | 'crown'
 
@@ -28,24 +50,6 @@ export const STYLE_FOR: Record<WeaponKind, AttackStyle> = {
   tower: 'ram',
   sword: 'slash',
   crown: 'overhead',
-}
-
-export const WEAPON_LABEL: Record<WeaponKind, string> = {
-  sword: '장검',
-  spear: '창',
-  lance: '기병창',
-  staff: '성직봉',
-  tower: '성벽 돌진',
-  crown: '왕검',
-}
-
-export const STYLE_LABEL: Record<AttackStyle, string> = {
-  slash: '베기',
-  thrust: '찌르기',
-  charge: '돌진',
-  smash: '내려찍기',
-  ram: '들이받기',
-  overhead: '내려치기',
 }
 
 export type PairFlavor = {
@@ -578,51 +582,16 @@ export function resolvePairDuel(attacker: PieceType, defender: PieceType): PairF
   return PAIR_DUELS[pairKey(attacker, defender)] ?? attackFlavor(attacker)
 }
 
-export function resolveAttackStyle(attacker: PieceType, defender: PieceType): AttackStyle {
-  const flavor = resolvePairDuel(attacker, defender)
-  if (flavor.style) return flavor.style
-  return STYLE_FOR[WEAPON_FOR[attacker]]
-}
-
-/** Merge skin base combat with pair motion override */
-/** Hotter copy for 19+ skins — same silhouettes, spicier labels. */
-export function heatUpFlavor(flavor: PairFlavor): PairFlavor {
-  return {
-    ...flavor,
-    approachLabel: flavor.approachLabel.replace(/접근|겨눔|등장|도약/, (m) =>
-      m === '도약' ? '덮치기' : m === '등장' ? '밀착 등장' : '바짝 붙기',
-    ),
-    hitLabel: `${flavor.hitLabel} · 밀착`,
-    finishLabel: flavor.finishLabel.includes('종결')
-      ? flavor.finishLabel.replace('종결', '여운')
-      : `${flavor.finishLabel} · 여운`,
-  }
-}
-
 export function resolveCombatMotion(
-  base: CombatMotion,
   attacker: PieceType,
   defender: PieceType,
-  opts?: { mature?: boolean },
 ): CombatMotion & { flavor: PairFlavor; style: AttackStyle } {
-  let flavor = resolvePairDuel(attacker, defender)
-  if (opts?.mature) flavor = heatUpFlavor(flavor)
-  const style = flavor.style ?? STYLE_FOR[WEAPON_FOR[attacker]]
-  const durationBoost = opts?.mature ? 1.08 : 1
-  if (!flavor.motion) {
-    return {
-      ...base,
-      duration: Math.round(base.duration * durationBoost),
-      flavor,
-      style,
-    }
-  }
+  const flavor = resolvePairDuel(attacker, defender)
   return {
-    ...base,
-    duration: Math.round((flavor.motion.duration ?? base.duration) * durationBoost),
-    attacker: flavor.motion.attacker,
-    defender: flavor.motion.defender,
+    ...BASE_MOTION,
+    ...flavor.motion,
+    duration: flavor.motion?.duration ?? BASE_MOTION.duration,
     flavor,
-    style,
+    style: flavor.style ?? STYLE_FOR[WEAPON_FOR[attacker]],
   }
 }
