@@ -4,11 +4,18 @@ import { useI18n } from '../lib/i18n/I18nProvider'
 import type { ArenaResult } from '../lib/rating'
 import { playUiTap } from '../lib/sound'
 import { shareApp } from '../lib/shareApp'
+import { renderResultCard } from '../lib/resultCard'
+import type { LastMove, PieceColor } from '../lib/types'
+import type { SkinId } from '../lib/skins'
 
 type Props = {
   open: boolean
   result: ArenaResult
   ratingBanner?: string | null
+  fen: string
+  orientation: PieceColor
+  skinId: SkinId
+  lastMove: LastMove | null
   canRematch: boolean
   onRematch: () => void
   onHome: () => void
@@ -18,11 +25,15 @@ export function GameOverSheet({
   open,
   result,
   ratingBanner,
+  fen,
+  orientation,
+  skinId,
+  lastMove,
   canRematch,
   onRematch,
   onHome,
 }: Props) {
-  const { t } = useI18n()
+  const { t, tf } = useI18n()
   if (!open) return null
 
   const title =
@@ -66,7 +77,23 @@ export function GameOverSheet({
             type="button"
             onClick={() => {
               playUiTap()
-              void shareApp({ title: t.brand, text: shareText })
+              // FEN 의 마지막 칸은 흑이 둔 뒤에 올라가므로, 흑 차례면 이번 수까지 센다
+              const [, turn, , , , full] = fen.split(' ')
+              const moves = Number(full) - (turn === 'w' ? 1 : 0)
+              void shareApp({
+                title: t.brand,
+                text: shareText,
+                card: () =>
+                  renderResultCard({
+                    fen,
+                    orientation,
+                    skinId,
+                    lastMove,
+                    brand: t.brand,
+                    headline: title,
+                    sub: tf(t.cardMoves, { n: moves }),
+                  }),
+              })
             }}
             className="btn-arena btn-arena-ghost flex items-center justify-center gap-2 py-2.5 text-sm"
           >

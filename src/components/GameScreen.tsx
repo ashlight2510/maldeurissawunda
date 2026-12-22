@@ -830,6 +830,10 @@ export function GameScreen({
               open
               result={gameOverResult}
               ratingBanner={ratingBanner}
+              fen={chess.fen()}
+              orientation={orientation}
+              skinId={skinId}
+              lastMove={lastMove}
               canRematch={Boolean(onRematch) || !isRanked}
               onRematch={() => {
                 if (onRematch) onRematch()

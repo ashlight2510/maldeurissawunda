@@ -15,6 +15,7 @@ import { rankTitle } from '../lib/rating'
 import { useI18n } from '../lib/i18n/I18nProvider'
 import { playRoomShare, playUiTap, unlockAudio } from '../lib/sound'
 import { shareApp } from '../lib/shareApp'
+import { renderResultCard } from '../lib/resultCard'
 import { isSupabaseConfigured } from '../lib/supabase/client'
 import {
   GOOGLE_OAUTH_CALLBACK_URI,
@@ -91,7 +92,18 @@ export function HomeScreen({
   const onShare = () => {
     unlockAudio()
     playRoomShare()
-    void shareApp({ title: t.brand, text: t.shareAppText }).then((result) => {
+    void shareApp({
+      title: t.brand,
+      text: t.shareAppText,
+      card: () =>
+        renderResultCard({
+          fen: 'r1b1kb1r/pppp1Qpp/2n2n2/4q3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 5',
+          orientation: 'w',
+          skinId,
+          brand: t.brand,
+          headline: t.cardInvite,
+        }),
+    }).then((result) => {
       if (result === 'copied') {
         setShareHint(t.shareAppCopied)
         window.setTimeout(() => setShareHint(null), 1800)
